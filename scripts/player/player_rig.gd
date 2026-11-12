@@ -1,0 +1,235 @@
+class_name PlayerRig
+extends Node3D
+## Robot z pohľadu prvej osoby. Pravá ruka je kanón (bežné výstrely),
+## ľavá drží UCM Blaster 9000 (ultimátna schopnosť). Pohyb je po dráhe (on-rails).
+
+signal arrived
+
+const EYE_HEIGHT := 1.6
+const WALK_SPEED := 4.0
+const TURN_SPEED := 5.0
+const BLASTER_SCENE: PackedScene = preload("res://assets/models/ucm_blaster_9000.glb")
+## Uzly v GLB, ktoré nie sú súčasťou zbrane (kamery z pôvodnej scény)
+const BLASTER_KEEP := "Big Fucking gun_28"
+
+const RIGHT_HOME := Vector3(0.3, -0.27, -0.52)
+const LEFT_HOME := Vector3(-0.36, -0.33, -0.66)
+const LEFT_HIDDEN := Vector3(-0.42, -0.95, -0.5)
+
+var is_walking := false
+var look_point: Variant = null
+
+var _path: PackedVector3Array = []
+var _yaw := 0.0
+var _pitch := 0.0
+var _bob := 0.0
+var _last_step := 0
+var _shake := 0.0
+var _kick := 0.0
+var _ult_ready := false
+
+@onready var camera: Camera3D = $Camera
+@onready var right_arm: Node3D = $Camera/RightArm
+@onready var left_arm: Node3D = $Camera/LeftArm
+@onready var muzzle: Node3D = $Camera/RightArm/Muzzle
+@onready var muzzle_light: OmniLight3D = $Camera/MuzzleLight
+@onready var beam: MeshInstance3D = $Beam
+@onready var ult_beam: MeshInstance3D = $UltBeam
+
+
+func _ready() -> void:
+	_build_cannon()
+	_build_blaster()
+	left_arm.position = LEFT_HIDDEN
+	left_arm.visible = false
+
+
+func walk_path(points: PackedVector3Array) -> void:
+	_path = points
+	look_point = null
+	is_walking = not _path.is_empty()
+
+
+func face(point: Vector3) -> void:
+	var dir := point - camera.global_position
+	_yaw = atan2(-dir.x, -dir.z)
+	rotation.y = _yaw
+
+
+func fire_at(point: Vector3) -> void:
+	_kick = 1.0
+	_shake = maxf(_shake, 0.03)
+	_flash_beam(beam, muzzle.global_position, point, 0.09)
+	muzzle_light.light_color = Color(0.4, 0.95, 1.0)
+	muzzle_light.light_energy = 5.0
+	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.2)
+
+
+func set_ult_ready(ready: bool) -> void:
+	if ready == _ult_ready:
+		return
+	_ult_ready = ready
+	var tween := create_tween().set_trans(Tween.TRANS_BACK)
+	if ready:
+		left_arm.visible = true
+		tween.tween_property(left_arm, "position", LEFT_HOME, 0.45).set_ease(Tween.EASE_OUT)
+	else:
+		tween.tween_property(left_arm, "position", LEFT_HIDDEN, 0.35).set_ease(Tween.EASE_IN)
+		tween.tween_callback(func() -> void: left_arm.visible = _ult_ready)
+
+
+## Výstrel UCM Blastera: krátke nabitie, potom hrubý lúč. Vráti sa po dopade.
+func fire_ult(point: Vector3) -> void:
+	var charge := create_tween()
+	charge.tween_property(left_arm, "position", LEFT_HOME + Vector3(0.05, 0.03, 0.08), 0.35)
+	await charge.finished
+	var from := left_arm.global_position + camera.global_basis * Vector3(0.02, 0.05, -0.45)
+	_flash_beam(ult_beam, from, point, 0.45)
+	_shake = 0.25
+	_kick = 1.4
+	muzzle_light.light_color = Color(0.5, 0.75, 1.0)
+	muzzle_light.light_energy = 12.0
+	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.5)
+
+
+func take_hit() -> void:
+	_shake = 0.22
+
+
+func _process(delta: float) -> void:
+	if is_walking:
+		_walk(delta)
+	_aim(delta)
+	_animate_arms(delta)
+	_shake = move_toward(_shake, 0.0, delta * 0.6)
+	camera.h_offset = randf_range(-_shake, _shake)
+	camera.v_offset = randf_range(-_shake, _shake)
+
+
+func _walk(delta: float) -> void:
+	var target := _path[0]
+	global_position = global_position.move_toward(target, WALK_SPEED * delta)
+	_bob += delta * 9.0
+	camera.position.y = EYE_HEIGHT + sin(_bob) * 0.045
+	var step := int(_bob / PI)
+	if step != _last_step:
+		_last_step = step
+		Audio.sfx("step", randf_range(0.9, 1.1))
+	if global_position.distance_to(target) < 0.01:
+		_path.remove_at(0)
+		if _path.is_empty():
+			is_walking = false
+			camera.position.y = EYE_HEIGHT
+			arrived.emit()
+
+
+func _aim(delta: float) -> void:
+	var dir := Vector3.ZERO
+	if look_point != null:
+		dir = (look_point as Vector3) - camera.global_position
+	elif is_walking:
+		dir = _path[0] - global_position
+		dir.y = 0.0
+	if dir.length_squared() < 0.01:
+		return
+	var weight := 1.0 - exp(-TURN_SPEED * delta)
+	_yaw = lerp_angle(_yaw, atan2(-dir.x, -dir.z), weight)
+	_pitch = lerp_angle(_pitch, atan2(dir.y, Vector2(dir.x, dir.z).length()), weight)
+	rotation.y = _yaw
+	camera.rotation.x = _pitch
+
+
+func _animate_arms(delta: float) -> void:
+	_kick = move_toward(_kick, 0.0, delta * 6.0)
+	var sway := Vector3(sin(_bob * 0.5) * 0.012, absf(sin(_bob * 0.5)) * -0.014, 0.0) if is_walking else Vector3.ZERO
+	var breathe := sin(Time.get_ticks_msec() / 600.0) * 0.004
+	right_arm.position = RIGHT_HOME + sway + Vector3(0, breathe, _kick * 0.07)
+	right_arm.rotation.x = _kick * 0.12
+
+
+func _flash_beam(mesh: MeshInstance3D, from: Vector3, to: Vector3, time: float) -> void:
+	mesh.visible = true
+	mesh.global_position = from.lerp(to, 0.5)
+	mesh.look_at(to, Vector3.UP)
+	mesh.scale = Vector3(1, 1, from.distance_to(to))
+	var tween := create_tween()
+	tween.tween_property(mesh, "scale:x", 0.05, time)
+	tween.parallel().tween_property(mesh, "scale:y", 0.05, time)
+	tween.tween_callback(func() -> void: mesh.visible = false)
+
+
+## Pravá ruka: kanón poskladaný z jednoduchých tvarov vo farbách hlavného robota
+## (čierny kov, červené a azúrové svetlá).
+func _build_cannon() -> void:
+	var dark := _metal(Color(0.035, 0.035, 0.045))
+	var mid := _metal(Color(0.1, 0.1, 0.13))
+	var red := _glow(Color(1.0, 0.16, 0.24))
+	var cyan := _glow(Color(0.15, 0.9, 1.0))
+	# predlaktie
+	_part(right_arm, _box(Vector3(0.13, 0.14, 0.5)), dark, Vector3(0, 0, 0.12))
+	_part(right_arm, _box(Vector3(0.17, 0.07, 0.24)), mid, Vector3(0, 0.08, 0.04))
+	_part(right_arm, _box(Vector3(0.014, 0.035, 0.42)), red, Vector3(0.069, 0.0, 0.1))
+	_part(right_arm, _box(Vector3(0.014, 0.035, 0.42)), red, Vector3(-0.069, 0.0, 0.1))
+	_part(right_arm, _box(Vector3(0.06, 0.018, 0.12)), cyan, Vector3(0, 0.122, 0.02))
+	# hlaveň s chladiacimi prstencami
+	_part(right_arm, _cylinder(0.05, 0.068, 0.38), dark, Vector3(0, 0.0, -0.23), Vector3(90, 0, 0))
+	for i in 3:
+		_part(right_arm, _cylinder(0.062, 0.062, 0.022), red if i == 1 else mid, Vector3(0, 0.0, -0.16 - i * 0.07), Vector3(90, 0, 0))
+	_part(right_arm, _cylinder(0.042, 0.042, 0.014), cyan, Vector3(0, 0.0, -0.42), Vector3(90, 0, 0))
+	muzzle.position = Vector3(0, 0, -0.44)
+	# Hlaveň mierne natočená k stredu obrazovky
+	right_arm.scale = Vector3.ONE * 0.8
+	right_arm.rotation_degrees.y = 7.0
+
+
+func _build_blaster() -> void:
+	var blaster := BLASTER_SCENE.instantiate() as Node3D
+	var keep := blaster.find_child(BLASTER_KEEP, true, false)
+	for node in keep.get_parent().get_children():
+		if node != keep:
+			node.free()
+	# Model je dlhý cca 6 jednotiek a hlaveň mieri na +Z, kamera pozerá na -Z.
+	blaster.scale = Vector3.ONE * 0.085
+	blaster.rotation_degrees = Vector3(4, 182, -8)
+	blaster.position = Vector3(0, -0.09, 0.1)
+	left_arm.add_child(blaster)
+
+
+func _part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3, rot := Vector3.ZERO) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = material
+	part.position = pos
+	part.rotation_degrees = rot
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(part)
+
+
+func _box(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh
+
+
+func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	mesh.radial_segments = 10
+	return mesh
+
+
+func _metal(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.6
+	mat.roughness = 0.45
+	return mat
+
+
+func _glow(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	return mat

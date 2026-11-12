@@ -1,0 +1,147 @@
+class_name Enemy
+extends Node3D
+## Poškodená opravárska jednotka. Je to ten istý model ako hlavný robot, len s
+## prekryvom "korupcie". Ide k hráčovi a čas cesty určuje Settings.approach_time.
+
+signal touched(enemy: Enemy)
+signal destroyed(enemy: Enemy)
+
+enum State { SPAWN, WALK, GONE }
+
+const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
+const CORRUPTION: Shader = preload("res://assets/shaders/corruption.gdshader")
+const BURST := preload("res://scripts/fx/glitch_burst.gd")
+## Model robota je vysoký 1 jednotku a stred má v strede tela.
+const MODEL_HEIGHT := 1.0
+const REACH := 2.2
+
+var problem: SimplifyProblem
+var show_hint := false
+var spawn_entry: Dictionary = {}
+var height := 1.7
+
+var _player: Node3D
+var _speed := 0.5
+var _state := State.SPAWN
+var _time := 0.0
+var _model: Node3D
+var _overlay := ShaderMaterial.new()
+var _light := OmniLight3D.new()
+var _tint := Color(1.0, 0.1, 0.65)
+
+
+func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
+	problem = new_problem
+	_player = player
+	show_hint = hint
+	height = config.get("height", 1.7)
+	var rgb: Array = config.get("tint", [1.0, 0.1, 0.65])
+	_tint = Color(rgb[0], rgb[1], rgb[2])
+
+
+func _ready() -> void:
+	_model = ROBOT.instantiate()
+	_model.scale = Vector3.ONE * height / MODEL_HEIGHT
+	_model.position.y = height * 0.5
+	add_child(_model)
+	_overlay.shader = CORRUPTION
+	_overlay.set_shader_parameter("tint", _tint)
+	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_overlay = _overlay
+	# Svetlo pred robotom: nasvieti ho farbou poškodenia a zároveň zafarbí okolie
+	_light.light_color = _tint.lerp(Color.WHITE, 0.45)
+	_light.light_energy = 2.4
+	_light.omni_range = 5.0
+	_light.position = Vector3(0, height * 0.6, 1.3)
+	add_child(_light)
+	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas
+	var distance := _flat_distance() - REACH
+	_speed = maxf(distance, 0.5) / Settings.approach_time
+	_face_player()
+	_materialize()
+
+
+func head_position() -> Vector3:
+	return global_position + Vector3.UP * (height + 0.2)
+
+
+func body_position() -> Vector3:
+	return global_position + Vector3.UP * (height * 0.55)
+
+
+func is_active() -> bool:
+	return _state != State.GONE
+
+
+## Zásah správnou odpoveďou alebo UCM Blasterom.
+func destroy(big := false) -> void:
+	if _state == State.GONE:
+		return
+	_state = State.GONE
+	var burst := BURST.new()
+	burst.power = 1.8 if big else 1.0
+	burst.count = 44 if big else 26
+	get_parent().add_child(burst)
+	burst.global_position = body_position()
+	_overlay.set_shader_parameter("flash", 1.0)
+	var tween := create_tween()
+	tween.tween_property(_model, "scale:y", 0.0, 0.18)
+	tween.parallel().tween_property(_light, "light_energy", 0.0, 0.18)
+	tween.tween_callback(queue_free)
+	destroyed.emit(self)
+
+
+## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.
+func glitch_away() -> void:
+	_state = State.GONE
+	_overlay.set_shader_parameter("strength", 1.2)
+	var tween := create_tween()
+	for i in 4:
+		tween.tween_callback(func() -> void: _model.visible = not _model.visible).set_delay(0.06)
+	tween.tween_property(_model, "scale", Vector3(_model.scale.x * 1.4, 0.0, _model.scale.z), 0.12)
+	tween.tween_callback(queue_free)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _state != State.WALK:
+		return
+	var to_player := _player.global_position - global_position
+	to_player.y = 0.0
+	if to_player.length() <= REACH:
+		_state = State.GONE
+		touched.emit(self)
+		return
+	global_position += to_player.normalized() * _speed * delta
+	_face_player()
+	# Krok robota: kývanie zo strany na stranu a poskakovanie
+	var step := _time * 5.0
+	_model.rotation.z = sin(step) * 0.07
+	_model.position.y = height * 0.5 + absf(sin(step)) * 0.05
+	if fmod(_time, 3.0) < delta:
+		_model.position.x = randf_range(-0.08, 0.08)
+	elif fmod(_time, 3.0) > 0.1:
+		_model.position.x = 0.0
+
+
+func _face_player() -> void:
+	var target := _player.global_position
+	target.y = global_position.y
+	if global_position.distance_to(target) > 0.01:
+		look_at(target, Vector3.UP, true)
+
+
+func _flat_distance() -> float:
+	var a := Vector2(global_position.x, global_position.z)
+	var b := Vector2(_player.global_position.x, _player.global_position.z)
+	return a.distance_to(b)
+
+
+func _materialize() -> void:
+	var full := _model.scale
+	_model.scale = Vector3(full.x * 1.6, 0.0, full.z)
+	_overlay.set_shader_parameter("flash", 0.8)
+	var tween := create_tween()
+	tween.tween_property(_model, "scale", full, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.8, 0.0, 0.5)
+	tween.tween_callback(func() -> void: _state = State.WALK)

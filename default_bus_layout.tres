@@ -1,0 +1,22 @@
+[gd_resource type="AudioBusLayout" load_steps=2 format=3 uid="uid://0v1ts33hx1qi"]
+
+[sub_resource type="AudioEffectReverb" id="reverb"]
+room_size = 0.6
+damping = 0.55
+wet = 0.18
+
+[resource]
+bus/1/name = &"Hudba"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = -6.0
+bus/1/send = &"Master"
+bus/2/name = &"Efekty"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = -2.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("reverb")
+bus/2/effect/0/enabled = true

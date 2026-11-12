@@ -1,0 +1,317 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/battery.gd" id="2_battery"]
+[ext_resource type="Script" path="res://scripts/ui/answer_field.gd" id="3_answer"]
+[ext_resource type="Script" path="res://scripts/ui/fraction_strip.gd" id="4_strip"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSans.ttf" id="5_regular"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tags" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="BatteryBox" type="VBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 220.0
+offset_bottom = 80.0
+theme_override_constants/separation = 2
+
+[node name="BatteryLabel" type="Label" parent="Root/BatteryBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.55, 0.6, 0.66, 1)
+text = "BATÉRIA"
+
+[node name="Battery" type="Control" parent="Root/BatteryBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_battery")
+
+[node name="Sparks" type="CPUParticles2D" parent="Root/BatteryBox/Battery"]
+emitting = false
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.95
+direction = Vector2(0, -1)
+spread = 120.0
+gravity = Vector2(0, 600)
+initial_velocity_min = 120.0
+initial_velocity_max = 300.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(1, 0.85, 0.4, 1)
+
+[node name="Objective" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 14.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Log" type="VBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -460.0
+offset_top = 56.0
+offset_right = -18.0
+offset_bottom = 180.0
+theme_override_constants/separation = 0
+
+[node name="UltBox" type="VBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 84.0
+offset_right = 300.0
+offset_bottom = 162.0
+theme_override_constants/separation = 4
+
+[node name="UltLabel" type="Label" parent="Root/UltBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.55, 0.6, 0.66, 1)
+text = "UCM BLASTER 9000"
+
+[node name="Pips" type="HBoxContainer" parent="Root/UltBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Pip1" type="ColorRect" parent="Root/UltBox/Pips"]
+custom_minimum_size = Vector2(52, 14)
+layout_mode = 2
+
+[node name="Pip2" type="ColorRect" parent="Root/UltBox/Pips"]
+custom_minimum_size = Vector2(52, 14)
+layout_mode = 2
+
+[node name="Pip3" type="ColorRect" parent="Root/UltBox/Pips"]
+custom_minimum_size = Vector2(52, 14)
+layout_mode = 2
+
+[node name="UltHint" type="Label" parent="Root/UltBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="AnswerBox" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -96.0
+offset_right = 180.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Answer" type="Label" parent="Root/AnswerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("3_answer")
+
+[node name="Message" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -170.0
+offset_right = 320.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Box" type="VBoxContainer" parent="Root/Message"]
+layout_mode = 2
+
+[node name="MessageTitle" type="Label" parent="Root/Message/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="MessageBody" type="Label" parent="Root/Message/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_regular")
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="Intro" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -410.0
+offset_top = -240.0
+offset_right = 410.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Intro"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="IntroTitle" type="Label" parent="Root/Intro/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+
+[node name="IntroText" type="Label" parent="Root/Intro/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_regular")
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="IntroStrip" type="Control" parent="Root/Intro/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4_strip")
+font_size = 40
+
+[node name="Footer" type="HBoxContainer" parent="Root/Intro/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="Root/Intro/Box/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Späť"
+
+[node name="IntroPage" type="Label" parent="Root/Intro/Box/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.6, 0.66, 1)
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Root/Intro/Box/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ďalej"
+
+[node name="Pause" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -110.0
+offset_right = 210.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Pause"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PauseTitle" type="Label" parent="Root/Pause/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+text = "PAUZA"
+
+[node name="ResumeButton" type="Button" parent="Root/Pause/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pokračovať"
+
+[node name="PauseMenuButton" type="Button" parent="Root/Pause/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Do menu"
+
+[node name="Result" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -210.0
+offset_right = 280.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Result"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResultTitle" type="Label" parent="Root/Result/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="ResultBody" type="Label" parent="Root/Result/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_regular")
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="Root/Result/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hrať znova"
+
+[node name="MenuButton" type="Button" parent="Root/Result/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Do menu"

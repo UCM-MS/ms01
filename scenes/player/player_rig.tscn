@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_rig.gd" id="1_rig"]
+
+[sub_resource type="StandardMaterial3D" id="beam_material"]
+shading_mode = 0
+albedo_color = Color(0.55, 1, 1, 1)
+disable_fog = true
+
+[sub_resource type="BoxMesh" id="beam_mesh"]
+material = SubResource("beam_material")
+size = Vector3(0.05, 0.05, 1)
+
+[sub_resource type="StandardMaterial3D" id="ult_material"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.88, 1, 1)
+disable_fog = true
+
+[sub_resource type="CylinderMesh" id="ult_mesh"]
+material = SubResource("ult_material")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 1.0
+radial_segments = 10
+
+[node name="PlayerRig" type="Node3D"]
+script = ExtResource("1_rig")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 1.6, 0)
+current = true
+fov = 74.0
+near = 0.03
+far = 200.0
+
+[node name="RightArm" type="Node3D" parent="Camera"]
+position = Vector3(0.34, -0.3, -0.62)
+
+[node name="Muzzle" type="Node3D" parent="Camera/RightArm"]
+
+[node name="LeftArm" type="Node3D" parent="Camera"]
+position = Vector3(-0.36, -0.33, -0.66)
+
+[node name="MuzzleLight" type="OmniLight3D" parent="Camera"]
+position = Vector3(0, 0, -1.2)
+light_energy = 0.0
+omni_range = 14.0
+
+[node name="ArmLight" type="OmniLight3D" parent="Camera"]
+position = Vector3(0, 0.35, -0.2)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 0.6
+omni_range = 1.4
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+visible = false
+top_level = true
+cast_shadow = 0
+mesh = SubResource("beam_mesh")
+
+[node name="UltBeam" type="MeshInstance3D" parent="."]
+visible = false
+top_level = true
+cast_shadow = 0
+mesh = SubResource("ult_mesh")

@@ -1,0 +1,157 @@
+extends Control
+## Hlavné menu: hlavný robot na podstavci (v rovnakom pixelovom štýle ako hra),
+## spustenie tutoriálu a nastavenia obtiažnosti a času na odpoveď.
+
+const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
+const TUTORIAL := "res://scenes/levels/tutorial_1.tscn"
+
+var _robot: Node3D
+
+@onready var _stage: Node3D = %Stage
+@onready var _settings: PanelContainer = %SettingsPanel
+@onready var _time_slider: HSlider = %TimeSlider
+@onready var _time_label: Label = %TimeLabel
+@onready var _difficulty_buttons := {
+	Settings.Difficulty.EASY: %EasyButton,
+	Settings.Difficulty.NORMAL: %NormalButton,
+	Settings.Difficulty.HARD: %HardButton,
+}
+
+
+func _ready() -> void:
+	Audio.music("menu")
+	_build_stage()
+	%PlayButton.pressed.connect(_on_play)
+	%SettingsButton.pressed.connect(_open_settings)
+	%QuitButton.pressed.connect(get_tree().quit)
+	%SettingsBack.pressed.connect(_close_settings)
+	var group := ButtonGroup.new()
+	for level: int in _difficulty_buttons:
+		var button: Button = _difficulty_buttons[level]
+		button.button_group = group
+		button.pressed.connect(_on_difficulty.bind(level))
+	_time_slider.min_value = Settings.MIN_TIME
+	_time_slider.max_value = Settings.MAX_TIME
+	_time_slider.value_changed.connect(_on_time_changed)
+	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
+	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
+	%PlayButton.grab_focus()
+
+
+func _process(delta: float) -> void:
+	if _robot != null:
+		_robot.rotate_y(delta * 0.45)
+		_robot.position.y = 0.85 + sin(Time.get_ticks_msec() / 700.0) * 0.03
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _settings.visible:
+		_close_settings()
+
+
+func _on_play() -> void:
+	Audio.sfx("ui_select")
+	Settings.go_to(TUTORIAL)
+
+
+func _open_settings() -> void:
+	Audio.sfx("ui_move")
+	_difficulty_buttons[Settings.difficulty].button_pressed = true
+	_time_slider.set_value_no_signal(Settings.approach_time)
+	_update_time_label()
+	%MusicSlider.set_value_no_signal(Settings.music_volume)
+	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
+	_settings.visible = true
+	%Buttons.visible = false
+	_difficulty_buttons[Settings.difficulty].grab_focus()
+
+
+func _close_settings() -> void:
+	Settings.save_settings()
+	Audio.sfx("ui_move")
+	_settings.visible = false
+	%Buttons.visible = true
+	%SettingsButton.grab_focus()
+
+
+func _on_difficulty(level: Settings.Difficulty) -> void:
+	Settings.set_difficulty(level)
+	_time_slider.set_value_no_signal(Settings.approach_time)
+	_update_time_label()
+	Audio.sfx("ui_move")
+
+
+func _on_time_changed(value: float) -> void:
+	Settings.approach_time = value
+	_update_time_label()
+
+
+func _update_time_label() -> void:
+	_time_label.text = "Robot k tebe dôjde za %d s" % roundi(Settings.approach_time)
+
+
+## Podstavec s robotom. Svetlá majú farby robota: červená sprava, azúrová zľava.
+func _build_stage() -> void:
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.01, 0.01, 0.02)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.5, 0.55, 0.7)
+	environment.ambient_light_energy = 0.5
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.03, 0.01, 0.05)
+	environment.fog_density = 0.06
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	_stage.add_child(world)
+
+	var camera := Camera3D.new()
+	camera.position = Vector3(-1.05, 1.05, 3.7)
+	camera.fov = 45.0
+	_stage.add_child(camera)
+	camera.look_at(Vector3(-1.05, 0.85, 0.0))
+
+	_robot = ROBOT.instantiate()
+	_robot.scale = Vector3.ONE * 1.5
+	_robot.position = Vector3(0.15, 0.85, 0)
+	_stage.add_child(_robot)
+
+	_light(Vector3(1.4, 1.6, 1.0), Color(1.0, 0.2, 0.3), 5.0)
+	_light(Vector3(-1.3, 1.2, 1.2), Color(0.2, 0.85, 1.0), 4.5)
+	_light(Vector3(0.15, 1.4, 2.0), Color(0.85, 0.9, 1.0), 2.2)
+	_light(Vector3(0.2, 2.6, -1.4), Color(0.8, 0.85, 1.0), 3.0)
+
+	var base := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.75
+	disc.bottom_radius = 0.85
+	disc.height = 0.14
+	base.mesh = disc
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.08, 0.08, 0.1)
+	metal.metallic = 0.7
+	metal.roughness = 0.4
+	base.material_override = metal
+	base.position = Vector3(0.15, 0.03, 0)
+	_stage.add_child(base)
+
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.76
+	torus.outer_radius = 0.8
+	ring.mesh = torus
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(0.2, 0.9, 1.0)
+	ring.material_override = glow
+	ring.position = Vector3(0.15, 0.11, 0)
+	_stage.add_child(ring)
+
+
+func _light(pos: Vector3, color: Color, energy: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = 5.0
+	_stage.add_child(light)

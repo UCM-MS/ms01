@@ -1,0 +1,94 @@
+{
+	"title": "Tutoriál 1: Krátenie zlomkov",
+	"short_title": "Tutoriál 1 · Krátenie",
+	"boot_line": "opravárska jednotka R-7 online · kalibrácia krátenia",
+	"intro": [
+		{
+			"title": "Tutoriál 1: Krátenie zlomkov",
+			"text": "Krátiť zlomok znamená vydeliť čitateľa aj menovateľa tým istým číslom. Hodnota zlomku sa nezmení, iba sa zapíše jednoduchšie.",
+			"items": [[2, 4], "=", ["2 : 2", "4 : 2", "cyan"], "=", [1, 2, "red"]]
+		},
+		{
+			"title": "Hľadaj spoločného deliteľa",
+			"text": "6 aj 9 sa dajú vydeliť tromi. Krátime dovtedy, kým sa už nedá. Výsledok napíš ako 2/3 a stlač Enter.",
+			"items": [[6, 9], "=", ["6 : 3", "9 : 3", "cyan"], "=", [2, 3, "red"]]
+		},
+		{
+			"title": "Môžeš krátiť aj postupne",
+			"text": "8/12 môžeš vydeliť štyrmi naraz, alebo dvakrát dvomi. Výsledok je rovnaký. Rátať sa bude, až keď sa zlomok nedá ďalej krátiť.",
+			"items": [[8, 12], "→", [4, 6], "→", [2, 3, "red"]]
+		},
+		{
+			"title": "Pravidlá kalibrácie",
+			"text": "Máš 3 články batérie. Zlá odpoveď alebo dotyk robota ťa stojí jeden článok. Keď sa ťa robot dotkne, príde namiesto neho nový s iným príkladom.\n\n3 správne odpovede za sebou nabijú UCM Blaster 9000 v ľavej ruke. Stlač Q a ďalší robot je preč.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
+			"items": []
+		}
+	],
+	"cell_size": 2.0,
+	"wall_tiles": 2,
+	"rooms": {
+		"a": { "top": [0.95, 0.28, 0.32], "bottom": [0.32, 0.08, 0.14] },
+		"b": { "top": [0.28, 0.85, 1.00], "bottom": [0.07, 0.24, 0.34] },
+		"c": { "top": [0.35, 0.80, 1.00], "bottom": [0.50, 0.10, 0.22] },
+		"d": { "top": [1.00, 0.30, 0.38], "bottom": [0.10, 0.22, 0.34] }
+	},
+	"map": [
+		"################DD######",
+		"###############SddS#####",
+		"###############CddC#####",
+		"###############SddS#####",
+		"############RMRRddRRMR##",
+		"###########SccccccccccS#",
+		"###########VccccccccccV#",
+		"#RRMRRB####CccccccccccC#",
+		"#aaaaaaPPPPPccccccccccS#",
+		"DaaaaaabbbbbccccccccccV#",
+		"DaaaaaabbbbbccccccccccM#",
+		"#aaaaaabbbbbccccccccccV#",
+		"#aaaaaaPPPPPccccccccccS#",
+		"#RBRRMR#####CRRMRRBRRC##",
+		"########################"
+	],
+	"enemies": {
+		"jednotka": { "height": 2.1, "level": 1, "tint": [1.0, 0.1, 0.65] },
+		"tazka": { "height": 3.0, "level": 2, "tint": [1.0, 0.45, 0.1] }
+	},
+	"start": [2.5, 10.5],
+	"stops": [
+		{
+			"path": [[4.5, 10.5]],
+			"look": [11.5, 10.5],
+			"hint": true,
+			"say": "detekovaná poškodená jednotka · prepočítaj ju",
+			"waves": [
+				[{ "type": "jednotka", "level": 0, "at": [11.6, 10.5] }],
+				[{ "type": "jednotka", "level": 0, "at": [11.6, 10.5] }]
+			]
+		},
+		{
+			"path": [[13.5, 10.5]],
+			"look": [21, 9.5],
+			"say": "hala B · viac jednotiek · Tab prepína cieľ",
+			"waves": [
+				[
+					{ "type": "jednotka", "at": [21, 7.5] },
+					{ "type": "jednotka", "at": [21, 11.5], "delay": 5.0 }
+				],
+				[{ "type": "jednotka", "at": [21.4, 9.5] }]
+			]
+		},
+		{
+			"path": [[17, 10.5], [17, 8]],
+			"look": [17, 1.5],
+			"say": "ťažká jednotka v sektore D · väčšie čísla",
+			"waves": [
+				[{ "type": "tazka", "at": [17, 1.6] }],
+				[
+					{ "type": "jednotka", "at": [16.5, 1.6] },
+					{ "type": "jednotka", "at": [17.5, 1.6], "delay": 4.0 }
+				]
+			]
+		}
+	],
+	"exit": [[17, 5], [17, 2]]
+}

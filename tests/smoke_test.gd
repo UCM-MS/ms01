@@ -1,0 +1,157 @@
+extends Node
+## Prejde menu aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
+##   godot --path . res://tests/smoke_test.tscn
+## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
+
+var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
+var _errors: Array[String] = []
+
+
+func _ready() -> void:
+	var tree := get_tree()
+	get_parent().remove_child.call_deferred(self)
+	tree.root.add_child.call_deferred(self)
+	await tree.process_frame
+	await tree.process_frame
+	tree.current_scene = null
+	Settings.set_difficulty(Settings.Difficulty.HARD)
+	Settings.approach_time = 18.0
+	Settings.go_to("res://scenes/ui/main_menu.tscn")
+	await _wait(1.0)
+	await _shot("01_menu")
+	(_scene().get_node("%SettingsButton") as Button).pressed.emit()
+	await _wait(0.4)
+	await _shot("02_settings")
+	(_scene().get_node("%SettingsBack") as Button).pressed.emit()
+	(_scene().get_node("%PlayButton") as Button).pressed.emit()
+	await _wait(1.0)
+	await _shot("03_intro")
+	var level := _scene() as TutorialLevel
+	_check(level != null, "Tutoriál sa nenačítal")
+	for i in 4:
+		await _key(KEY_ENTER)
+		await _wait(0.2)
+	await _wait(0.6)
+	await _shot("04_walk")
+	if OS.get_environment("ZK_LOSE") == "1":
+		await _lose(level)
+	else:
+		await _play(level)
+	print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
+	get_tree().quit(0 if _errors.is_empty() else 1)
+
+
+func _play(level: TutorialLevel) -> void:
+	var answered := 0
+	var tested_wrong := false
+	var tested_ult := false
+	var shot_heavy := false
+	var timeout := 300.0
+	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		var target := level.target
+		if target == null or not is_instance_valid(target) or not target.is_active():
+			await _wait(0.25)
+			timeout -= 0.25
+			continue
+		await _wait(0.7)
+		timeout -= 0.7
+		if not is_instance_valid(target) or not target.is_active():
+			continue
+		if not tested_wrong:
+			tested_wrong = true
+			await _shot("05_enemy")
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5:
+				await _wait(0.2)
+			await _shot("05_enemy_close")
+			await _type("9/1")
+			await _key(KEY_ENTER)
+			await _wait(0.15)
+			await _shot("06_error")
+			_check(level.stats.wrong == 1, "Zlá odpoveď sa nezapočítala")
+			_check(level.hud.get_node("%Battery").cells == 2, "Zlá odpoveď neubrala článok")
+			await _wait(0.6)
+			await _type(str(target.problem.question))
+			await _key(KEY_ENTER)
+			_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
+			continue
+		if target.height > 2.5 and not shot_heavy:
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0:
+				await _wait(0.2)
+			shot_heavy = true
+			await _shot("09_heavy")
+		if level.rig.left_arm.visible and not tested_ult:
+			tested_ult = true
+			await _wait(0.5)
+			await _shot("07_ult_ready")
+			await _key(KEY_Q)
+			await _wait(0.42)
+			await _shot("08_ult_fire")
+			await _wait(0.6)
+			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
+			continue
+		await _type(str(target.problem.answer))
+		await _key(KEY_ENTER)
+		answered += 1
+		await _wait(0.1)
+	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
+	_check(tested_ult, "UCM Blaster sa nenabil")
+	await _wait(0.4)
+	await _shot("10_result")
+	_check(level.hud.get_node("%ResultTitle").text == "KALIBRÁCIA DOKONČENÁ", "Hráč mal vyhrať")
+	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
+
+
+## Nikto neodpovedá: roboty sa dotýkajú hráča, kým sa nevybije batéria.
+func _lose(level: TutorialLevel) -> void:
+	var timeout := 200.0
+	var seen_replacement := false
+	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		await _wait(0.5)
+		timeout -= 0.5
+		if level.hud.get_node("%Battery").cells == 2 and level.target != null:
+			seen_replacement = true
+	_check(seen_replacement, "Po dotyku neprišiel nový nepriateľ")
+	await _shot("11_lose")
+	_check(level.hud.get_node("%ResultTitle").text == "BATÉRIA VYBITÁ", "Chýba obrazovka prehry")
+
+
+func _type(text: String) -> void:
+	for symbol in text:
+		var event := InputEventKey.new()
+		event.pressed = true
+		event.unicode = symbol.unicode_at(0)
+		if symbol.is_valid_int():
+			event.physical_keycode = (KEY_0 + symbol.to_int()) as Key
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+
+
+func _key(keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _scene() -> Node:
+	return get_tree().current_scene
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_errors.append(message)
+		printerr("CHYBA: ", message)
+
+
+func _shot(shot_name: String) -> void:
+	if _shot_dir.is_empty():
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join(shot_name + ".png"))

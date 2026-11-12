@@ -1,0 +1,186 @@
+class_name LevelBuilder
+extends Node3D
+## Postaví 3D level z textovej mapy (štýl Doom 64): každý znak je bunka mriežky,
+## textúry sú dlaždice z atlasu 4x4 a farba svetla miestnosti ide do farieb vrcholov.
+## Svetlá na stenách žiaria vďaka samostatnej mape žiarenia.
+
+const ALBEDO: Texture2D = preload("res://assets/textures/station_albedo.png")
+const EMISSION: Texture2D = preload("res://assets/textures/station_emission.png")
+const ATLAS := 4
+const UV_INSET := 0.6 / 256.0
+
+const FLOOR := 0
+const GRATE := 1
+const HAZARD := 2
+const CEILING := 3
+const CEILING_LIGHT := 4
+const PANEL := 5
+const RED_STRIP := 6
+const CYAN_STRIP := 7
+const VENT := 8
+const SERVER := 9
+const PIPES := 10
+const DOOR := 11
+const SCREEN := 12
+const BINARY := 13
+const BEAM := 14
+const WARNING := 15
+
+## Znak steny v mape -> dlaždice od podlahy nahor
+const WALLS := {
+	"#": [PANEL, BEAM],
+	"R": [RED_STRIP, BEAM],
+	"C": [CYAN_STRIP, BEAM],
+	"V": [VENT, BEAM],
+	"S": [SERVER, SERVER],
+	"P": [PIPES, PIPES],
+	"D": [DOOR, BEAM],
+	"M": [SCREEN, BEAM],
+	"B": [BINARY, BEAM],
+	"W": [WARNING, BEAM],
+}
+
+var cell_size := 2.0
+var wall_tiles := 2
+var _map: PackedStringArray
+var _rooms: Dictionary = {}
+
+
+func build(data: Dictionary) -> void:
+	cell_size = data.get("cell_size", 2.0)
+	wall_tiles = int(data.get("wall_tiles", 2))
+	_map = PackedStringArray(data["map"])
+	for id: String in data["rooms"]:
+		var room: Dictionary = data["rooms"][id]
+		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"])}
+
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for y in _map.size():
+		for x in _map[y].length():
+			if _is_floor(x, y):
+				_add_cell(tool, x, y)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = tool.commit()
+	mesh.material_override = _material()
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+
+
+func to_world(cell: Array, height := 0.0) -> Vector3:
+	return Vector3(float(cell[0]) * cell_size, height, float(cell[1]) * cell_size)
+
+
+## Farba svetla miestnosti v danom bode (zafarbí svetlo nepriateľov).
+func light_at(point: Vector3) -> Color:
+	var x := floori(point.x / cell_size)
+	var y := floori(point.z / cell_size)
+	if not _is_floor(x, y):
+		return Color.WHITE
+	var room: Dictionary = _rooms[_char(x, y)]
+	return (room["top"] as Color).lerp(room["bottom"], 0.5)
+
+
+func _material() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ALBEDO
+	mat.vertex_color_use_as_albedo = true
+	mat.emission_enabled = true
+	mat.emission_texture = EMISSION
+	mat.emission_energy_multiplier = 1.6
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mat.roughness = 0.85
+	mat.metallic_specular = 0.2
+	return mat
+
+
+func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
+	var room: Dictionary = _rooms[_char(x, y)]
+	var top: Color = room["top"]
+	var bottom: Color = room["bottom"]
+	var height := wall_tiles * cell_size
+	var x0 := x * cell_size
+	var x1 := x0 + cell_size
+	var z0 := y * cell_size
+	var z1 := z0 + cell_size
+
+	var floor_tile := FLOOR
+	if _hash(x, y) % 4 == 0:
+		floor_tile = GRATE
+	if _next_to_door(x, y):
+		floor_tile = HAZARD
+	_quad(tool, floor_tile, [Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1)],
+		[bottom, bottom, bottom, bottom], Vector3.UP)
+	var ceiling_tile := CEILING_LIGHT if x % 3 == 1 and y % 2 == 0 else CEILING
+	var ceiling := top.darkened(0.25)
+	_quad(tool, ceiling_tile, [Vector3(x0, height, z1), Vector3(x1, height, z1), Vector3(x1, height, z0), Vector3(x0, height, z0)],
+		[ceiling, ceiling, ceiling, ceiling], Vector3.DOWN)
+
+	if not _is_floor(x, y - 1):
+		_wall(tool, x, y - 1, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3.BACK, top, bottom)
+	if not _is_floor(x, y + 1):
+		_wall(tool, x, y + 1, Vector3(x1, 0, z1), Vector3(x0, 0, z1), Vector3.FORWARD, top, bottom)
+	if not _is_floor(x - 1, y):
+		_wall(tool, x - 1, y, Vector3(x0, 0, z1), Vector3(x0, 0, z0), Vector3.RIGHT, top, bottom)
+	if not _is_floor(x + 1, y):
+		_wall(tool, x + 1, y, Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3.LEFT, top, bottom)
+
+
+## `left` a `right` sú spodné rohy steny z pohľadu hráča v miestnosti.
+func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color) -> void:
+	var symbol := _char(wx, wy)
+	var tiles: Array = WALLS.get(symbol, WALLS["#"])
+	var height := wall_tiles * cell_size
+	for level in wall_tiles:
+		var tile: int = tiles[mini(level, tiles.size() - 1)]
+		if symbol == "#" and level == 0 and _hash(wx, wy) % 3 == 0:
+			tile = VENT
+		var y0 := level * cell_size
+		var y1 := y0 + cell_size
+		# Dole tmavšie, hore svetlejšie: typický farebný prechod Doom 64
+		var c0 := bottom.lerp(top, y0 / height).darkened(0.35 if level == 0 else 0.0)
+		var c1 := bottom.lerp(top, y1 / height)
+		_quad(tool, tile, [left + Vector3.UP * y1, right + Vector3.UP * y1, right + Vector3.UP * y0, left + Vector3.UP * y0],
+			[c1, c1, c0, c0], normal)
+
+
+## Rohy zadávame v smere hodinových ručičiek pri pohľade zo strany normály.
+func _quad(tool: SurfaceTool, tile: int, corners: Array, colors: Array, normal: Vector3) -> void:
+	var origin := Vector2(tile % ATLAS, tile / ATLAS) / float(ATLAS)
+	var span := 1.0 / ATLAS
+	var uvs := [
+		origin + Vector2(UV_INSET, UV_INSET),
+		origin + Vector2(span - UV_INSET, UV_INSET),
+		origin + Vector2(span - UV_INSET, span - UV_INSET),
+		origin + Vector2(UV_INSET, span - UV_INSET),
+	]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_color(colors[i])
+		tool.set_uv(uvs[i])
+		tool.set_normal(normal)
+		tool.add_vertex(corners[i])
+
+
+func _next_to_door(x: int, y: int) -> bool:
+	for offset: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if _char(x + offset.x, y + offset.y) == "D":
+			return true
+	return false
+
+
+func _char(x: int, y: int) -> String:
+	if y < 0 or y >= _map.size() or x < 0 or x >= _map[y].length():
+		return "#"
+	return _map[y][x]
+
+
+func _is_floor(x: int, y: int) -> bool:
+	return _rooms.has(_char(x, y))
+
+
+func _hash(x: int, y: int) -> int:
+	return absi(x * 73 + y * 151) % 97
+
+
+func _color(rgb: Array) -> Color:
+	return Color(rgb[0], rgb[1], rgb[2])

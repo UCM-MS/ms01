@@ -1,0 +1,50 @@
+class_name EnemyTag
+extends PanelContainer
+## Rámček s príkladom nad nepriateľom. Je v HUD, nie v 3D, takže je vždy ostrý
+## a čitateľný aj cez pixelový filter a hmlu.
+
+const TARGET := Color(0.16, 0.9, 1.0)
+const IDLE := Color(0.45, 0.48, 0.55)
+
+var enemy: Enemy
+var is_target := false:
+	set(value):
+		is_target = value
+		_restyle()
+
+var _style := StyleBoxFlat.new()
+var _strip := FractionStrip.new()
+var _title := Label.new()
+var _hint := Label.new()
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style.bg_color = Color(0.01, 0.01, 0.02, 0.9)
+	_style.set_border_width_all(2)
+	_style.set_content_margin_all(8)
+	add_theme_stylebox_override("panel", _style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	add_child(box)
+	_title.text = "SKRÁŤ"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 16)
+	box.add_child(_title)
+	_strip.font_size = 32
+	_strip.items = [FractionStrip.fraction(enemy.problem.question.num, enemy.problem.question.den)]
+	box.add_child(_strip)
+	if enemy.show_hint:
+		_hint.text = enemy.problem.hint()
+		_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_hint.add_theme_font_size_override("font_size", 15)
+		_hint.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+		box.add_child(_hint)
+	_restyle()
+
+
+func _restyle() -> void:
+	_style.border_color = TARGET if is_target else IDLE
+	_style.set_border_width_all(3 if is_target else 1)
+	_title.add_theme_color_override("font_color", TARGET if is_target else IDLE)
+	modulate.a = 1.0 if is_target else 0.75

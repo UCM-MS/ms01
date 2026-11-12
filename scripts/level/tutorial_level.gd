@@ -1,0 +1,301 @@
+class_name TutorialLevel
+extends Node
+## Priebeh tutoriálu podľa analýzy (kap. 3 a 7):
+## úvod s príkladmi -> zastávky s vlnami nepriateľov -> hráč ide ďalej až po ich porážke.
+## 3 články batérie; chyba alebo dotyk nepriateľa uberie článok. Kto sa dotkne, zmizne
+## a príde nový nepriateľ s novým príkladom. 3 správne za sebou nabijú UCM Blaster.
+
+const ENEMY_SCENE: PackedScene = preload("res://scenes/enemy/enemy.tscn")
+const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const MAX_CELLS := 3
+const ULT_STREAK := 3
+const REPLACE_DELAY := 1.2
+## Binárne hlášky robota (analýza, kap. 1). 101 = 5 je easter egg.
+const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to je 5", "one one one one"]
+
+@export_file("*.json") var level_path := "res://data/tutorial_1.json"
+
+var stats := RunStats.new()
+var target: Enemy = null
+
+var _data: Dictionary
+var _stops: Array = []
+var _stop := -1
+var _wave := -1
+var _pending := 0
+var _alive: Array[Enemy] = []
+var _cells := MAX_CELLS
+var _total := 0
+var _defeated := 0
+var _ult_charge := 0
+var _ult_busy := false
+var _leaving := false
+var _finished := false
+var _rng := RandomNumberGenerator.new()
+
+@onready var view: SubViewportContainer = %GameView
+@onready var builder: LevelBuilder = %LevelBuilder
+@onready var rig: PlayerRig = %PlayerRig
+@onready var enemies_root: Node3D = %Enemies
+@onready var hud: Hud = %HUD
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_data = JSON.parse_string(FileAccess.get_file_as_string(level_path))
+	_stops = _data["stops"]
+	builder.build(_data)
+	rig.global_position = builder.to_world(_data["start"])
+	rig.face(builder.to_world(_stops[0]["look"], 1.6))
+	rig.arrived.connect(_on_arrived)
+	for stop: Dictionary in _stops:
+		for wave: Array in stop["waves"]:
+			_total += wave.size()
+
+	hud.camera = rig.camera
+	hud.answer_submitted.connect(_on_answer)
+	hud.next_target.connect(_cycle_target)
+	hud.ult_requested.connect(_fire_ult)
+	hud.intro_done.connect(_begin)
+	hud.retry_pressed.connect(func() -> void: Settings.go_to(scene_file_path))
+	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
+	hud.set_cells(_cells)
+	hud.set_ult_charge(0, ULT_STREAK)
+	_update_objective()
+	hud.show_intro(_data["intro"])
+	Audio.music("level")
+
+
+func _begin() -> void:
+	stats.start()
+	hud.log_line(_data.get("boot_line", "systém spustený"))
+	_next_stop()
+
+
+func _process(_delta: float) -> void:
+	if target != null and is_instance_valid(target) and target.is_active():
+		rig.look_point = target.body_position()
+
+
+# ---------------------------------------------------------------- Odpovede
+
+func _on_answer(text: String) -> void:
+	if _finished or _ult_busy or target == null or not target.is_active():
+		return
+	var problem := target.problem
+	match problem.check(text):
+		SimplifyProblem.Result.CORRECT:
+			_correct()
+		SimplifyProblem.Result.NOT_REDUCED:
+			hud.clear_answer()
+			hud.show_notice("SKORO", "Hodnota sedí, ale %s sa dá ešte krátiť. Skús to znova." % text.strip_edges())
+		SimplifyProblem.Result.FORMAT:
+			hud.show_notice("NEPLATNÝ ZÁPIS", "Napíš zlomok v tvare 3/4.")
+		SimplifyProblem.Result.WRONG:
+			_wrong(problem)
+
+
+func _correct() -> void:
+	stats.record(true)
+	Audio.sfx("shot")
+	Audio.sfx("correct")
+	rig.fire_at(target.body_position())
+	hud.show_correct()
+	target.destroy()
+	_set_ult_charge(_ult_charge + 1)
+	if _rng.randf() < 0.2:
+		hud.log_line(BINARY_LINES[_rng.randi() % BINARY_LINES.size()], Color(0.7, 0.7, 1.0))
+
+
+func _wrong(problem: SimplifyProblem) -> void:
+	stats.record(false)
+	Audio.sfx("bzzt")
+	_glitch_screen()
+	hud.show_error(problem.explanation())
+	_set_ult_charge(0)
+	_lose_cell()
+
+
+func _lose_cell() -> void:
+	_cells -= 1
+	hud.set_cells(_cells, true)
+	Audio.sfx("spark")
+	rig.take_hit()
+	if _cells <= 0:
+		_finish(false)
+
+
+func _glitch_screen() -> void:
+	var mat := view.material as ShaderMaterial
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("glitch", v), 1.0, 0.0, 0.6)
+
+
+# ---------------------------------------------------------------- UCM Blaster
+
+func _set_ult_charge(value: int) -> void:
+	_ult_charge = clampi(value, 0, ULT_STREAK)
+	hud.set_ult_charge(_ult_charge, ULT_STREAK)
+	var ready := _ult_charge >= ULT_STREAK
+	if ready and not rig.left_arm.visible:
+		Audio.sfx("ult_ready")
+		hud.log_line("UCM Blaster 9000 nabitý · stlač Q", Color(0.4, 0.9, 1.0))
+	rig.set_ult_ready(ready)
+
+
+func _fire_ult() -> void:
+	if _ult_charge < ULT_STREAK or _ult_busy or _finished or target == null or not target.is_active():
+		return
+	_ult_busy = true
+	var victim := target
+	Audio.sfx("ult_charge")
+	await rig.fire_ult(victim.body_position())
+	Audio.sfx("ult_blast")
+	stats.ult_kills += 1
+	if is_instance_valid(victim) and victim.is_active():
+		victim.destroy(true)
+	_set_ult_charge(0)
+	_ult_busy = false
+
+
+# ---------------------------------------------------------------- Postup levelom
+
+func _next_stop() -> void:
+	_stop += 1
+	_wave = -1
+	if _stop >= _stops.size():
+		_leaving = true
+		rig.walk_path(_cells_to_points(_data["exit"]))
+		return
+	rig.walk_path(_cells_to_points(_stops[_stop]["path"]))
+
+
+func _on_arrived() -> void:
+	if _leaving:
+		_finish(true)
+		return
+	var stop: Dictionary = _stops[_stop]
+	rig.look_point = builder.to_world(stop["look"], 1.4)
+	if stop.has("say"):
+		hud.log_line(stop["say"])
+		Audio.sfx("voice")
+	_next_wave()
+
+
+func _next_wave() -> void:
+	_wave += 1
+	var waves: Array = _stops[_stop]["waves"]
+	if _wave >= waves.size():
+		rig.look_point = null
+		_next_stop()
+		return
+	for entry: Dictionary in waves[_wave]:
+		_pending += 1
+		get_tree().create_timer(entry.get("delay", 0.0), false).timeout.connect(_spawn.bind(entry))
+
+
+func _spawn(entry: Dictionary) -> void:
+	_pending -= 1
+	if _finished:
+		return
+	var config: Dictionary = _data["enemies"][entry["type"]]
+	var problem := SimplifyProblem.generate(int(entry.get("level", config.get("level", 1))), _rng)
+	var enemy: Enemy = ENEMY_SCENE.instantiate()
+	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))
+	enemy.spawn_entry = entry
+	enemies_root.add_child(enemy)
+	enemy.global_position = builder.to_world(entry["at"])
+	enemy.destroyed.connect(_on_enemy_destroyed)
+	enemy.touched.connect(_on_enemy_touched)
+	_alive.append(enemy)
+	hud.add_tag(enemy)
+	Audio.sfx("enemy_glitch", 0.8)
+	if target == null:
+		_select(enemy)
+
+
+func _on_enemy_destroyed(enemy: Enemy) -> void:
+	Audio.sfx("enemy_break")
+	_forget(enemy)
+	_defeated += 1
+	_update_objective()
+	_check_wave_done()
+
+
+## Dotyk: článok batérie dole, nepriateľ zmizne a namiesto neho príde nový s iným príkladom.
+func _on_enemy_touched(enemy: Enemy) -> void:
+	if _finished:
+		return
+	Audio.sfx("enemy_glitch")
+	enemy.glitch_away()
+	_forget(enemy)
+	stats.reset_streak()
+	_set_ult_charge(0)
+	hud.log_line("kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	_lose_cell()
+	if _finished:
+		return
+	_pending += 1
+	var entry := enemy.spawn_entry.duplicate()
+	entry["delay"] = 0.0
+	get_tree().create_timer(REPLACE_DELAY, false).timeout.connect(_spawn.bind(entry))
+
+
+func _forget(enemy: Enemy) -> void:
+	_alive.erase(enemy)
+	hud.remove_tag(enemy)
+	if target == enemy:
+		_select(_nearest())
+
+
+func _check_wave_done() -> void:
+	if _alive.is_empty() and _pending == 0 and not _finished:
+		_next_wave()
+
+
+func _cycle_target() -> void:
+	if _alive.size() < 2:
+		return
+	_select(_alive[(_alive.find(target) + 1) % _alive.size()])
+
+
+func _select(enemy: Enemy) -> void:
+	target = enemy
+	hud.set_target(enemy)
+
+
+func _nearest() -> Enemy:
+	var best: Enemy = null
+	var best_distance := INF
+	for enemy in _alive:
+		var distance := enemy.global_position.distance_squared_to(rig.global_position)
+		if distance < best_distance:
+			best = enemy
+			best_distance = distance
+	return best
+
+
+func _update_objective() -> void:
+	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
+
+
+func _finish(won: bool) -> void:
+	if _finished:
+		return
+	_finished = true
+	for enemy in _alive:
+		enemy.set_process(false)
+	Audio.stop_music()
+	Audio.sfx("win" if won else "lose")
+	var seconds := int(stats.seconds())
+	var accuracy := "–" if stats.correct + stats.wrong == 0 else "%d %%" % roundi(stats.accuracy() * 100.0)
+	hud.show_results(won, "Presnosť: %s\nČas: %d:%02d\nNajdlhšia séria: %d\nZásahy UCM Blasterom: %d" % [
+		accuracy, seconds / 60, seconds % 60, stats.best_streak, stats.ult_kills,
+	])
+
+
+func _cells_to_points(cells: Array) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for cell: Array in cells:
+		points.append(builder.to_world(cell))
+	return points

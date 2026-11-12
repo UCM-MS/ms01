@@ -1,0 +1,257 @@
+class_name Hud
+extends CanvasLayer
+## HUD robota: batéria, nabíjanie UCM Blastera, pole na odpoveď, hlásenia,
+## úvodná obrazovka tutoriálu, pauza a výsledky.
+
+signal answer_submitted(text: String)
+signal next_target
+signal ult_requested
+signal intro_done
+signal retry_pressed
+signal menu_pressed
+
+const LOG_LINES := 4
+const LOG_TIME := 6.0
+const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
+
+var camera: Camera3D
+
+var _tags: Dictionary = {}
+var _intro_pages: Array = []
+var _page := 0
+var _intro_open := false
+var _result_open := false
+var _ult_ready := false
+var _message_tween: Tween
+
+@onready var _root: Control = $Root
+@onready var _tags_layer: Control = %Tags
+@onready var _battery: Battery = %Battery
+@onready var _objective: Label = %Objective
+@onready var _log: VBoxContainer = %Log
+@onready var _pips: HBoxContainer = %Pips
+@onready var _ult_hint: Label = %UltHint
+@onready var _answer: AnswerField = %Answer
+@onready var _answer_box: PanelContainer = %AnswerBox
+@onready var _message: PanelContainer = %Message
+@onready var _message_title: Label = %MessageTitle
+@onready var _message_body: Label = %MessageBody
+@onready var _intro: PanelContainer = %Intro
+@onready var _intro_title: Label = %IntroTitle
+@onready var _intro_text: Label = %IntroText
+@onready var _intro_strip: FractionStrip = %IntroStrip
+@onready var _intro_page: Label = %IntroPage
+@onready var _pause: PanelContainer = %Pause
+@onready var _result: PanelContainer = %Result
+@onready var _result_title: Label = %ResultTitle
+@onready var _result_body: Label = %ResultBody
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_answer.submitted.connect(func(text: String) -> void: answer_submitted.emit(text))
+	_answer.next_target.connect(func() -> void: next_target.emit())
+	%NextButton.pressed.connect(_next_page)
+	%BackButton.pressed.connect(_previous_page)
+	%ResumeButton.pressed.connect(_toggle_pause)
+	%PauseMenuButton.pressed.connect(func() -> void: menu_pressed.emit())
+	%RetryButton.pressed.connect(func() -> void: retry_pressed.emit())
+	%MenuButton.pressed.connect(func() -> void: menu_pressed.emit())
+	set_ult_charge(0, 3)
+
+
+func _process(_delta: float) -> void:
+	_place_tags()
+	if _ult_ready:
+		_ult_hint.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() / 150.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var key := event as InputEventKey
+	if _intro_open:
+		if key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT]:
+			_next_page()
+		elif key.keycode == KEY_LEFT:
+			_previous_page()
+		get_viewport().set_input_as_handled()
+	elif key.keycode == KEY_ESCAPE and not _result_open:
+		_toggle_pause()
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == KEY_Q and not get_tree().paused and not _result_open:
+		ult_requested.emit()
+		get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- Úvod tutoriálu
+
+## Strany úvodu: [{"title", "text", "items"}]. Položka v items je text alebo [čitateľ, menovateľ, farba].
+func show_intro(pages: Array) -> void:
+	_intro_pages = pages
+	_page = 0
+	_intro_open = true
+	_intro.visible = true
+	_show_page()
+
+
+func _show_page() -> void:
+	var page: Dictionary = _intro_pages[_page]
+	_intro_title.text = page.get("title", "")
+	_intro_text.text = page.get("text", "")
+	var items: Array = []
+	for item: Variant in page.get("items", []):
+		if item is Array:
+			var color: Color = COLORS.get(item[2] if item.size() > 2 else "white", COLORS["white"])
+			items.append(FractionStrip.fraction(item[0], item[1], color))
+		else:
+			items.append(item)
+	_intro_strip.items = items
+	_intro_strip.visible = not items.is_empty()
+	_intro_page.text = "%d / %d" % [_page + 1, _intro_pages.size()]
+	%BackButton.disabled = _page == 0
+	%NextButton.text = "Štart" if _page == _intro_pages.size() - 1 else "Ďalej"
+	Audio.sfx("voice")
+
+
+func _next_page() -> void:
+	if _page < _intro_pages.size() - 1:
+		_page += 1
+		_show_page()
+		return
+	_intro_open = false
+	_intro.visible = false
+	Audio.sfx("ui_select")
+	intro_done.emit()
+
+
+func _previous_page() -> void:
+	if _page > 0:
+		_page -= 1
+		_show_page()
+
+
+# ---------------------------------------------------------------- Stav hry
+
+func set_cells(value: int, spark := false) -> void:
+	_battery.set_cells(value, spark)
+
+
+func set_objective(text: String) -> void:
+	_objective.text = text
+
+
+func set_ult_charge(charge: int, needed: int) -> void:
+	var pips := _pips.get_children()
+	for i in pips.size():
+		(pips[i] as ColorRect).color = Color(0.3, 0.75, 1.0) if i < charge else Color(0.12, 0.12, 0.16)
+	_ult_ready = charge >= needed
+	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "%d správne za sebou" % needed
+	_ult_hint.add_theme_color_override("font_color", Color(0.4, 0.9, 1.0) if _ult_ready else Color(0.55, 0.58, 0.65))
+	if not _ult_ready:
+		_ult_hint.modulate.a = 1.0
+
+
+## Riadok v logu robota vpravo hore. Občas sem pribudne aj binárna hláška.
+func log_line(text: String, color := Color(0.6, 0.95, 1.0)) -> void:
+	var line := Label.new()
+	line.text = "> " + text
+	line.add_theme_font_size_override("font_size", 18)
+	line.add_theme_color_override("font_color", color)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_log.add_child(line)
+	while _log.get_child_count() > LOG_LINES:
+		_log.get_child(0).free()
+	var tween := line.create_tween()
+	tween.tween_interval(LOG_TIME)
+	tween.tween_property(line, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(line.queue_free)
+
+
+func add_tag(enemy: Enemy) -> void:
+	var tag := EnemyTag.new()
+	tag.enemy = enemy
+	_tags_layer.add_child(tag)
+	_tags[enemy] = tag
+
+
+func remove_tag(enemy: Enemy) -> void:
+	if _tags.has(enemy):
+		_tags[enemy].queue_free()
+		_tags.erase(enemy)
+
+
+func set_target(enemy: Enemy) -> void:
+	for other: Enemy in _tags:
+		_tags[other].is_target = other == enemy
+	if enemy != null and _tags.has(enemy):
+		_tags_layer.move_child(_tags[enemy], -1)
+	_answer.enabled = enemy != null and not _result_open
+
+
+func clear_answer() -> void:
+	_answer.clear()
+
+
+func show_correct() -> void:
+	_answer.clear()
+	_show_message("SPRÁVNE", "", Color(0.35, 1.0, 0.7), 1.0)
+
+
+func show_error(explanation: String) -> void:
+	_answer.clear()
+	_show_message("ERROR · chyba výpočtu", explanation, Color(1.0, 0.3, 0.35), 6.0)
+
+
+func show_notice(title: String, body: String) -> void:
+	_show_message(title, body, Color(1.0, 0.8, 0.35), 3.0)
+
+
+func show_results(won: bool, lines: String) -> void:
+	_result_open = true
+	_answer.enabled = false
+	_answer_box.visible = false
+	_message.visible = false
+	_tags_layer.visible = false
+	_result.visible = true
+	_result_title.text = "KALIBRÁCIA DOKONČENÁ" if won else "BATÉRIA VYBITÁ"
+	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
+	_result_body.text = lines
+	%RetryButton.grab_focus()
+
+
+func _show_message(title: String, body: String, color: Color, duration: float) -> void:
+	_message.visible = true
+	_message_title.text = title
+	_message_title.add_theme_color_override("font_color", color)
+	_message_body.text = body
+	_message_body.visible = not body.is_empty()
+	if _message_tween != null:
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_interval(duration)
+	_message_tween.tween_callback(func() -> void: _message.visible = false)
+
+
+func _toggle_pause() -> void:
+	get_tree().paused = not get_tree().paused
+	_pause.visible = get_tree().paused
+	_answer.set_process_input(not get_tree().paused)
+	if get_tree().paused:
+		%ResumeButton.grab_focus()
+
+
+func _place_tags() -> void:
+	if camera == null:
+		return
+	var view := camera.get_viewport().get_visible_rect().size
+	var to_hud := _root.size / view
+	for enemy: Enemy in _tags:
+		var tag: EnemyTag = _tags[enemy]
+		var head := enemy.head_position()
+		tag.visible = not camera.is_position_behind(head)
+		if not tag.visible:
+			continue
+		var point := camera.unproject_position(head) * to_hud
+		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
+		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, 170))
