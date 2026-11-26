@@ -2,6 +2,7 @@ extends Node
 ## Prejde menu aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
 ##   godot --path . res://tests/smoke_test.tscn
 ## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
+## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
@@ -23,6 +24,7 @@ func _ready() -> void:
 	await _wait(0.4)
 	await _shot("02_settings")
 	(_scene().get_node("%SettingsBack") as Button).pressed.emit()
+	Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 	(_scene().get_node("%PlayButton") as Button).pressed.emit()
 	await _wait(1.0)
 	await _shot("03_intro")
@@ -63,16 +65,20 @@ func _play(level: TutorialLevel) -> void:
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5:
 				await _wait(0.2)
 			await _shot("05_enemy_close")
-			await _type("9/1")
-			await _key(KEY_ENTER)
+			if Settings.assist:
+				await _key((KEY_1 + _wrong_choice(target.problem)) as Key)
+			else:
+				await _type("9/1")
+				await _key(KEY_ENTER)
 			await _wait(0.15)
 			await _shot("06_error")
 			_check(level.stats.wrong == 1, "Zlá odpoveď sa nezapočítala")
 			_check(level.hud.get_node("%Battery").cells == 2, "Zlá odpoveď neubrala článok")
 			await _wait(0.6)
-			await _type(str(target.problem.question))
-			await _key(KEY_ENTER)
-			_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
+			if not Settings.assist:
+				await _type(str(target.problem.question))
+				await _key(KEY_ENTER)
+				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
 		if target.height > 2.5 and not shot_heavy:
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0:
@@ -89,8 +95,11 @@ func _play(level: TutorialLevel) -> void:
 			await _wait(0.6)
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
 			continue
-		await _type(str(target.problem.answer))
-		await _key(KEY_ENTER)
+		if Settings.assist:
+			await _key((KEY_1 + _right_choice(level.target.problem)) as Key)
+		else:
+			await _type(str(target.problem.answer))
+			await _key(KEY_ENTER)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
@@ -113,6 +122,14 @@ func _lose(level: TutorialLevel) -> void:
 	_check(seen_replacement, "Po dotyku neprišiel nový nepriateľ")
 	await _shot("11_lose")
 	_check(level.hud.get_node("%ResultTitle").text == "BATÉRIA VYBITÁ", "Chýba obrazovka prehry")
+
+
+func _right_choice(problem: SimplifyProblem) -> int:
+	return problem.choices().find_custom(func(f: Fraction) -> bool: return f.equals(problem.answer))
+
+
+func _wrong_choice(problem: SimplifyProblem) -> int:
+	return (_right_choice(problem) + 1) % problem.choices().size()
 
 
 func _type(text: String) -> void:
