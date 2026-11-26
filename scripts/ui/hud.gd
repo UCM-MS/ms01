@@ -23,6 +23,7 @@ var _intro_open := false
 var _result_open := false
 var _ult_ready := false
 var _message_tween: Tween
+var _wheel := AnswerWheel.new()
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -51,6 +52,21 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_answer.submitted.connect(func(text: String) -> void: answer_submitted.emit(text))
 	_answer.next_target.connect(func() -> void: next_target.emit())
+	_wheel.picked.connect(func(text: String) -> void: answer_submitted.emit(text))
+	_wheel.next_target.connect(func() -> void: next_target.emit())
+	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wheel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_wheel.offset_left = -200.0
+	_wheel.offset_right = 200.0
+	_wheel.offset_top = -146.0
+	_wheel.offset_bottom = -12.0
+	_wheel.visible = Settings.assist
+	_answer_box.visible = not Settings.assist
+	if Settings.assist:
+		# Koleso je vyššie ako pole na odpoveď, hlásenie posunieme nad neho.
+		_message.offset_top -= 50.0
+		_message.offset_bottom -= 50.0
+	_root.add_child(_wheel)
 	%NextButton.pressed.connect(_next_page)
 	%BackButton.pressed.connect(_previous_page)
 	%ResumeButton.pressed.connect(_toggle_pause)
@@ -186,7 +202,10 @@ func set_target(enemy: Enemy) -> void:
 		_tags[other].is_target = other == enemy
 	if enemy != null and _tags.has(enemy):
 		_tags_layer.move_child(_tags[enemy], -1)
-	_answer.enabled = enemy != null and not _result_open
+	_answer.enabled = enemy != null and not _result_open and not Settings.assist
+	_wheel.enabled = enemy != null and not _result_open and Settings.assist
+	if Settings.assist:
+		_wheel.set_choices(enemy.problem.choices() if _wheel.enabled else ([] as Array[Fraction]))
 
 
 func clear_answer() -> void:
@@ -211,6 +230,7 @@ func show_results(won: bool, lines: String) -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
+	_wheel.visible = false
 	_message.visible = false
 	_tags_layer.visible = false
 	_result.visible = true
@@ -237,6 +257,7 @@ func _toggle_pause() -> void:
 	get_tree().paused = not get_tree().paused
 	_pause.visible = get_tree().paused
 	_answer.set_process_input(not get_tree().paused)
+	_wheel.set_process_input(not get_tree().paused)
 	if get_tree().paused:
 		%ResumeButton.grab_focus()
 

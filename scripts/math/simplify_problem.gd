@@ -15,6 +15,7 @@ const LEVELS := {
 var question: Fraction
 var answer: Fraction
 var factor: int
+var _choices: Array[Fraction] = []
 
 
 static func generate(level: int, rng: RandomNumberGenerator) -> SimplifyProblem:
@@ -38,6 +39,41 @@ func check(text: String) -> Result:
 	if not parsed.equals(answer):
 		return Result.WRONG
 	return Result.CORRECT if parsed.is_reduced() else Result.NOT_REDUCED
+
+
+## Možnosti pre asistenciu: jedna správna a zvyšok typické chyby, všetky v základnom
+## tvare a s rôznou hodnotou, aby bola správna práve jedna. Raz vygenerované sa pamätajú.
+func choices(rng: RandomNumberGenerator = null, count := 4) -> Array[Fraction]:
+	if not _choices.is_empty():
+		return _choices
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var a := answer
+	var q := question
+	# Krátený len čitateľ/menovateľ, prevrátený zlomok, posun o jedna.
+	var mistakes := [[a.num, q.den], [q.num, a.den], [a.den, a.num], [a.num + 1, a.den],
+		[a.num, a.den + 1], [a.num, a.den - 1], [a.den - a.num, a.den]]
+	mistakes.shuffle()
+	_choices = [a]
+	for pair: Array in mistakes:
+		_add_choice(pair[0], pair[1], count)
+	while _choices.size() < count:
+		var den := rng.randi_range(2, a.den + 4)
+		_add_choice(rng.randi_range(1, den - 1), den, count)
+	_choices.shuffle()
+	return _choices
+
+
+func _add_choice(num: int, den: int, count: int) -> void:
+	# Celé čísla (1/1, 2/1) vynecháme, výsledok krátenia je tu vždy menší ako 1.
+	if _choices.size() >= count or num <= 0 or den <= 0 or num % den == 0:
+		return
+	var option := Fraction.new(num, den).simplified()
+	for other in _choices:
+		if other.equals(option):
+			return
+	_choices.append(option)
 
 
 ## Postup krok za krokom, ukáže sa pri chybe.

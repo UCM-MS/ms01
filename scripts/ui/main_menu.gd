@@ -34,6 +34,7 @@ func _ready() -> void:
 	_time_slider.max_value = Settings.MAX_TIME
 	_time_slider.value_changed.connect(_on_time_changed)
 	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
+	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
 	%PlayButton.grab_focus()
 
@@ -61,6 +62,7 @@ func _open_settings() -> void:
 	_update_time_label()
 	%MusicSlider.set_value_no_signal(Settings.music_volume)
 	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
+	%AssistToggle.set_pressed_no_signal(Settings.assist)
 	_settings.visible = true
 	%Buttons.visible = false
 	_difficulty_buttons[Settings.difficulty].grab_focus()

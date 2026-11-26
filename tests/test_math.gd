@@ -38,6 +38,14 @@ func _test_problems() -> void:
 		_expect(problem.answer.is_reduced(), "výsledok je v základnom tvare")
 		_expect(problem.answer.num < problem.answer.den, "výsledok je menší ako 1")
 		_expect(problem.question.den <= 60, "čísla sú primerane malé")
+		var options := problem.choices(rng)
+		var right := 0
+		for option in options:
+			_expect(option.is_reduced(), "možnosť je v základnom tvare")
+			if problem.check(str(option)) == SimplifyProblem.Result.CORRECT:
+				right += 1
+		_expect(options.size() == 4 and right == 1, "4 možnosti, práve jedna správna")
+		_expect(problem.choices() == options, "možnosti sa nemenia")
 		_expect(problem.check(str(problem.answer)) == SimplifyProblem.Result.CORRECT, "správna odpoveď")
 		_expect(problem.check(str(problem.question)) == SimplifyProblem.Result.NOT_REDUCED, "neskrátená odpoveď")
 		_expect(problem.check("x") == SimplifyProblem.Result.FORMAT, "neplatný zápis")

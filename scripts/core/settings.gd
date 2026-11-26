@@ -23,6 +23,8 @@ var difficulty := Difficulty.NORMAL
 var approach_time := 30.0
 var music_volume := 0.7
 var sfx_volume := 1.0
+## Asistencia: namiesto písania sa vyberá z kolesa možností.
+var assist := false
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func save_settings() -> void:
 	var file := ConfigFile.new()
 	file.set_value("game", "difficulty", difficulty)
 	file.set_value("game", "approach_time", approach_time)
+	file.set_value("game", "assist", assist)
 	file.set_value("audio", "music", music_volume)
 	file.set_value("audio", "sfx", sfx_volume)
 	file.save(PATH)
@@ -55,6 +58,7 @@ func load_settings() -> void:
 		return
 	difficulty = file.get_value("game", "difficulty", difficulty)
 	approach_time = clampf(file.get_value("game", "approach_time", approach_time), MIN_TIME, MAX_TIME)
+	assist = file.get_value("game", "assist", assist)
 	music_volume = file.get_value("audio", "music", music_volume)
 	sfx_volume = file.get_value("audio", "sfx", sfx_volume)
 
