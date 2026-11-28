@@ -3,7 +3,7 @@ extends Control
 ## spustenie tutoriálu a nastavenia obtiažnosti a času na odpoveď.
 
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
-const TUTORIAL := "res://scenes/levels/tutorial_1.tscn"
+const STORY := "res://scenes/ui/story.tscn"
 
 var _robot: Node3D
 
@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_play() -> void:
 	Audio.sfx("ui_select")
-	Settings.go_to(TUTORIAL)
+	Settings.go_to(STORY)
 
 
 func _open_settings() -> void:

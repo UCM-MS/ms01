@@ -27,6 +27,15 @@ func _ready() -> void:
 	Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 	(_scene().get_node("%PlayButton") as Button).pressed.emit()
 	await _wait(1.0)
+	_check(_scene().name == "Story", "Pred tutoriálom sa nespustil príbeh")
+	await _shot("03_story")
+	# každý obrázok: prvý Enter dopíše text, druhý prejde ďalej
+	for i in 20:
+		if _scene() is TutorialLevel:
+			break
+		await _key(KEY_ENTER)
+		await _wait(0.15)
+	await _wait(1.0)
 	await _shot("03_intro")
 	var level := _scene() as TutorialLevel
 	_check(level != null, "Tutoriál sa nenačítal")
