@@ -35,19 +35,20 @@ func _test_problems() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 3000:
-		var level := i % 3
+		var level := i % SimplifyProblem.LEVELS.size()
 		var problem := SimplifyProblem.generate(level, rng)
 		_expect(not problem.question.is_reduced(), "príklad sa dá krátiť")
 		_expect(problem.answer.is_reduced(), "výsledok je v základnom tvare")
 		_expect(problem.answer.num < problem.answer.den, "výsledok je menší ako 1")
-		_expect(problem.question.den <= 60, "čísla sú primerane malé")
-		var options := problem.choices(rng)
+		_expect(problem.question.den <= 72, "čísla sú primerane malé")
+		var count := 3 + i % 3  # koleso má 3, 4 alebo 5 možností podľa obtiažnosti
+		var options := problem.choices(rng, count)
 		var right := 0
 		for option in options:
 			_expect(option.is_reduced(), "možnosť je v základnom tvare")
 			if problem.check(str(option)) == SimplifyProblem.Result.CORRECT:
 				right += 1
-		_expect(options.size() == 4 and right == 1, "4 možnosti, práve jedna správna")
+		_expect(options.size() == count and right == 1, "%d možnosti, práve jedna správna" % count)
 		_expect(problem.choices() == options, "možnosti sa nemenia")
 		_expect(problem.check(str(problem.answer)) == SimplifyProblem.Result.CORRECT, "správna odpoveď")
 		_expect(problem.check(str(problem.question)) == SimplifyProblem.Result.NOT_REDUCED, "neskrátená odpoveď")
@@ -66,13 +67,13 @@ func _test_compare() -> void:
 	rng.seed = 11
 	var seen := {}
 	for i in 3000:
-		var level := i % 3
+		var level := i % CompareProblem.MAX_DEN.size()
 		var problem := CompareProblem.make(level, rng)
 		var a := problem.left
 		var b := problem.right
 		_expect(a.num > 0 and a.num < a.den and b.num > 0 and b.num < b.den, "zlomky sú menšie ako 1")
 		_expect(a.num != b.num or a.den != b.den, "dva rovnaké zápisy")
-		_expect(a.den <= 30 and b.den <= 30, "čísla sú primerane malé")
+		_expect(a.den <= 36 and b.den <= 36, "čísla sú primerane malé")
 		if level == 0 and problem.sign != "=":
 			_expect(a.den == b.den, "úroveň 0 má rovnaký menovateľ")
 		var value := float(a.num) / a.den - float(b.num) / b.den

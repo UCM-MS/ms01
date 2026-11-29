@@ -67,9 +67,13 @@ func _menu_to_tutorial() -> void:
 	_check(_scene().name == "Prologue", "Po príbehu sa nespustil prológ")
 	await _shot("03_prologue")
 	# otázky: skúša odpovede 1–4 po rade (zlé nič nestoja), Enter prejde strany bez otázky
+	var shot_question := false
 	for i in 120:
 		if _scene() is TutorialLevel:
 			break
+		if not shot_question and _scene().has_node("%Wheel") and _scene().get_node("%Wheel").visible:
+			shot_question = true
+			await _shot("03_prologue_question")
 		await _key(KEY_ENTER)
 		await _key((KEY_1 + i % 4) as Key)
 		await _wait(0.25)
@@ -138,10 +142,12 @@ func _play(level: TutorialLevel) -> void:
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
 			continue
 		if Settings.assist:
-			# Šípka k správnej možnosti na kolese a Enter (možnosti idú od vrchu v smere hodín).
+			# Šípkou doprava po kruhu k správnemu výseku a Enter (výseky idú od vrchu v smere hodín).
 			var options := level.target.problem.options().size()
-			var arrows: Array = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT] if options == 4 else [KEY_UP, KEY_RIGHT, KEY_LEFT]
-			await _key(arrows[_right_choice(level.target.problem)])
+			_check(options == Settings.WHEEL_CHOICES[Settings.difficulty] or level.target.problem is CompareProblem, "Koleso nemá počet možností podľa obtiažnosti")
+			await _key(KEY_UP)
+			for step in _right_choice(level.target.problem):
+				await _key(KEY_RIGHT)
 			await _key(KEY_ENTER)
 		else:
 			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")

@@ -2,7 +2,7 @@
 	"title": "Tutoriál 1: Krátenie zlomkov",
 	"short_title": "Tutoriál 1 · Krátenie",
 	"next": "res://scenes/levels/level_1.tscn",
-	"par_time": 45,
+	"par_time": 75,
 	"boot_line": "opravárska jednotka R-7 online · kalibrácia krátenia",
 	"intro": [
 		{
@@ -55,6 +55,24 @@
 		"jednotka": { "height": 2.1, "level": 1, "tint": [1.0, 0.1, 0.65] },
 		"tazka": { "height": 3.0, "level": 2, "tint": [1.0, 0.45, 0.1] }
 	},
+	"props": [
+		{"model": "metal_shelf", "at": [6.5, 8.3]},
+		{"model": "oil_barrel_rust", "at": [1.4, 12.5]},
+		{"model": "wooden_crate", "at": [1.5, 8.5], "rot": 15},
+		{"model": "server_rack", "at": [14.4, 5.3], "rot": 180},
+		{"model": "server_rack", "at": [15.1, 5.3], "rot": 180},
+		{"model": "server_rack", "at": [15.8, 5.3], "rot": 180},
+		{"model": "metal_desk", "at": [19.5, 12.65]},
+		{"model": "crt_monitor", "at": [19.4, 12.6], "rot": 180, "y": 0.78},
+		{"model": "toolbox_red", "at": [20.0, 12.6], "rot": 20, "y": 0.78},
+		{"model": "oil_barrel_rust", "at": [12.5, 12.5]},
+		{"model": "oil_barrel_rust", "at": [13.1, 12.7]},
+		{"model": "jersey_barrier", "at": [20.5, 5.4]},
+		{"model": "wooden_pallet", "at": [21.4, 12.4]},
+		{"model": "wooden_crate", "at": [21.4, 12.4], "rot": -12},
+		{"model": "metal_locker", "at": [12.3, 6.5], "rot": 90},
+		{"model": "metal_locker", "at": [12.3, 7.1], "rot": 90}
+	],
 	"start": [2.5, 10.5],
 	"stops": [
 		{
