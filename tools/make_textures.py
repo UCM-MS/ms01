@@ -266,12 +266,44 @@ def make_icon():
     img.resize((128, 128), Image.NEAREST).save(os.path.join(ROOT, "icon.png"))
 
 
+def frame(w, h, stripes=False):
+    """Rámik panelu na 9-slice: tmavá výplň s riadkami, tenký okraj a azúrové rohy.
+    `stripes` pridá dole červeno-čierne výstražné pruhy (pole na odpoveď).
+    Kreslí sa malý a zväčší 3x bez vyhladenia, aby sedel k pixelovému obrazu."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    bottom = h - (5 if stripes else 1)
+    d.rectangle((1, 1, w - 2, bottom), fill=(5, 7, 11, 238))
+    for y in range(3, bottom, 2):
+        d.line((2, y, w - 3, y), fill=(10, 16, 22, 238))
+    d.rectangle((1, 1, w - 2, bottom), outline=CYAN + (90,))
+    k = 6
+    corners = [(0, 0, 1, 1), (w - 1, 0, -1, 1)]
+    if not stripes:
+        corners += [(0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)]
+    for x0, y0, dx, dy in corners:
+        d.line((x0, y0, x0 + dx * k, y0), fill=CYAN + (255,))
+        d.line((x0, y0, x0, y0 + dy * k), fill=CYAN + (255,))
+    if stripes:
+        px = img.load()
+        for y in range(h - 4, h):
+            for x in range(1, w - 1):
+                px[x, y] = RED + (255,) if (x + y) % 4 < 2 else (12, 4, 8, 255)
+    return img.resize((w * 3, h * 3), Image.NEAREST)
+
+
+def make_frames():
+    frame(24, 24).save(os.path.join(UI, "frame_panel.png"))
+    frame(24, 28, stripes=True).save(os.path.join(UI, "frame_answer.png"))
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(UI, exist_ok=True)
     make_atlas()
     make_logo()
     make_icon()
+    make_frames()
     print("Textúry vygenerované.")
 
 
