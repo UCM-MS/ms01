@@ -15,9 +15,10 @@ assets/models/robot.glb
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 
-assets/ui/intro.png
-  Efekty slash-wipe a impact-frame z pixelfx (https://github.com/patch-gg/pixelfx),
+assets/ui/intro.png, assets/ui/story/*.png
+  Efekty (slash-wipe, impact-frame, hologram, nuke, scanner, emp-blast, energy-core,
+  respawn-beam, warp-in) z pixelfx (https://github.com/patch-gg/pixelfx),
   Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
 
-assets/textures, assets/ui (okrem intro.png), audio
+assets/textures, assets/ui (okrem intro.png a story/), audio
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
