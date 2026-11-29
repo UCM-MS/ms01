@@ -89,7 +89,7 @@ func _process(_delta: float) -> void:
 # ---------------------------------------------------------------- Odpovede
 
 func _on_answer(text: String) -> void:
-	if _finished or _ult_busy or target == null or not target.is_active():
+	if _finished or get_tree().paused or _ult_busy or target == null or not target.is_active():
 		return
 	var problem := target.problem
 	if text.strip_edges() == SECRET_CODE:

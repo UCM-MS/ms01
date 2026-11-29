@@ -301,7 +301,8 @@ func _stamp_rank(rank: String) -> void:
 	tween.tween_property(label, "scale", Vector2.ONE, 0.16)
 	tween.tween_property(label, "rotation", -0.12, 0.16)
 	tween.tween_property(label, "modulate:a", 1.0, 0.08)
-	tween.chain().tween_callback(_rank_impact.bind(label.get_global_rect().get_center(), RANK_COLORS.get(rank, Color.WHITE)))
+	# Stred písmena: bod otáčania sa pri zväčšení ani otočení nehýbe (get_global_rect by zväčšenie ignoroval).
+	tween.chain().tween_callback(_rank_impact.bind(label.get_global_transform() * label.pivot_offset, RANK_COLORS.get(rank, Color.WHITE)))
 
 
 ## Dopad písmena: zvuk, záblesk cez obrazovku, rázová vlna a otras panela výsledkov.
@@ -351,8 +352,12 @@ func _show_message(title: String, body: String, color: Color, duration: float) -
 func _toggle_pause() -> void:
 	get_tree().paused = not get_tree().paused
 	_pause.visible = get_tree().paused
-	_answer.set_process_input(not get_tree().paused)
-	_wheel.set_process_input(not get_tree().paused)
+	var paused := get_tree().paused
+	_answer.set_process_input(not paused)
+	_wheel.set_process_input(not paused)
+	# Počas pauzy sa nedá odpovedať: koleso aj pole schováme, po pauze sa vrátia.
+	_wheel.visible = Settings.assist and not paused and not _result_open
+	_answer_box.visible = _answer.enabled and not paused
 	if get_tree().paused:
 		%ResumeButton.grab_focus()
 
