@@ -20,5 +20,9 @@ assets/ui/intro.png, assets/ui/story/*.png
   respawn-beam, warp-in) z pixelfx (https://github.com/patch-gg/pixelfx),
   Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
 
+assets/ui/story/earth_blast.png, assets/ui/story/earth_spread.png
+  Zem: sprite sheet z Pixel Planets (Deep-Fold, https://deep-fold.itch.io/pixel-planet-generator),
+  licencia MIT. Výbuchy a šírenie AI dokreslené skriptom.
+
 assets/textures, assets/ui (okrem intro.png a story/), audio
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
