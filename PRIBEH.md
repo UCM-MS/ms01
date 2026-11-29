@@ -63,6 +63,10 @@ už vnikajú dnu.
 - V hre: `scenes/levels/level_1.tscn`, dáta `data/level_1.json`, príklady
   `scripts/math/compare_problem.gd` (nepriateľ „porovnávač“). Na slovenskej klávesnici
   napíše `<` čiarka a `>` bodka. Tutoriál 1 po výhre ponúkne „Pokračovať“ do tohto levelu.
+- Trasa: sklad → na sever cez nakladaciu rampu → na východ do opravárskej haly → na juh k bráne.
+  Medzi zastávkami Operátorka hovorí, kam ísť.
+- Koniec: dvere výťahu sa rozídu, R-7 vojde dnu, otočí sa, dvere sa zavrú a výťah ho zvezie
+  dolu k strážcovi hangára (Boss 1). Potom hodnotenie S–D podľa presnosti a stratených článkov.
 
 ### Boss 1 – Strážca hangára
 

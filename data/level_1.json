@@ -3,7 +3,7 @@
 	"short_title": "Level 1 · Hangár",
 	"result_title": "HANGÁR PREJDENÝ",
 	"boot_line": "R-7 · cieľ: brána hangára",
-	"exit_say": "Operátorka: Brána je zamknutá. Kľúč má jej strážca.",
+	"exit_say": "Operátorka: Brána je zamknutá. Kľúč má jej strážca. Výťah ťa zvezie k nemu.",
 	"intro": [
 		{
 			"title": "Level 1: Hangár",
@@ -13,110 +13,327 @@
 		{
 			"title": "Porovnávanie zlomkov",
 			"text": "Keď majú zlomky rovnaký menovateľ, väčší je ten, ktorý má väčšieho čitateľa.",
-			"items": [[3, 7], "<", [5, 7, "red"]]
+			"items": [
+				[3, 7],
+				"<",
+				[
+					5,
+					7,
+					"red"
+				]
+			]
 		},
 		{
 			"title": "Rôzne menovatele",
 			"text": "Najprv oba zlomky preveď na spoločný menovateľ. Potom porovnaj čitateľov.",
-			"items": [[1, 2], "=", [3, 6, "cyan"], "<", [4, 6, "cyan"], "=", [2, 3]]
+			"items": [
+				[1, 2],
+				"=",
+				[
+					3,
+					6,
+					"cyan"
+				],
+				"<",
+				[
+					4,
+					6,
+					"cyan"
+				],
+				"=",
+				[2, 3]
+			]
 		},
 		{
 			"title": "Ako odpovedať",
 			"text": "Napíš znak a stlač Enter. Čiarka napíše <, bodka napíše >, znak = je na klávese vedľa nuly. Keď majú zlomky rovnakú hodnotu, napíš =.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
-			"items": [[1, 2], "=", [2, 4, "red"]]
+			"items": [
+				[1, 2],
+				"=",
+				[
+					2,
+					4,
+					"red"
+				]
+			]
 		}
 	],
 	"cell_size": 2.0,
 	"wall_tiles": 2,
 	"rooms": {
-		"a": { "top": [1.00, 0.62, 0.25], "bottom": [0.30, 0.14, 0.06] },
-		"b": { "top": [0.90, 0.30, 0.25], "bottom": [0.20, 0.06, 0.08] },
-		"c": { "top": [0.30, 0.85, 1.00], "bottom": [0.08, 0.22, 0.32] },
-		"d": { "top": [1.00, 0.28, 0.32], "bottom": [0.28, 0.06, 0.12] }
+		"a": {
+			"top": [1.0, 0.62, 0.25],
+			"bottom": [0.3, 0.14, 0.06]
+		},
+		"b": {
+			"top": [0.9, 0.3, 0.25],
+			"bottom": [0.2, 0.06, 0.08]
+		},
+		"c": {
+			"top": [0.3, 0.85, 1.0],
+			"bottom": [0.08, 0.22, 0.32]
+		},
+		"d": {
+			"top": [1.0, 0.28, 0.32],
+			"bottom": [0.28, 0.06, 0.12]
+		},
+		"e": {
+			"top": [1.0, 0.92, 0.6],
+			"bottom": [0.32, 0.26, 0.12]
+		},
+		"f": {
+			"top": [0.85, 0.78, 0.3],
+			"bottom": [0.2, 0.15, 0.05]
+		}
 	},
 	"map": [
-		"#################DDD######",
-		"##############WdddddddW###",
-		"##############SdddddddS###",
-		"##############MdddddddM###",
-		"##############RdddddddR###",
-		"#PPRRVRPP###CcccccccccccC#",
-		"SaaaaaaaaS##ScccccccccccS#",
-		"VaaaaaaaaV##VcccccccccccM#",
-		"MaaaaaaaaPPPPcccccccccccV#",
-		"DaaaaaaaabbbbcccccccccccC#",
-		"DaaaaaaaabbbbcccccccccccC#",
-		"#aaaaaaaaPPPPcccccccccccV#",
-		"SaaaaaaaaS##ScccccccccccM#",
-		"VaaaaaaaaV##VcccccccccccS#",
-		"#RBRRMRBR###CcccccccccccC#",
-		"#############RRMRRBRRMRR##",
-		"##########################"
+		"#############################",
+		"##RMR#CSPBV#######PBVPRMR#C##",
+		"#VfffffffffV#####CcccccccccC#",
+		"#BfffffffffBVPRMR#ccccccccc##",
+		"#PfffffffffbbbbbbbcccccccccR#",
+		"#SfffffffffbbbbbbbcccccccccM#",
+		"#CfffffffffCSPBVPRcccccccccR#",
+		"##fffffffff######PcccccccccP#",
+		"###CbbBVPRM######VcccccccccV#",
+		"####bbP##########BcccccccccB#",
+		"###RbbS##########PcccccccccP#",
+		"###MbbC###########PBVbbMR#C##",
+		"###Rbb##############BbbR#####",
+		"###PbbR###########CSPbbPRMR##",
+		"##BVbbMR#########RdddddddddR#",
+		"#Saaaaaaa########MdddddddddM#",
+		"#CaaaaaaaR#######RdddddddddR#",
+		"##aaaaaaaM#######PdddddddddP#",
+		"#RaaaaaaaR#######VdddddddddV#",
+		"#MaaaaaaaP#######BdddddddddB#",
+		"#RaaaaaaaV#######PdddddddddP#",
+		"#PaaaaaaaB########PBWeeWR#C##",
+		"##PRMR#CS##########CeeeeC####",
+		"###################CeeeeC####",
+		"###################CeeeeC####",
+		"####################CCCC#####"
 	],
 	"enemies": {
-		"jednotka": { "height": 2.1, "level": 1, "tint": [1.0, 0.1, 0.65] },
-		"porovnavac": { "kind": "compare", "height": 2.4, "level": 1, "tint": [0.55, 0.2, 1.0] },
-		"tazka": { "height": 3.0, "level": 2, "tint": [1.0, 0.45, 0.1] }
+		"jednotka": {
+			"height": 2.1,
+			"level": 1,
+			"tint": [1.0, 0.1, 0.65]
+		},
+		"porovnavac": {
+			"kind": "compare",
+			"height": 2.4,
+			"level": 1,
+			"tint": [0.55, 0.2, 1.0]
+		},
+		"tazka": {
+			"height": 3.0,
+			"level": 2,
+			"tint": [1.0, 0.45, 0.1]
+		}
 	},
 	"props": [
-		{ "model": "metal_shelf", "at": [2.5, 6.3] },
-		{ "model": "metal_shelf", "at": [4.5, 6.3] },
-		{ "model": "oil_barrel_rust", "at": [1.6, 13.4] },
-		{ "model": "wooden_pallet", "at": [3.2, 13.4] },
-		{ "model": "wooden_crate", "at": [5.2, 13.4], "rot": 20 },
-		{ "model": "wooden_crate", "at": [6.5, 6.4], "rot": -10 },
-		{ "model": "oil_barrel_rust", "at": [13.6, 5.6] },
-		{ "model": "toolbox_red", "at": [14.2, 14.5] },
-		{ "model": "metal_shelf", "at": [23.6, 9.2], "rot": -90 },
-		{ "model": "metal_shelf", "at": [23.6, 11.2], "rot": -90 },
-		{ "model": "jersey_barrier", "at": [20.0, 14.6] },
-		{ "model": "jersey_barrier", "at": [22.4, 14.6] },
-		{ "model": "wooden_crate", "at": [23.4, 5.7], "rot": 30 },
-		{ "model": "jersey_barrier", "at": [15.6, 4.2], "rot": 90 },
-		{ "model": "jersey_barrier", "at": [21.4, 4.2], "rot": 90 }
+		{
+			"model": "metal_shelf",
+			"at": [2.3, 17.0],
+			"rot": 90
+		},
+		{
+			"model": "metal_shelf",
+			"at": [2.3, 19.0],
+			"rot": 90
+		},
+		{
+			"model": "oil_barrel_rust",
+			"at": [8.5, 21.4]
+		},
+		{
+			"model": "wooden_crate",
+			"at": [8.4, 18.6],
+			"rot": 15
+		},
+		{
+			"model": "wooden_pallet",
+			"at": [8.4, 7.4]
+		},
+		{
+			"model": "wooden_crate",
+			"at": [8.4, 7.4],
+			"rot": -20
+		},
+		{
+			"model": "wooden_crate",
+			"at": [2.6, 7.3],
+			"rot": 10
+		},
+		{
+			"model": "jersey_barrier",
+			"at": [10.5, 2.8],
+			"rot": 90
+		},
+		{
+			"model": "oil_barrel_rust",
+			"at": [2.5, 2.5]
+		},
+		{
+			"model": "metal_shelf",
+			"at": [26.6, 4.5],
+			"rot": -90
+		},
+		{
+			"model": "toolbox_red",
+			"at": [18.6, 9.5]
+		},
+		{
+			"model": "jersey_barrier",
+			"at": [18.6, 2.7],
+			"rot": 90
+		},
+		{
+			"model": "oil_barrel_rust",
+			"at": [26.4, 9.8]
+		},
+		{
+			"model": "jersey_barrier",
+			"at": [18.6, 16.0],
+			"rot": 90
+		},
+		{
+			"model": "jersey_barrier",
+			"at": [26.4, 16.0],
+			"rot": 90
+		},
+		{
+			"model": "wooden_crate",
+			"at": [18.5, 14.5],
+			"rot": 25
+		},
+		{
+			"model": "oil_barrel_rust",
+			"at": [26.5, 14.5]
+		}
 	],
-	"start": [2, 10],
+	"start": [5, 21.5],
 	"stops": [
 		{
-			"path": [[4, 10]],
-			"look": [8.5, 10],
+			"path": [
+				[5, 19.5]
+			],
+			"look": [5, 15],
 			"say": "sklad hangára · poškodené jednotky",
 			"waves": [
-				[{ "type": "jednotka", "at": [8.6, 10] }],
 				[
-					{ "type": "porovnavac", "level": 0, "at": [8.4, 7.2] },
-					{ "type": "jednotka", "at": [8.4, 12.8], "delay": 5.0 }
-				]
-			]
-		},
-		{
-			"path": [[11, 10], [15, 10]],
-			"look": [22.5, 10],
-			"say": "opravárska linka · porovnávače v hale",
-			"waves": [
-				[
-					{ "type": "porovnavac", "at": [22.5, 7] },
-					{ "type": "porovnavac", "at": [22.5, 13], "delay": 4.0 }
+					{
+						"type": "jednotka",
+						"at": [5, 15.4]
+					}
 				],
 				[
-					{ "type": "tazka", "at": [23, 10] },
-					{ "type": "jednotka", "at": [22.5, 7.5], "delay": 5.0 }
+					{
+						"type": "porovnavac",
+						"level": 0,
+						"at": [7.6, 15.6]
+					}
 				]
 			]
 		},
 		{
-			"path": [[18.5, 10], [18.5, 7.5]],
-			"look": [18.5, 2],
+			"go_say": "Operátorka: Na sever, cez nakladaciu rampu.",
+			"path": [
+				[5, 15],
+				[5, 7.8]
+			],
+			"look": [6, 3],
+			"say": "nakladacia rampa · tri jednotky",
+			"waves": [
+				[
+					{
+						"type": "porovnavac",
+						"at": [3, 2.6]
+					},
+					{
+						"type": "jednotka",
+						"at": [9, 2.6],
+						"delay": 4.0
+					}
+				],
+				[
+					{
+						"type": "porovnavac",
+						"at": [6, 2.4]
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Rampa je čistá. Na východ, do opravárskej haly.",
+			"path": [
+				[5, 5],
+				[17, 5],
+				[19.5, 5]
+			],
+			"look": [25, 6],
+			"say": "opravárska linka · ťažká jednotka",
+			"waves": [
+				[
+					{
+						"type": "porovnavac",
+						"at": [25.5, 3]
+					},
+					{
+						"type": "tazka",
+						"at": [25.5, 8.5],
+						"delay": 5.0
+					}
+				],
+				[
+					{
+						"type": "jednotka",
+						"at": [25.6, 5.6]
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Brána hangára je pod halou. Choď dole.",
+			"path": [
+				[22, 5],
+				[22, 10],
+				[22, 14.6]
+			],
+			"look": [22, 20],
 			"say": "brána hangára · posledná obrana",
 			"waves": [
-				[{ "type": "tazka", "at": [18.5, 1.6] }],
 				[
-					{ "type": "porovnavac", "level": 2, "at": [16.5, 1.8] },
-					{ "type": "porovnavac", "level": 2, "at": [20.5, 1.8], "delay": 3.0 },
-					{ "type": "jednotka", "at": [18.5, 1.6], "delay": 7.0 }
+					{
+						"type": "tazka",
+						"at": [22, 20.2]
+					}
+				],
+				[
+					{
+						"type": "porovnavac",
+						"level": 2,
+						"at": [19, 20]
+					},
+					{
+						"type": "porovnavac",
+						"level": 2,
+						"at": [25, 20],
+						"delay": 3.0
+					}
 				]
 			]
 		}
 	],
-	"exit": [[18.5, 4.5], [18.5, 2]]
+	"exit": [
+		[22, 19.6]
+	],
+	"elevator": {
+		"door": [21, 21],
+		"width": 2,
+		"inside": [22, 23.4],
+		"look": [22, 17],
+		"say": "výťah · klesá k strážcovi hangára"
+	}
 }

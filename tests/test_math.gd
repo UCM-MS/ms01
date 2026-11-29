@@ -95,6 +95,9 @@ func _test_level(path: String) -> void:
 	for row: String in map:
 		_expect(row.length() == map[0].length(), "%s: riadky mapy majú rovnakú dĺžku" % path)
 	var cells: Array = [data["start"]] + data["exit"]
+	if data.has("elevator"):
+		var lift: Dictionary = data["elevator"]
+		cells += [lift["door"], lift["inside"], lift["look"]]
 	for stop: Dictionary in data["stops"]:
 		cells += stop["path"] + [stop["look"]]
 		for wave: Array in stop["waves"]:

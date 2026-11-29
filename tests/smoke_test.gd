@@ -80,8 +80,17 @@ func _play(level: TutorialLevel) -> void:
 	var tested_wrong := false
 	var tested_ult := false
 	var shot_heavy := false
+	var shot_lift := false
 	var timeout := 300.0
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		if level._riding and not shot_lift:
+			shot_lift = true
+			await _shot("09_lift_door")
+			await _wait(4.0)
+			await _shot("09_lift_closed")
+			await _wait(1.6)
+			await _shot("09_lift_ride")
+			continue
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -136,8 +145,9 @@ func _play(level: TutorialLevel) -> void:
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
-	await _wait(0.4)
+	await _wait(2.5)
 	await _shot("10_result")
+	_check(level.hud.get_node("%Rank").text in ["S", "A", "B", "C", "D"], "Chýba hodnotenie")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
 	_check(level.hud.get_node("%ContinueButton").visible == level._data.has("next"), "Tlačidlo Pokračovať nesedí s levelom")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
