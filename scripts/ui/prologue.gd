@@ -42,7 +42,7 @@ func _show_page(index: int) -> void:
 	%Text.text = page["text"]
 	%Feedback.text = ""
 	%Page.text = "%d / %d" % [index + 1, _pages.size()]
-	%Hint.text = "Vyber odpoveď klávesom 1–4" if not _solved else "Enter – ďalej    Esc – preskočiť"
+	%Hint.text = "Vyber odpoveď šípkami a Enterom alebo klávesom 1–%d" % question["choices"].size() if not _solved else "Enter – ďalej    Esc – preskočiť"
 	for child in %Bars.get_children():
 		child.queue_free()
 	for spec: Array in page.get("bars", []):
@@ -68,7 +68,7 @@ func _show_page(index: int) -> void:
 		var choices: Array[Fraction] = []
 		for text: String in question["choices"]:
 			choices.append(Fraction.parse(text))
-		await get_tree().process_frame  # koleso rozkladá tlačidlá podľa svojej veľkosti
+		await get_tree().process_frame  # koleso kreslí výseky podľa svojej veľkosti
 		%Wheel.set_choices(choices)
 	Audio.sfx("voice")
 

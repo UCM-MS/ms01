@@ -5,7 +5,7 @@ extends SimplifyProblem
 
 const SIGNS := ["<", "=", ">"]
 ## Úroveň -> najväčší menovateľ. Úroveň 0 má oba zlomky s rovnakým menovateľom.
-const MAX_DEN := {0: 8, 1: 6, 2: 10}
+const MAX_DEN := {0: 8, 1: 6, 2: 10, 3: 12}
 
 var left: Fraction
 var right: Fraction
@@ -52,7 +52,8 @@ func check(text: String) -> Result:
 	return Result.CORRECT if typed == sign else Result.WRONG
 
 
-func options() -> Array:
+## Znaky sú vždy tri, bez ohľadu na obtiažnosť.
+func options(_count := 4) -> Array:
 	return SIGNS
 
 
