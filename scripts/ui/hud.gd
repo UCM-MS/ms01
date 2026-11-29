@@ -47,7 +47,7 @@ var _wheel := AnswerWheel.new()
 @onready var _pause: PanelContainer = %Pause
 @onready var _result: PanelContainer = %Result
 @onready var _result_title: Label = %ResultTitle
-@onready var _result_body: Label = %ResultBody
+@onready var _result_rows: GridContainer = %ResultRows
 
 
 func _ready() -> void:
@@ -63,7 +63,7 @@ func _ready() -> void:
 	_wheel.offset_top = -146.0
 	_wheel.offset_bottom = -12.0
 	_wheel.visible = Settings.assist
-	_answer_box.visible = not Settings.assist
+	_answer_box.visible = false  # ukáže sa až s prvým cieľom (set_target)
 	if Settings.assist:
 		# Koleso je vyššie ako pole na odpoveď, hlásenie posunieme nad neho.
 		_message.offset_top -= 50.0
@@ -206,6 +206,7 @@ func set_target(enemy: Enemy) -> void:
 	if enemy != null and _tags.has(enemy):
 		_tags_layer.move_child(_tags[enemy], -1)
 	_answer.enabled = enemy != null and not _result_open and not Settings.assist
+	_answer_box.visible = _answer.enabled
 	_wheel.enabled = enemy != null and not _result_open and Settings.assist
 	if Settings.assist:
 		_wheel.set_choices(enemy.problem.options() if _wheel.enabled else [])
@@ -229,9 +230,10 @@ func show_notice(title: String, body: String) -> void:
 	_show_message(title, body, Color(1.0, 0.8, 0.35), 3.0)
 
 
-## `can_continue` ukáže tlačidlo Pokračovať (ďalší level). `rank` (S–D) sa na konci
-## vrazí na obrazovku; štatistiky predtým naskakujú po riadkoch.
-func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "") -> void:
+## Riadky: [názov, číslo, druh ("percent" | "time" | "count"), známka S–D alebo ""].
+## Riadky naskakujú po jednom, číslo sa napočíta a pri ňom sa vrazí známka.
+## `can_continue` ukáže tlačidlo Pokračovať; `rank` je celkové hodnotenie na konci.
+func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "") -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
@@ -241,21 +243,49 @@ func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČEN�
 	_result.visible = true
 	_result_title.text = win_title if won else "BATÉRIA VYBITÁ"
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
-	_result_body.text = ""
 	var rank_label: Label = %Rank
 	rank_label.visible = not rank.is_empty()
 	rank_label.modulate.a = 0.0
 	%ContinueButton.visible = can_continue
 	(%ContinueButton if can_continue else %RetryButton).grab_focus()
 	var tween := create_tween()
-	for line in lines.split("\n"):
-		tween.tween_interval(0.22)
+	for row: Array in rows:
+		var cells: Array[Label] = [_row_cell(row[0], 22, HORIZONTAL_ALIGNMENT_LEFT), _row_cell("", 22, HORIZONTAL_ALIGNMENT_RIGHT), _row_cell("", 26, HORIZONTAL_ALIGNMENT_CENTER)]
+		tween.tween_interval(0.15)
 		tween.tween_callback(func() -> void:
-			_result_body.text += ("\n" if not _result_body.text.is_empty() else "") + line
+			for cell in cells:
+				cell.modulate.a = 1.0
 			Audio.sfx("tick"))
+		tween.tween_method(func(value: float) -> void: cells[1].text = _stat_text(value, row[2]), 0.0, float(row[1]), 0.4)
+		if not str(row[3]).is_empty():
+			tween.tween_callback(func() -> void:
+				cells[2].text = row[3]
+				cells[2].add_theme_color_override("font_color", RANK_COLORS.get(row[3], Color.WHITE))
+				Audio.sfx("tick", 0.6))
 	if not rank.is_empty():
-		tween.tween_interval(0.4)
+		tween.tween_interval(0.45)
 		tween.tween_callback(_stamp_rank.bind(rank))
+
+
+func _row_cell(text: String, font_size: int, align: HorizontalAlignment) -> Label:
+	var cell := Label.new()
+	cell.text = text
+	cell.horizontal_alignment = align
+	cell.custom_minimum_size.x = 40 if align == HORIZONTAL_ALIGNMENT_CENTER else 0
+	cell.add_theme_font_size_override("font_size", font_size)
+	cell.modulate.a = 0.0
+	_result_rows.add_child(cell)
+	return cell
+
+
+func _stat_text(value: float, kind: String) -> String:
+	var whole := roundi(value)
+	match kind:
+		"percent":
+			return "%d %%" % whole
+		"time":
+			return "%d:%02d" % [whole / 60, whole % 60]
+	return str(whole)
 
 
 func _stamp_rank(rank: String) -> void:

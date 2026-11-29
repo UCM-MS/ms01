@@ -14,6 +14,9 @@ const REPLACE_DELAY := 1.2
 const SECRET_CODE := "4477"
 ## Ako dlho výťah klesá, kým sa ukáže hodnotenie.
 const LIFT_TIME := 2.6
+const GRADES := ["S", "A", "B", "C", "D"]
+## Najmenšie skóre (v %) pre S, A, B a C; menej je D.
+const GRADE_LIMITS := [100.0, 80.0, 65.0, 50.0]
 ## Binárne hlášky robota (analýza, kap. 1). 101 = 5 je easter egg.
 const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to je 5", "one one one one"]
 
@@ -329,19 +332,12 @@ func _ride_elevator() -> void:
 	_finish(true)
 
 
-## Hodnotenie podľa presnosti a stratených článkov batérie.
-func _rank() -> String:
-	var lost := MAX_CELLS - _cells
-	var accuracy := 1.0 if stats.correct + stats.wrong == 0 else stats.accuracy()
-	if accuracy >= 1.0 and lost == 0:
-		return "S"
-	if accuracy >= 0.9 and lost <= 1:
-		return "A"
-	if accuracy >= 0.75:
-		return "B"
-	if accuracy >= 0.5:
-		return "C"
-	return "D"
+## Známka S–D: skóre v percentách proti hraniciam pre S, A, B a C.
+static func grade(score: float) -> String:
+	for i in GRADE_LIMITS.size():
+		if score >= GRADE_LIMITS[i]:
+			return GRADES[i]
+	return GRADES[-1]
 
 
 func _finish(won: bool) -> void:
@@ -353,10 +349,25 @@ func _finish(won: bool) -> void:
 	Audio.stop_music()
 	Audio.sfx("win" if won else "lose")
 	var seconds := int(stats.seconds())
-	var accuracy := "–" if stats.correct + stats.wrong == 0 else "%d %%" % roundi(stats.accuracy() * 100.0)
-	hud.show_results(won, "Presnosť: %s\nČas: %d:%02d\nNajdlhšia séria: %d\nZásahy UCM Blasterom: %d" % [
-		accuracy, seconds / 60, seconds % 60, stats.best_streak, stats.ult_kills,
-	], _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"), _rank() if won else "")
+	var accuracy := 0.0 if stats.correct + stats.wrong == 0 else stats.accuracy() * 100.0
+	# Čas pod limitom levelu je S; dvojnásobok limitu je ešte C.
+	var speed := 100.0 * float(_data.get("par_time", 60)) / maxf(seconds, 1)
+	var battery := 100.0 * _cells / MAX_CELLS
+	var grades: Array = [grade(accuracy), grade(speed), grade(battery)] if won else ["", "", ""]
+	var rows := [
+		["Presnosť", accuracy, "percent", grades[0]],
+		["Čas", seconds, "time", grades[1]],
+		["Články batérie", _cells, "count", grades[2]],
+		["Najdlhšia séria", stats.best_streak, "count", ""],
+		["Zásahy UCM Blasterom", stats.ult_kills, "count", ""],
+	]
+	var rank := ""
+	if won:
+		var total := 0
+		for letter: String in grades:
+			total += GRADES.size() - 1 - GRADES.find(letter)
+		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / grades.size())]
+	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"), rank)
 
 
 func _cells_to_points(cells: Array) -> PackedVector3Array:
