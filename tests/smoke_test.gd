@@ -30,7 +30,9 @@ func _ready() -> void:
 	_check(_scene().name == "Story", "Pred tutoriálom sa nespustil príbeh")
 	await _shot("03_story")
 	# každý obrázok: prvý Enter dopíše text, druhý prejde ďalej
-	for i in 20:
+	var story := preload("res://scripts/ui/story.gd")
+	_check(story.loop_frame(125, 122, 72) == 75 and story.loop_frame(130, 60, -1) == 59 and story.loop_frame(50, 48, 0) == 2, "Zlé opakovanie snímok príbehu")
+	for i in 80:
 		if _scene().name != "Story":
 			break
 		await _key(KEY_ENTER)
