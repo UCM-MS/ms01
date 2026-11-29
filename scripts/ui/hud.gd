@@ -13,6 +13,7 @@ signal menu_pressed
 
 const LOG_LINES := 4
 const LOG_TIME := 6.0
+const RANK_COLORS := {"S": Color(1.0, 0.82, 0.25), "A": Color(1.0, 0.35, 0.3), "B": Color(0.3, 0.9, 1.0), "C": Color(0.4, 1.0, 0.6), "D": Color(0.6, 0.6, 0.7)}
 const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
 
 var camera: Camera3D
@@ -228,8 +229,9 @@ func show_notice(title: String, body: String) -> void:
 	_show_message(title, body, Color(1.0, 0.8, 0.35), 3.0)
 
 
-## `can_continue` ukáže tlačidlo Pokračovať (ďalší level).
-func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false) -> void:
+## `can_continue` ukáže tlačidlo Pokračovať (ďalší level). `rank` (S–D) sa na konci
+## vrazí na obrazovku; štatistiky predtým naskakujú po riadkoch.
+func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "") -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
@@ -239,9 +241,33 @@ func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČEN�
 	_result.visible = true
 	_result_title.text = win_title if won else "BATÉRIA VYBITÁ"
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
-	_result_body.text = lines
+	_result_body.text = ""
+	var rank_label: Label = %Rank
+	rank_label.visible = not rank.is_empty()
+	rank_label.modulate.a = 0.0
 	%ContinueButton.visible = can_continue
 	(%ContinueButton if can_continue else %RetryButton).grab_focus()
+	var tween := create_tween()
+	for line in lines.split("\n"):
+		tween.tween_interval(0.22)
+		tween.tween_callback(func() -> void:
+			_result_body.text += ("\n" if not _result_body.text.is_empty() else "") + line
+			Audio.sfx("tick"))
+	if not rank.is_empty():
+		tween.tween_interval(0.4)
+		tween.tween_callback(_stamp_rank.bind(rank))
+
+
+func _stamp_rank(rank: String) -> void:
+	var label: Label = %Rank
+	label.text = rank
+	label.add_theme_color_override("font_color", RANK_COLORS.get(rank, Color.WHITE))
+	label.pivot_offset = label.size / 2.0
+	label.scale = Vector2.ONE * 2.6
+	label.modulate.a = 1.0
+	Audio.sfx("rank")
+	var tween := label.create_tween()
+	tween.tween_property(label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _show_message(title: String, body: String, color: Color, duration: float) -> void:

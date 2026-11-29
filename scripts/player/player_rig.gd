@@ -96,6 +96,11 @@ func take_hit() -> void:
 	_shake = 0.22
 
 
+## Trvalé chvenie kamery (výťah); volá sa opakovane, napr. z tweenu.
+func rumble(amount: float) -> void:
+	_shake = maxf(_shake, amount)
+
+
 func _process(delta: float) -> void:
 	if is_walking:
 		_walk(delta)

@@ -12,6 +12,8 @@ const ULT_STREAK := 3
 const REPLACE_DELAY := 1.2
 ## Tajný kód: zničí aktuálny cieľ, akoby bola odpoveď správna (na testovanie a prezentáciu).
 const SECRET_CODE := "4477"
+## Ako dlho výťah klesá, kým sa ukáže hodnotenie.
+const LIFT_TIME := 2.6
 ## Binárne hlášky robota (analýza, kap. 1). 101 = 5 je easter egg.
 const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to je 5", "one one one one"]
 
@@ -32,6 +34,7 @@ var _defeated := 0
 var _ult_charge := 0
 var _ult_busy := false
 var _leaving := false
+var _riding := false
 var _finished := false
 var _rng := RandomNumberGenerator.new()
 
@@ -176,12 +179,18 @@ func _next_stop() -> void:
 			Audio.sfx("voice")
 		rig.walk_path(_cells_to_points(_data["exit"]))
 		return
+	if _stops[_stop].has("go_say"):
+		hud.log_line(_stops[_stop]["go_say"])
+		Audio.sfx("voice")
 	rig.walk_path(_cells_to_points(_stops[_stop]["path"]))
 
 
 func _on_arrived() -> void:
 	if _leaving:
-		_finish(true)
+		if _data.has("elevator"):
+			_ride_elevator()
+		else:
+			_finish(true)
 		return
 	var stop: Dictionary = _stops[_stop]
 	rig.look_point = builder.to_world(stop["look"], 1.4)
@@ -213,8 +222,9 @@ func _spawn(entry: Dictionary) -> void:
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
+	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze.
+	enemy.position = builder.to_world(entry["at"])
 	enemies_root.add_child(enemy)
-	enemy.global_position = builder.to_world(entry["at"])
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
 	_alive.append(enemy)
@@ -289,6 +299,51 @@ func _update_objective() -> void:
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 
 
+## Koniec levelu: dvere sa rozídu, R-7 vojde do výťahu, otočí sa, dvere sa zavrú
+## a výťah s chvením klesá, kým obraz nezhasne. Potom hodnotenie.
+func _ride_elevator() -> void:
+	if _riding:
+		return  # `arrived` po vojdení do výťahu sem príde znova
+	_riding = true
+	var lift: Dictionary = _data["elevator"]
+	Audio.sfx("door")
+	await builder.set_door_open(true).finished
+	rig.walk_path(_cells_to_points([lift["inside"]]))
+	await rig.arrived
+	rig.look_point = builder.to_world(lift["look"], 1.6)
+	await get_tree().create_timer(0.8, false).timeout
+	Audio.sfx("door", 0.85)
+	await builder.set_door_open(false).finished
+	Audio.sfx("lift")
+	hud.log_line(lift.get("say", "výťah · klesanie"), Color(1.0, 0.85, 0.4))
+	# Stmavenie cez čierny obdĺžnik: shader pixelov na GameView ignoruje modulate.
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fade)
+	var tween := create_tween()
+	tween.tween_method(rig.rumble, 0.1, 0.03, LIFT_TIME)
+	tween.parallel().tween_property(fade, "color:a", 1.0, LIFT_TIME * 0.6).set_delay(LIFT_TIME * 0.4)
+	await tween.finished
+	_finish(true)
+
+
+## Hodnotenie podľa presnosti a stratených článkov batérie.
+func _rank() -> String:
+	var lost := MAX_CELLS - _cells
+	var accuracy := 1.0 if stats.correct + stats.wrong == 0 else stats.accuracy()
+	if accuracy >= 1.0 and lost == 0:
+		return "S"
+	if accuracy >= 0.9 and lost <= 1:
+		return "A"
+	if accuracy >= 0.75:
+		return "B"
+	if accuracy >= 0.5:
+		return "C"
+	return "D"
+
+
 func _finish(won: bool) -> void:
 	if _finished:
 		return
@@ -301,7 +356,7 @@ func _finish(won: bool) -> void:
 	var accuracy := "–" if stats.correct + stats.wrong == 0 else "%d %%" % roundi(stats.accuracy() * 100.0)
 	hud.show_results(won, "Presnosť: %s\nČas: %d:%02d\nNajdlhšia séria: %d\nZásahy UCM Blasterom: %d" % [
 		accuracy, seconds / 60, seconds % 60, stats.best_streak, stats.ult_kills,
-	], _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"))
+	], _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"), _rank() if won else "")
 
 
 func _cells_to_points(cells: Array) -> PackedVector3Array:

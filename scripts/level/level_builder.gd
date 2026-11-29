@@ -45,6 +45,7 @@ var cell_size := 2.0
 var wall_tiles := 2
 var _map: PackedStringArray
 var _rooms: Dictionary = {}
+var _door: Array[Node3D] = []
 
 
 func build(data: Dictionary) -> void:
@@ -68,6 +69,51 @@ func build(data: Dictionary) -> void:
 	add_child(mesh)
 	for prop: Dictionary in data.get("props", []):
 		_add_prop(prop)
+	if data.has("elevator"):
+		_add_door(data["elevator"])
+
+
+## Posuvné dvere výťahu: dve krídla na hrane bunky "door", ktoré sa rozídu do stien.
+## shortcut: dvere vedú len v smere osi X (vodorovne na mape); zvislé by potrebovali otočenie.
+func _add_door(lift: Dictionary) -> void:
+	var cell: Array = lift["door"]
+	var leaf_width := float(lift.get("width", 2)) * cell_size / 2.0
+	# Kúsok za hranou bunky, aby sa otvorené krídla schovali za stenu bez blikania.
+	var origin := to_world(cell) + Vector3(0, 0, 0.05)
+	var light := light_at(origin - Vector3(0, 0, 1.0))
+	for side in 2:
+		var leaf := Node3D.new()
+		add_child(leaf)
+		leaf.position = origin + Vector3(leaf_width * (side + 0.5), 0, 0)
+		leaf.set_meta("closed_x", leaf.position.x)
+		leaf.set_meta("open_x", leaf.position.x + leaf_width * (side * 2 - 1))
+		for level in wall_tiles:
+			var mesh := QuadMesh.new()
+			mesh.size = Vector2(leaf_width, cell_size)
+			var quad := MeshInstance3D.new()
+			quad.mesh = mesh
+			quad.material_override = _tile_material(DOOR if level == 0 else BEAM, light.lerp(Color.WHITE, 0.2 * level))
+			quad.position.y = (level + 0.5) * cell_size
+			leaf.add_child(quad)
+		_door.append(leaf)
+
+
+## Otvorí alebo zatvorí dvere výťahu; počkaj na `.finished` vráteného tweenu.
+func set_door_open(open: bool, time := 0.9) -> Tween:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	for leaf in _door:
+		tween.tween_property(leaf, "position:x", leaf.get_meta("open_x" if open else "closed_x"), time)
+	return tween
+
+
+func _tile_material(tile: int, color: Color) -> StandardMaterial3D:
+	var mat := _material()
+	mat.vertex_color_use_as_albedo = false
+	mat.albedo_color = color
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.uv1_scale = Vector3(1.0, 1.0, 1.0) / ATLAS
+	mat.uv1_offset = Vector3(tile % ATLAS, tile / ATLAS, 0) / ATLAS
+	return mat
 
 
 ## Rekvizita z PSX Industrial Props (pivot dole v strede, 1 jednotka = 1 m),
