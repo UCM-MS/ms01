@@ -107,6 +107,7 @@ func _play(level: TutorialLevel) -> void:
 			continue
 		if not tested_wrong:
 			tested_wrong = true
+			await _check_pause(level)
 			await _shot("05_enemy")
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5:
 				await _wait(0.2)
@@ -157,12 +158,34 @@ func _play(level: TutorialLevel) -> void:
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
-	await _wait(5.0)
+	var rank: Label = level.hud.get_node("%Rank")
+	for i in 600:
+		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):
+			break
+		await get_tree().process_frame
+	await _wait(0.06)
+	await _shot("10_rank_impact")
+	await _wait(4.0)
 	await _shot("10_result")
 	_check(level.hud.get_node("%Rank").text in ["S", "A", "B", "C", "D"], "Chýba hodnotenie")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
 	_check(level.hud.get_node("%ContinueButton").visible == level._data.has("next"), "Tlačidlo Pokračovať nesedí s levelom")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
+
+
+## Pauza schová koleso aj pole na odpoveď a odpoveď počas nej sa nezapočíta.
+func _check_pause(level: TutorialLevel) -> void:
+	var answered := level.stats.correct + level.stats.wrong
+	await _key(KEY_ESCAPE)
+	_check(get_tree().paused, "Esc nepozastavil hru")
+	_check(not level.hud._wheel.visible and not level.hud.get_node("%AnswerBox").visible, "Počas pauzy je vidieť koleso alebo pole")
+	level._on_answer(level.target.problem.solution())
+	await _key(KEY_1)
+	_check(level.stats.correct + level.stats.wrong == answered, "Počas pauzy sa dalo odpovedať")
+	await _shot("05_pause")
+	await _key(KEY_ESCAPE)
+	_check(not get_tree().paused, "Druhý Esc nezrušil pauzu")
+	_check(level.hud._wheel.visible == Settings.assist and level.hud.get_node("%AnswerBox").visible != Settings.assist, "Po pauze sa nevrátilo koleso alebo pole")
 
 
 ## Nikto neodpovedá: roboty sa dotýkajú hráča, kým sa nevybije batéria.
