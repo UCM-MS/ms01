@@ -1,0 +1,122 @@
+{
+	"title": "Level 1: Hangár",
+	"short_title": "Level 1 · Hangár",
+	"result_title": "HANGÁR PREJDENÝ",
+	"boot_line": "R-7 · cieľ: brána hangára",
+	"exit_say": "Operátorka: Brána je zamknutá. Kľúč má jej strážca.",
+	"intro": [
+		{
+			"title": "Level 1: Hangár",
+			"text": "Poškodené jednotky obsadili sklady a opravárske linky. Prebi sa k bráne hangára. Okrem krátenia tu na teba čakajú aj porovnávače.",
+			"items": []
+		},
+		{
+			"title": "Porovnávanie zlomkov",
+			"text": "Keď majú zlomky rovnaký menovateľ, väčší je ten, ktorý má väčšieho čitateľa.",
+			"items": [[3, 7], "<", [5, 7, "red"]]
+		},
+		{
+			"title": "Rôzne menovatele",
+			"text": "Najprv oba zlomky preveď na spoločný menovateľ. Potom porovnaj čitateľov.",
+			"items": [[1, 2], "=", [3, 6, "cyan"], "<", [4, 6, "cyan"], "=", [2, 3]]
+		},
+		{
+			"title": "Ako odpovedať",
+			"text": "Napíš znak a stlač Enter. Čiarka napíše <, bodka napíše >, znak = je na klávese vedľa nuly. Keď majú zlomky rovnakú hodnotu, napíš =.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
+			"items": [[1, 2], "=", [2, 4, "red"]]
+		}
+	],
+	"cell_size": 2.0,
+	"wall_tiles": 2,
+	"rooms": {
+		"a": { "top": [1.00, 0.62, 0.25], "bottom": [0.30, 0.14, 0.06] },
+		"b": { "top": [0.90, 0.30, 0.25], "bottom": [0.20, 0.06, 0.08] },
+		"c": { "top": [0.30, 0.85, 1.00], "bottom": [0.08, 0.22, 0.32] },
+		"d": { "top": [1.00, 0.28, 0.32], "bottom": [0.28, 0.06, 0.12] }
+	},
+	"map": [
+		"#################DDD######",
+		"##############WdddddddW###",
+		"##############SdddddddS###",
+		"##############MdddddddM###",
+		"##############RdddddddR###",
+		"#PPRRVRPP###CcccccccccccC#",
+		"SaaaaaaaaS##ScccccccccccS#",
+		"VaaaaaaaaV##VcccccccccccM#",
+		"MaaaaaaaaPPPPcccccccccccV#",
+		"DaaaaaaaabbbbcccccccccccC#",
+		"DaaaaaaaabbbbcccccccccccC#",
+		"#aaaaaaaaPPPPcccccccccccV#",
+		"SaaaaaaaaS##ScccccccccccM#",
+		"VaaaaaaaaV##VcccccccccccS#",
+		"#RBRRMRBR###CcccccccccccC#",
+		"#############RRMRRBRRMRR##",
+		"##########################"
+	],
+	"enemies": {
+		"jednotka": { "height": 2.1, "level": 1, "tint": [1.0, 0.1, 0.65] },
+		"porovnavac": { "kind": "compare", "height": 2.4, "level": 1, "tint": [0.55, 0.2, 1.0] },
+		"tazka": { "height": 3.0, "level": 2, "tint": [1.0, 0.45, 0.1] }
+	},
+	"props": [
+		{ "model": "metal_shelf", "at": [2.5, 6.3] },
+		{ "model": "metal_shelf", "at": [4.5, 6.3] },
+		{ "model": "oil_barrel_rust", "at": [1.6, 13.4] },
+		{ "model": "wooden_pallet", "at": [3.2, 13.4] },
+		{ "model": "wooden_crate", "at": [5.2, 13.4], "rot": 20 },
+		{ "model": "wooden_crate", "at": [6.5, 6.4], "rot": -10 },
+		{ "model": "oil_barrel_rust", "at": [13.6, 5.6] },
+		{ "model": "toolbox_red", "at": [14.2, 14.5] },
+		{ "model": "metal_shelf", "at": [23.6, 9.2], "rot": -90 },
+		{ "model": "metal_shelf", "at": [23.6, 11.2], "rot": -90 },
+		{ "model": "jersey_barrier", "at": [20.0, 14.6] },
+		{ "model": "jersey_barrier", "at": [22.4, 14.6] },
+		{ "model": "wooden_crate", "at": [23.4, 5.7], "rot": 30 },
+		{ "model": "jersey_barrier", "at": [15.6, 4.2], "rot": 90 },
+		{ "model": "jersey_barrier", "at": [21.4, 4.2], "rot": 90 }
+	],
+	"start": [2, 10],
+	"stops": [
+		{
+			"path": [[4, 10]],
+			"look": [8.5, 10],
+			"say": "sklad hangára · poškodené jednotky",
+			"waves": [
+				[{ "type": "jednotka", "at": [8.6, 10] }],
+				[
+					{ "type": "porovnavac", "level": 0, "at": [8.4, 7.2] },
+					{ "type": "jednotka", "at": [8.4, 12.8], "delay": 5.0 }
+				]
+			]
+		},
+		{
+			"path": [[11, 10], [15, 10]],
+			"look": [22.5, 10],
+			"say": "opravárska linka · porovnávače v hale",
+			"waves": [
+				[
+					{ "type": "porovnavac", "at": [22.5, 7] },
+					{ "type": "porovnavac", "at": [22.5, 13], "delay": 4.0 }
+				],
+				[
+					{ "type": "tazka", "at": [23, 10] },
+					{ "type": "jednotka", "at": [22.5, 7.5], "delay": 5.0 }
+				]
+			]
+		},
+		{
+			"path": [[18.5, 10], [18.5, 7.5]],
+			"look": [18.5, 2],
+			"say": "brána hangára · posledná obrana",
+			"waves": [
+				[{ "type": "tazka", "at": [18.5, 1.6] }],
+				[
+					{ "type": "porovnavac", "level": 2, "at": [16.5, 1.8] },
+					{ "type": "porovnavac", "level": 2, "at": [20.5, 1.8], "delay": 3.0 },
+					{ "type": "jednotka", "at": [18.5, 1.6], "delay": 7.0 }
+				]
+			]
+		}
+	],
+	"exit": [[18.5, 4.5], [18.5, 2]]
+}

@@ -12,6 +12,12 @@ assets/models/robot.glb
   Vygenerovaný tímom Fraktality. Nástroj: DOPLNIŤ názov generátora a skontrolovať
   jeho podmienky použitia (komerčné/školské použitie, uvedenie zdroja).
 
+assets/models/psx_industrial/*.glb
+  PSX Industrial Props Vol. 1 od BigFatCaracal (https://bigfatcaracal.itch.io)
+  Licencia: CC0 1.0 (voľné dielo)
+  Úpravy: žiadne; použitých 6 z 32 modelov (police, sudy, debny, paleta, kufrík, zábrany).
+  V leveli ich zafarbí svetlo miestnosti.
+
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 

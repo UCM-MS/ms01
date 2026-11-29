@@ -9,6 +9,9 @@ var _failures := 0
 func _init() -> void:
 	_test_parse()
 	_test_problems()
+	_test_compare()
+	for path: String in ["res://data/tutorial_1.json", "res://data/level_1.json"]:
+		_test_level(path)
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -56,3 +59,53 @@ func _test_problems() -> void:
 	fixed.answer = Fraction.new(2, 3)
 	fixed.factor = 3
 	_expect(fixed.explanation().contains("2/3"), "vysvetlenie obsahuje výsledok")
+
+
+func _test_compare() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var seen := {}
+	for i in 3000:
+		var level := i % 3
+		var problem := CompareProblem.make(level, rng)
+		var a := problem.left
+		var b := problem.right
+		_expect(a.num > 0 and a.num < a.den and b.num > 0 and b.num < b.den, "zlomky sú menšie ako 1")
+		_expect(a.num != b.num or a.den != b.den, "dva rovnaké zápisy")
+		_expect(a.den <= 30 and b.den <= 30, "čísla sú primerane malé")
+		if level == 0 and problem.sign != "=":
+			_expect(a.den == b.den, "úroveň 0 má rovnaký menovateľ")
+		var value := float(a.num) / a.den - float(b.num) / b.den
+		var expected := "=" if is_zero_approx(value) else ("<" if value < 0 else ">")
+		_expect(problem.sign == expected, "správny znak pre %s a %s" % [a, b])
+		_expect(problem.check(" %s " % expected) == SimplifyProblem.Result.CORRECT, "správna odpoveď")
+		_expect(problem.check("1/2") == SimplifyProblem.Result.FORMAT, "zlomok nie je znak")
+		for other: String in CompareProblem.SIGNS:
+			if other != expected:
+				_expect(problem.check(other) == SimplifyProblem.Result.WRONG, "zlý znak")
+		_expect(problem.explanation().contains(expected), "vysvetlenie obsahuje znak")
+		seen[problem.sign] = true
+	_expect(seen.size() == 3, "padnú všetky tri znaky")
+
+
+## Každá bunka, kam hráč ide, kam sa pozerá a kde je nepriateľ alebo rekvizita, je podlaha.
+func _test_level(path: String) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var map: Array = data["map"]
+	for row: String in map:
+		_expect(row.length() == map[0].length(), "%s: riadky mapy majú rovnakú dĺžku" % path)
+	var cells: Array = [data["start"]] + data["exit"]
+	for stop: Dictionary in data["stops"]:
+		cells += stop["path"] + [stop["look"]]
+		for wave: Array in stop["waves"]:
+			for entry: Dictionary in wave:
+				cells.append(entry["at"])
+				_expect(data["enemies"].has(entry["type"]), "%s: neznámy nepriateľ %s" % [path, entry["type"]])
+	for prop: Dictionary in data.get("props", []):
+		cells.append(prop["at"])
+		_expect(FileAccess.file_exists("res://assets/models/psx_industrial/%s.glb" % prop["model"]), "%s: chýba model %s" % [path, prop["model"]])
+	for cell: Array in cells:
+		var x := floori(cell[0])
+		var y := floori(cell[1])
+		var symbol: String = map[y][x] if y >= 0 and y < map.size() and x >= 0 and x < map[y].length() else "#"
+		_expect(data["rooms"].has(symbol), "%s: bunka %s nie je podlaha" % [path, cell])

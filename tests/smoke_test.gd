@@ -3,6 +3,7 @@ extends Node
 ##   godot --path . res://tests/smoke_test.tscn
 ## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
 ## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
+## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
@@ -17,6 +18,30 @@ func _ready() -> void:
 	tree.current_scene = null
 	Settings.set_difficulty(Settings.Difficulty.HARD)
 	Settings.approach_time = 18.0
+	var start_level := OS.get_environment("ZK_LEVEL")
+	if start_level.is_empty():
+		await _menu_to_tutorial()
+	else:
+		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
+		Settings.go_to(start_level)
+		await _wait(1.0)
+	await _shot("03_intro")
+	var level := _scene() as TutorialLevel
+	_check(level != null, "Level sa nenačítal")
+	for i in level._data["intro"].size():
+		await _key(KEY_ENTER)
+		await _wait(0.2)
+	await _wait(0.6)
+	await _shot("04_walk")
+	if OS.get_environment("ZK_LOSE") == "1":
+		await _lose(level)
+	else:
+		await _play(level)
+	print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
+	get_tree().quit(0 if _errors.is_empty() else 1)
+
+
+func _menu_to_tutorial() -> void:
 	Settings.go_to("res://scenes/ui/main_menu.tscn")
 	await _wait(1.0)
 	await _shot("01_menu")
@@ -48,20 +73,6 @@ func _ready() -> void:
 		await _key((KEY_1 + i % 4) as Key)
 		await _wait(0.25)
 	await _wait(1.0)
-	await _shot("03_intro")
-	var level := _scene() as TutorialLevel
-	_check(level != null, "Tutoriál sa nenačítal")
-	for i in 4:
-		await _key(KEY_ENTER)
-		await _wait(0.2)
-	await _wait(0.6)
-	await _shot("04_walk")
-	if OS.get_environment("ZK_LOSE") == "1":
-		await _lose(level)
-	else:
-		await _play(level)
-	print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
-	get_tree().quit(0 if _errors.is_empty() else 1)
 
 
 func _play(level: TutorialLevel) -> void:
@@ -89,14 +100,14 @@ func _play(level: TutorialLevel) -> void:
 			if Settings.assist:
 				await _key((KEY_1 + _wrong_choice(target.problem)) as Key)
 			else:
-				await _type("9/1")
+				await _type(_wrong_sign(target.problem) if target.problem is CompareProblem else "9/1")
 				await _key(KEY_ENTER)
 			await _wait(0.15)
 			await _shot("06_error")
 			_check(level.stats.wrong == 1, "Zlá odpoveď sa nezapočítala")
 			_check(level.hud.get_node("%Battery").cells == 2, "Zlá odpoveď neubrala článok")
 			await _wait(0.6)
-			if not Settings.assist:
+			if not Settings.assist and not target.problem is CompareProblem:
 				await _type(str(target.problem.question))
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
@@ -119,7 +130,7 @@ func _play(level: TutorialLevel) -> void:
 		if Settings.assist:
 			await _key((KEY_1 + _right_choice(level.target.problem)) as Key)
 		else:
-			await _type(str(target.problem.answer))
+			await _type(target.problem.solution())
 			await _key(KEY_ENTER)
 		answered += 1
 		await _wait(0.1)
@@ -127,7 +138,8 @@ func _play(level: TutorialLevel) -> void:
 	_check(tested_ult, "UCM Blaster sa nenabil")
 	await _wait(0.4)
 	await _shot("10_result")
-	_check(level.hud.get_node("%ResultTitle").text == "KALIBRÁCIA DOKONČENÁ", "Hráč mal vyhrať")
+	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
+	_check(level.hud.get_node("%ContinueButton").visible == level._data.has("next"), "Tlačidlo Pokračovať nesedí s levelom")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
 
 
@@ -146,11 +158,15 @@ func _lose(level: TutorialLevel) -> void:
 
 
 func _right_choice(problem: SimplifyProblem) -> int:
-	return problem.choices().find_custom(func(f: Fraction) -> bool: return f.equals(problem.answer))
+	return problem.options().find_custom(func(option: Variant) -> bool: return str(option) == problem.solution())
 
 
 func _wrong_choice(problem: SimplifyProblem) -> int:
-	return (_right_choice(problem) + 1) % problem.choices().size()
+	return (_right_choice(problem) + 1) % problem.options().size()
+
+
+func _wrong_sign(problem: SimplifyProblem) -> String:
+	return CompareProblem.SIGNS[(CompareProblem.SIGNS.find(problem.solution()) + 1) % 3]
 
 
 func _type(text: String) -> void:

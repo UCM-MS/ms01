@@ -1,6 +1,7 @@
 {
 	"title": "Tutoriál 1: Krátenie zlomkov",
 	"short_title": "Tutoriál 1 · Krátenie",
+	"next": "res://scenes/levels/level_1.tscn",
 	"boot_line": "opravárska jednotka R-7 online · kalibrácia krátenia",
 	"intro": [
 		{

@@ -54,12 +54,15 @@ už vnikajú dnu.
 - Prví dvaja nepriatelia majú nápovedu („vydeľ číslom 2“).
 - Titulok na začiatku: „Našli nás. Jednotka R-7, prebuď sa.“
 
-### Level 1 – Hangár
+### Level 1 – Hangár (hotové)
 
 - R-7 sa prebíja cez sklady a opravárske linky k bráne hangára.
 - Ku kráteniu pribudnú príklady na porovnávanie: nepriateľ ukáže dva zlomky a hráč napíše
   `<`, `>` alebo `=`.
 - Operátorka: „Brána je zamknutá. Kľúč má jej strážca.“
+- V hre: `scenes/levels/level_1.tscn`, dáta `data/level_1.json`, príklady
+  `scripts/math/compare_problem.gd` (nepriateľ „porovnávač“). Na slovenskej klávesnici
+  napíše `<` čiarka a `>` bodka. Tutoriál 1 po výhre ponúkne „Pokračovať“ do tohto levelu.
 
 ### Boss 1 – Strážca hangára
 
