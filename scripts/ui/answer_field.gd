@@ -54,6 +54,14 @@ func _input(event: InputEvent) -> void:
 func _typed_char(key: InputEventKey) -> String:
 	if key.unicode == "/".unicode_at(0) or key.keycode == KEY_KP_DIVIDE or key.physical_keycode == KEY_SLASH:
 		return "/"
+	# Znaky na porovnávanie; na slovenskej klávesnici sú < a > len cez AltGr,
+	# preto ich dáva aj čiarka a bodka.
+	if key.unicode > 0 and char(key.unicode) in ["<", ">", "="]:
+		return char(key.unicode)
+	if key.physical_keycode == KEY_COMMA:
+		return "<"
+	if key.physical_keycode == KEY_PERIOD:
+		return ">"
 	if key.physical_keycode >= KEY_0 and key.physical_keycode <= KEY_9:
 		return str(key.physical_keycode - KEY_0)
 	if key.keycode >= KEY_KP_0 and key.keycode <= KEY_KP_9:

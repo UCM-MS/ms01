@@ -27,12 +27,15 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
 	add_child(box)
-	_title.text = "SKRÁŤ"
+	_title.text = enemy.problem.tag_title()
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 16)
 	box.add_child(_title)
 	_strip.font_size = 32
-	_strip.items = [FractionStrip.fraction(enemy.problem.question.num, enemy.problem.question.den)]
+	var items: Array = []
+	for item: Variant in enemy.problem.tag_items():
+		items.append(FractionStrip.fraction(item.num, item.den) if item is Fraction else item)
+	_strip.items = items
 	box.add_child(_strip)
 	if enemy.show_hint:
 		_hint.text = enemy.problem.hint()

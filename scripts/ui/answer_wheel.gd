@@ -14,7 +14,8 @@ var enabled := false
 var _buttons: Array[Button] = []
 
 
-func set_choices(options: Array[Fraction]) -> void:
+## Možnosti sú zlomky alebo znaky (<, =, >); na tlačidle je ich text.
+func set_choices(options: Array) -> void:
 	for button in _buttons:
 		button.queue_free()
 	_buttons.clear()

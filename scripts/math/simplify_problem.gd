@@ -89,3 +89,26 @@ func explanation() -> String:
 ## Nápoveda pre prvých nepriateľov v tutoriáli.
 func hint() -> String:
 	return "vydeľ číslom %d" % factor
+
+
+# Rozhranie, ktoré CompareProblem prepisuje: koleso odpovedí, rámček nad nepriateľom, chyby.
+
+func options() -> Array:
+	return choices()
+
+
+func solution() -> String:
+	return str(answer)
+
+
+func tag_title() -> String:
+	return "SKRÁŤ"
+
+
+## Zlomky (Fraction) a znaky (String) do rámčeka nad nepriateľom.
+func tag_items() -> Array:
+	return [question]
+
+
+func format_hint() -> String:
+	return "Napíš zlomok v tvare 3/4."
