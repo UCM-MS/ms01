@@ -1,0 +1,59 @@
+[
+	{
+		"title": "Celok",
+		"text": "Toto je energetický článok R-7. Celý, nepoškodený. Hovoríme mu celok.",
+		"bars": [[1, 1]]
+	},
+	{
+		"title": "Rovnaké dieliky",
+		"text": "Rozdelíme ho na 4 rovnako veľké dieliky. Spolu stále tvoria jeden celok.",
+		"bars": [[4, 0]]
+	},
+	{
+		"title": "Zlomok",
+		"text": "Nabitý je 1 dielik zo 4. Zapíšeme to ako zlomok: 1 hore, 4 dole. Čítame jedna štvrtina.",
+		"bars": [[4, 1]],
+		"items": [[1, 4, "cyan"]]
+	},
+	{
+		"title": "Čitateľ a menovateľ",
+		"text": "Dolné číslo je menovateľ: na koľko dielikov je celok rozdelený. Horné číslo je čitateľ: koľko dielikov máme.",
+		"bars": [[4, 3]],
+		"items": ["čitateľ →", [3, 4, "cyan"], "← menovateľ"]
+	},
+	{
+		"title": "Skús to",
+		"text": "Článok má 5 dielikov a nabité sú 2. Aký je to zlomok?",
+		"bars": [[5, 2]],
+		"question": {"choices": ["2/5", "5/2", "3/5", "2/3"], "answer": 0, "hint": "Dole patrí počet všetkých dielikov, hore počet nabitých."}
+	},
+	{
+		"title": "Rovnako veľa",
+		"text": "Hore je článok s 2 dielikmi, dole so 4. Nabité je v oboch rovnako veľa: polovica. 1/2 a 2/4 vyzerajú inak, ale majú rovnakú hodnotu.",
+		"bars": [[2, 1], [4, 2, "red"]],
+		"items": [[1, 2, "cyan"], "=", [2, 4, "red"]]
+	},
+	{
+		"title": "Skús to",
+		"text": "Ktorý zlomok má rovnakú hodnotu ako 1/2?",
+		"bars": [[2, 1]],
+		"question": {"choices": ["1/3", "3/6", "2/3", "1/4"], "answer": 1, "hint": "Hľadaj zlomok, kde je nabitá presne polovica dielikov."}
+	},
+	{
+		"title": "Krátenie",
+		"text": "4/6 vydelíme dvomi hore aj dole. Z každých dvoch dielikov je jeden väčší, nabité zostáva rovnako veľa. Tomu sa hovorí krátenie.",
+		"bars": [[6, 4], [3, 2, "red"]],
+		"items": [[4, 6], "=", ["4 : 2", "6 : 2", "cyan"], "=", [2, 3, "red"]]
+	},
+	{
+		"title": "Skús to",
+		"text": "Skráť zlomok 2/4. Vydeľ hore aj dole tým istým číslom.",
+		"bars": [[4, 2]],
+		"question": {"choices": ["2/2", "1/4", "1/2", "4/8"], "answer": 2, "hint": "2 aj 4 sa dajú vydeliť dvomi: 2 : 2 = 1 a 4 : 2 = 2."}
+	},
+	{
+		"title": "Pripravený",
+		"text": "V hre zlomok napíšeš klávesnicou, napríklad 1/2, a stlačíš Enter. Lomku / napíšeš klávesom hneď vľavo od pravého Shiftu alebo na numerickej klávesnici. Teraz ťa čaká tréning krátenia.",
+		"items": [[1, 2, "cyan"]]
+	}
+]
