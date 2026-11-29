@@ -2,6 +2,7 @@
 	"title": "Level 1: Hangár",
 	"short_title": "Level 1 · Hangár",
 	"result_title": "HANGÁR PREJDENÝ",
+	"par_time": 70,
 	"boot_line": "R-7 · cieľ: brána hangára",
 	"exit_say": "Operátorka: Brána je zamknutá. Kľúč má jej strážca. Výťah ťa zvezie k nemu.",
 	"intro": [

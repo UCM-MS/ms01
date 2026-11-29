@@ -33,6 +33,7 @@ func _ready() -> void:
 		await _wait(0.2)
 	await _wait(0.6)
 	await _shot("04_walk")
+	_check(not level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď je vidieť bez nepriateľa")
 	if OS.get_environment("ZK_LOSE") == "1":
 		await _lose(level)
 	else:
@@ -137,15 +138,20 @@ func _play(level: TutorialLevel) -> void:
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
 			continue
 		if Settings.assist:
-			await _key((KEY_1 + _right_choice(level.target.problem)) as Key)
+			# Šípka k správnej možnosti na kolese a Enter (možnosti idú od vrchu v smere hodín).
+			var options := level.target.problem.options().size()
+			var arrows: Array = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT] if options == 4 else [KEY_UP, KEY_RIGHT, KEY_LEFT]
+			await _key(arrows[_right_choice(level.target.problem)])
+			await _key(KEY_ENTER)
 		else:
+			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")
 			await _type(target.problem.solution())
 			await _key(KEY_ENTER)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
-	await _wait(2.5)
+	await _wait(5.0)
 	await _shot("10_result")
 	_check(level.hud.get_node("%Rank").text in ["S", "A", "B", "C", "D"], "Chýba hodnotenie")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
