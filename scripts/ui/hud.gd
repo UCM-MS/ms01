@@ -14,6 +14,7 @@ signal menu_pressed
 const LOG_LINES := 4
 const LOG_TIME := 6.0
 const RANK_COLORS := {"S": Color(1.0, 0.82, 0.25), "A": Color(1.0, 0.35, 0.3), "B": Color(0.3, 0.9, 1.0), "C": Color(0.4, 1.0, 0.6), "D": Color(0.6, 0.6, 0.7)}
+const WHEEL_SIZE := 280.0
 const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
 
 var camera: Camera3D
@@ -56,18 +57,17 @@ func _ready() -> void:
 	_answer.next_target.connect(func() -> void: next_target.emit())
 	_wheel.picked.connect(func(text: String) -> void: answer_submitted.emit(text))
 	_wheel.next_target.connect(func() -> void: next_target.emit())
-	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wheel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_wheel.offset_left = -200.0
-	_wheel.offset_right = 200.0
-	_wheel.offset_top = -146.0
-	_wheel.offset_bottom = -12.0
+	_wheel.offset_left = -WHEEL_SIZE / 2.0
+	_wheel.offset_right = WHEEL_SIZE / 2.0
+	_wheel.offset_top = -WHEEL_SIZE - 8.0
+	_wheel.offset_bottom = -8.0
 	_wheel.visible = Settings.assist
 	_answer_box.visible = false  # ukáže sa až s prvým cieľom (set_target)
 	if Settings.assist:
 		# Koleso je vyššie ako pole na odpoveď, hlásenie posunieme nad neho.
-		_message.offset_top -= 50.0
-		_message.offset_bottom -= 50.0
+		_message.offset_top -= WHEEL_SIZE - 126.0
+		_message.offset_bottom -= WHEEL_SIZE - 126.0
 	_root.add_child(_wheel)
 	%NextButton.pressed.connect(_next_page)
 	%BackButton.pressed.connect(_previous_page)
@@ -209,7 +209,7 @@ func set_target(enemy: Enemy) -> void:
 	_answer_box.visible = _answer.enabled
 	_wheel.enabled = enemy != null and not _result_open and Settings.assist
 	if Settings.assist:
-		_wheel.set_choices(enemy.problem.options() if _wheel.enabled else [])
+		_wheel.set_choices(enemy.problem.options(Settings.WHEEL_CHOICES[Settings.difficulty]) if _wheel.enabled else [])
 
 
 func clear_answer() -> void:
@@ -245,6 +245,9 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
 	var rank_label: Label = %Rank
 	rank_label.visible = not rank.is_empty()
+	# Text hneď, aby sa rozloženie ustálilo skôr, než písmeno dopadne (kontajner by zrušil jeho zväčšenie).
+	rank_label.text = rank
+	rank_label.add_theme_color_override("font_color", RANK_COLORS.get(rank, Color.WHITE))
 	rank_label.modulate.a = 0.0
 	%ContinueButton.visible = can_continue
 	(%ContinueButton if can_continue else %RetryButton).grab_focus()
@@ -290,20 +293,52 @@ func _stat_text(value: float, kind: String) -> String:
 
 func _stamp_rank(rank: String) -> void:
 	var label: Label = %Rank
-	label.text = rank
-	label.add_theme_color_override("font_color", RANK_COLORS.get(rank, Color.WHITE))
 	label.pivot_offset = label.size / 2.0
-	label.scale = Vector2.ONE * 2.6
-	label.modulate.a = 1.0
+	label.scale = Vector2.ONE * 6.0
+	label.rotation = -0.35
+	# Písmeno spadne z obrovskej veľkosti a pri dopade otrasie panelom.
+	var tween := label.create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.16)
+	tween.tween_property(label, "rotation", -0.12, 0.16)
+	tween.tween_property(label, "modulate:a", 1.0, 0.08)
+	tween.chain().tween_callback(_rank_impact.bind(label.get_global_rect().get_center(), RANK_COLORS.get(rank, Color.WHITE)))
+
+
+## Dopad písmena: zvuk, záblesk cez obrazovku, rázová vlna a otras panela výsledkov.
+func _rank_impact(center: Vector2, color: Color) -> void:
 	Audio.sfx("rank")
-	var tween := label.create_tween()
-	tween.tween_property(label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var flash := ColorRect.new()
+	flash.color = Color(color, 0.45)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(flash)
+	var ring := Control.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.draw.connect(func() -> void:
+		var t: float = ring.get_meta("t", 0.0)
+		for i in 2:
+			ring.draw_arc(center - ring.global_position, 30.0 + 260.0 * t * (1.0 - 0.3 * i), 0, TAU, 64, Color(color, (1.0 - t) * (0.9 - 0.4 * i)), 10.0 * (1.0 - t) + 1.0))
+	_root.add_child(ring)
+	var home := _result.position
+	var tween := create_tween().set_parallel()
+	tween.tween_property(flash, "color:a", 0.0, 0.35)
+	tween.tween_method(func(t: float) -> void:
+		ring.set_meta("t", t)
+		ring.queue_redraw(), 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_method(func(t: float) -> void:
+		_result.position = home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 14.0 * (1.0 - t), 0.0, 1.0, 0.35)
+	tween.chain().tween_callback(func() -> void:
+		_result.position = home
+		flash.queue_free()
+		ring.queue_free())
 
 
 func _show_message(title: String, body: String, color: Color, duration: float) -> void:
 	_message.visible = true
 	_message_title.text = title
 	_message_title.add_theme_color_override("font_color", color)
+	_message.self_modulate = color.lerp(Color.WHITE, 0.4)  # rámik v farbe hlásenia
 	_message_body.text = body
 	_message_body.visible = not body.is_empty()
 	if _message_tween != null:
@@ -335,4 +370,5 @@ func _place_tags() -> void:
 			continue
 		var point := camera.unproject_position(head) * to_hud
 		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
-		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, 170))
+		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
+		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, bottom))

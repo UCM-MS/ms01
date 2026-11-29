@@ -1,10 +1,24 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/battery.gd" id="2_battery"]
 [ext_resource type="Script" path="res://scripts/ui/answer_field.gd" id="3_answer"]
 [ext_resource type="Script" path="res://scripts/ui/fraction_strip.gd" id="4_strip"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSans.ttf" id="5_regular"]
+[ext_resource type="Texture2D" path="res://assets/ui/frame_answer.png" id="6_answer_frame"]
+
+[sub_resource type="StyleBoxTexture" id="answer_frame"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+texture = ExtResource("6_answer_frame")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 18.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -128,13 +142,25 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -180.0
-offset_top = -96.0
+offset_top = -110.0
 offset_right = 180.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_styles/panel = SubResource("answer_frame")
 
-[node name="Answer" type="Label" parent="Root/AnswerBox"]
+[node name="Box" type="VBoxContainer" parent="Root/AnswerBox"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Caption" type="Label" parent="Root/AnswerBox/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.16, 0.9, 1, 0.7)
+text = "VSTUP · Enter potvrdí · Tab ďalší cieľ"
+horizontal_alignment = 1
+
+[node name="Answer" type="Label" parent="Root/AnswerBox/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
@@ -153,9 +179,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -320.0
-offset_top = -170.0
+offset_top = -186.0
 offset_right = 320.0
-offset_bottom = -110.0
+offset_bottom = -126.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -299,19 +325,26 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
-[node name="ResultRows" type="GridContainer" parent="Root/Result/Box"]
+[node name="Body" type="HBoxContainer" parent="Root/Result/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResultRows" type="GridContainer" parent="Root/Result/Box/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 28
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 2
 columns = 3
 
-[node name="Rank" type="Label" parent="Root/Result/Box"]
+[node name="Rank" type="Label" parent="Root/Result/Box/Body"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 110
+theme_override_font_sizes/font_size = 130
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Root/Result/Box"]
 unique_name_in_owner = true

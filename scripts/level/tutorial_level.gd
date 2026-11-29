@@ -220,7 +220,8 @@ func _spawn(entry: Dictionary) -> void:
 	if _finished:
 		return
 	var config: Dictionary = _data["enemies"][entry["type"]]
-	var level := int(entry.get("level", config.get("level", 1)))
+	var level: int = int(entry.get("level", config.get("level", 1))) + Settings.MATH_SHIFT[Settings.difficulty]
+	level = clampi(level, 0, SimplifyProblem.LEVELS.size() - 1)
 	var problem := CompareProblem.make(level, _rng) if config.get("kind") == "compare" else SimplifyProblem.generate(level, _rng)
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))

@@ -101,13 +101,13 @@ visible = false
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 0
 offset_left = 60.0
-offset_top = 236.0
+offset_top = 232.0
 offset_right = 580.0
 offset_bottom = 680.0
 
 [node name="Box" type="VBoxContainer" parent="SettingsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Title" type="Label" parent="SettingsPanel/Box"]
 layout_mode = 2
@@ -143,7 +143,7 @@ text = "Hard"
 [node name="TimeLabel" type="Label" parent="SettingsPanel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 
 [node name="TimeSlider" type="HSlider" parent="SettingsPanel/Box"]
 unique_name_in_owner = true

@@ -1,9 +1,14 @@
 extends Control
 ## Hlavné menu: hlavný robot na podstavci (v rovnakom pixelovom štýle ako hra),
-## spustenie tutoriálu a nastavenia obtiažnosti a času na odpoveď.
+## spustenie tutoriálu a nastavenia obtiažnosti (čas, ťažkosť príkladov) a času na odpoveď.
 
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
 const STORY := "res://scenes/ui/story.tscn"
+const MATH_NAMES := {
+	Settings.Difficulty.EASY: "ľahšie",
+	Settings.Difficulty.NORMAL: "bežné",
+	Settings.Difficulty.HARD: "ťažšie",
+}
 
 var _robot: Node3D
 
@@ -89,7 +94,9 @@ func _on_time_changed(value: float) -> void:
 
 
 func _update_time_label() -> void:
-	_time_label.text = "Robot k tebe dôjde za %d s" % roundi(Settings.approach_time)
+	_time_label.text = "Robot k tebe dôjde za %d s
+Príklady: %s · koleso odpovedí: %d možnosti" % [
+		roundi(Settings.approach_time), MATH_NAMES[Settings.difficulty], Settings.WHEEL_CHOICES[Settings.difficulty]]
 
 
 ## Podstavec s robotom. Svetlá majú farby robota: červená sprava, azúrová zľava.

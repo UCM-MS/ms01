@@ -121,7 +121,7 @@ func _tile_material(tile: int, color: Color) -> StandardMaterial3D:
 func _add_prop(prop: Dictionary) -> void:
 	var node: Node3D = load(PROPS_DIR + prop["model"] + ".glb").instantiate()
 	add_child(node)
-	node.position = to_world(prop["at"])
+	node.position = to_world(prop["at"], prop.get("y", 0.0))  # "y" = výška, napr. monitor na stole
 	node.rotation_degrees.y = prop.get("rot", 0.0)
 	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
