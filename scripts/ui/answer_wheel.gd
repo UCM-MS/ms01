@@ -19,11 +19,19 @@ var enabled := false
 
 var _options: Array[String] = []
 var _selected := 0
-## 0 → 1 po zmene výberu, vybraný výsek sa vysunie von.
-var _pop := 0.0:
+var _previous := -1
+## 0 → 1 po zmene výberu: nový výsek sa plynulo vysunie, predošlý zasunie.
+var _pop := 1.0:
 	set(value):
 		_pop = value
 		queue_redraw()
+## 0 → 1 pri nových možnostiach: koleso sa zväčší a zjaví.
+var _appear := 1.0:
+	set(value):
+		_appear = value
+		queue_redraw()
+var _tween: Tween
+var _pop_tween: Tween
 
 
 ## Možnosti sú zlomky alebo znaky (<, =, >); vo výseku je ich text.
@@ -31,7 +39,14 @@ func set_choices(options: Array) -> void:
 	_options.clear()
 	for option: Variant in options:
 		_options.append(str(option))
-	_select(0)
+	_selected = 0
+	_previous = -1
+	_pop = 1.0
+	if _tween != null:
+		_tween.kill()
+	_appear = 0.0
+	_tween = create_tween()
+	_tween.tween_property(self, "_appear", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _input(event: InputEvent) -> void:
@@ -80,25 +95,34 @@ func _draw() -> void:
 	var outer := minf(size.x, size.y) / 2.0 - 10.0
 	var inner := outer * HOLE
 	var font := get_theme_default_font()
+	var scale := lerpf(0.8, 1.0, _appear)
+	draw_set_transform(center * (1.0 - scale), 0.0, Vector2.ONE * scale)
+	var alpha := _appear
 	for i in count:
 		var chosen := i == _selected
-		var grow := 8.0 * _pop if chosen else 0.0
+		# Ako veľmi je výsek vybraný (0–1); predošlý výber dobieha opačne.
+		var amount := _pop if chosen else (1.0 - _pop if i == _previous else 0.0)
+		var grow := 8.0 * amount
 		var mid := _angle(i)
 		var push := Vector2.from_angle(mid) * grow
 		var points := _sector(center + push, inner + grow * 0.5, outer + grow, mid - PI / count, mid + PI / count)
-		draw_colored_polygon(points, FILL_SELECTED if chosen else FILL)
+		draw_colored_polygon(points, _fade(FILL.lerp(FILL_SELECTED, amount), alpha))
 		points.append(points[0])
-		draw_polyline(points, Color(0.6, 1.0, 1.0) if chosen else EDGE, 2.0 if chosen else 1.0)
+		draw_polyline(points, _fade(EDGE.lerp(Color(0.6, 1.0, 1.0), amount), alpha), 1.0 + amount)
 		# Text v strede výseku, číslo klávesy bližšie k okraju.
 		var spot := center + push + Vector2.from_angle(mid) * (inner + outer) * 0.5
-		var font_size := 30 if chosen else 26
-		draw_string(font, spot + Vector2(-60, font_size * 0.35), _options[i], HORIZONTAL_ALIGNMENT_CENTER, 120, font_size, Color.WHITE if chosen else TEXT)
+		var font_size := roundi(26 + 4 * amount)
+		draw_string(font, spot + Vector2(-60, font_size * 0.35), _options[i], HORIZONTAL_ALIGNMENT_CENTER, 120, font_size, _fade(TEXT.lerp(Color.WHITE, amount), alpha))
 		# Číslo v rohu výseku pri okraji, aby nezavadzalo textu.
 		var tip := center + push + Vector2.from_angle(mid - PI / count * 0.6) * (outer - 14.0)
-		draw_string(font, tip + Vector2(-20, 6), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, 15, DIM)
-	draw_circle(center, inner - GAP, FILL)
-	draw_arc(center, inner - GAP, 0, TAU, 48, EDGE, 1.0)
-	draw_string(font, center + Vector2(-40, 5), "ENTER", HORIZONTAL_ALIGNMENT_CENTER, 80, 14, DIM)
+		draw_string(font, tip + Vector2(-20, 6), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, 15, _fade(DIM, alpha))
+	draw_circle(center, inner - GAP, _fade(FILL, alpha))
+	draw_arc(center, inner - GAP, 0, TAU, 48, _fade(EDGE, alpha), 1.0)
+	draw_string(font, center + Vector2(-40, 5), "ENTER", HORIZONTAL_ALIGNMENT_CENTER, 80, 14, _fade(DIM, alpha))
+
+
+func _fade(color: Color, alpha: float) -> Color:
+	return Color(color, color.a * alpha)
 
 
 ## Výsek medzi uhlami `from` a `to`; medzera medzi výsekmi má všade rovnakú šírku.
@@ -138,10 +162,15 @@ func _closest(direction: Vector2) -> int:
 
 
 func _select(index: int) -> void:
+	if index == _selected:
+		return
+	_previous = _selected
 	_selected = index
 	_pop = 0.0
-	create_tween().tween_property(self, "_pop", 1.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	queue_redraw()
+	if _pop_tween != null:
+		_pop_tween.kill()
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(self, "_pop", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _pick(index: int) -> void:
