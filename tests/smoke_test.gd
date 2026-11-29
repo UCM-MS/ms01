@@ -31,10 +31,20 @@ func _ready() -> void:
 	await _shot("03_story")
 	# každý obrázok: prvý Enter dopíše text, druhý prejde ďalej
 	for i in 20:
-		if _scene() is TutorialLevel:
+		if _scene().name != "Story":
 			break
 		await _key(KEY_ENTER)
 		await _wait(0.15)
+	await _wait(0.6)
+	_check(_scene().name == "Prologue", "Po príbehu sa nespustil prológ")
+	await _shot("03_prologue")
+	# otázky: skúša odpovede 1–4 po rade (zlé nič nestoja), Enter prejde strany bez otázky
+	for i in 120:
+		if _scene() is TutorialLevel:
+			break
+		await _key(KEY_ENTER)
+		await _key((KEY_1 + i % 4) as Key)
+		await _wait(0.25)
 	await _wait(1.0)
 	await _shot("03_intro")
 	var level := _scene() as TutorialLevel
