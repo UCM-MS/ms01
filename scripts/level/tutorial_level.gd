@@ -10,6 +10,8 @@ const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const MAX_CELLS := 3
 const ULT_STREAK := 3
 const REPLACE_DELAY := 1.2
+## Tajný kód: zničí aktuálny cieľ, akoby bola odpoveď správna (na testovanie a prezentáciu).
+const SECRET_CODE := "4477"
 ## Binárne hlášky robota (analýza, kap. 1). 101 = 5 je easter egg.
 const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to je 5", "one one one one"]
 
@@ -84,6 +86,9 @@ func _on_answer(text: String) -> void:
 	if _finished or _ult_busy or target == null or not target.is_active():
 		return
 	var problem := target.problem
+	if text.strip_edges() == SECRET_CODE:
+		_correct()
+		return
 	match problem.check(text):
 		SimplifyProblem.Result.CORRECT:
 			_correct()
