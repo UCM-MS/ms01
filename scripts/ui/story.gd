@@ -1,8 +1,8 @@
 extends Control
 ## Príbeh pred prvým levelom: obrázky z pixelfx efektov (12 snímok/s, 320×180 v mriežke po 12)
-## a titulky, ktoré sa vypisujú. Enter/medzerník/klik = ďalej (najprv dopíše text), Esc = preskočiť.
+## a titulky, ktoré sa vypisujú. Potom prológ o zlomkoch. Enter/medzerník/klik = ďalej (najprv dopíše text), Esc = preskočiť.
 
-const TUTORIAL := "res://scenes/levels/tutorial_1.tscn"
+const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const SIZE := Vector2(320, 180)
 const COLUMNS := 12
 const FPS := 12.0
@@ -98,4 +98,4 @@ func _leave() -> void:
 	set_process_unhandled_input(false)
 	var tween := create_tween()
 	tween.tween_property(%Fade, "modulate:a", 1.0, 0.4)
-	tween.tween_callback(Settings.go_to.bind(TUTORIAL))
+	tween.tween_callback(Settings.go_to.bind(PROLOGUE))
