@@ -8,6 +8,7 @@ signal next_target
 signal ult_requested
 signal intro_done
 signal retry_pressed
+signal continue_pressed
 signal menu_pressed
 
 const LOG_LINES := 4
@@ -72,6 +73,7 @@ func _ready() -> void:
 	%ResumeButton.pressed.connect(_toggle_pause)
 	%PauseMenuButton.pressed.connect(func() -> void: menu_pressed.emit())
 	%RetryButton.pressed.connect(func() -> void: retry_pressed.emit())
+	%ContinueButton.pressed.connect(func() -> void: continue_pressed.emit())
 	%MenuButton.pressed.connect(func() -> void: menu_pressed.emit())
 	set_ult_charge(0, 3)
 
@@ -205,7 +207,7 @@ func set_target(enemy: Enemy) -> void:
 	_answer.enabled = enemy != null and not _result_open and not Settings.assist
 	_wheel.enabled = enemy != null and not _result_open and Settings.assist
 	if Settings.assist:
-		_wheel.set_choices(enemy.problem.choices() if _wheel.enabled else ([] as Array[Fraction]))
+		_wheel.set_choices(enemy.problem.options() if _wheel.enabled else [])
 
 
 func clear_answer() -> void:
@@ -226,7 +228,8 @@ func show_notice(title: String, body: String) -> void:
 	_show_message(title, body, Color(1.0, 0.8, 0.35), 3.0)
 
 
-func show_results(won: bool, lines: String) -> void:
+## `can_continue` ukáže tlačidlo Pokračovať (ďalší level).
+func show_results(won: bool, lines: String, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false) -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
@@ -234,10 +237,11 @@ func show_results(won: bool, lines: String) -> void:
 	_message.visible = false
 	_tags_layer.visible = false
 	_result.visible = true
-	_result_title.text = "KALIBRÁCIA DOKONČENÁ" if won else "BATÉRIA VYBITÁ"
+	_result_title.text = win_title if won else "BATÉRIA VYBITÁ"
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
 	_result_body.text = lines
-	%RetryButton.grab_focus()
+	%ContinueButton.visible = can_continue
+	(%ContinueButton if can_continue else %RetryButton).grab_focus()
 
 
 func _show_message(title: String, body: String, color: Color, duration: float) -> void:

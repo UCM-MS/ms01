@@ -59,6 +59,7 @@ func _ready() -> void:
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void: Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
+	hud.continue_pressed.connect(func() -> void: Settings.go_to(_data["next"]))
 	hud.set_cells(_cells)
 	hud.set_ult_charge(0, ULT_STREAK)
 	_update_objective()
@@ -90,7 +91,7 @@ func _on_answer(text: String) -> void:
 			hud.clear_answer()
 			hud.show_notice("SKORO", "Hodnota sedí, ale %s sa dá ešte krátiť. Skús to znova." % text.strip_edges())
 		SimplifyProblem.Result.FORMAT:
-			hud.show_notice("NEPLATNÝ ZÁPIS", "Napíš zlomok v tvare 3/4.")
+			hud.show_notice("NEPLATNÝ ZÁPIS", problem.format_hint())
 		SimplifyProblem.Result.WRONG:
 			_wrong(problem)
 
@@ -165,6 +166,9 @@ func _next_stop() -> void:
 	_wave = -1
 	if _stop >= _stops.size():
 		_leaving = true
+		if _data.has("exit_say"):
+			hud.log_line(_data["exit_say"])
+			Audio.sfx("voice")
 		rig.walk_path(_cells_to_points(_data["exit"]))
 		return
 	rig.walk_path(_cells_to_points(_stops[_stop]["path"]))
@@ -199,7 +203,8 @@ func _spawn(entry: Dictionary) -> void:
 	if _finished:
 		return
 	var config: Dictionary = _data["enemies"][entry["type"]]
-	var problem := SimplifyProblem.generate(int(entry.get("level", config.get("level", 1))), _rng)
+	var level := int(entry.get("level", config.get("level", 1)))
+	var problem := CompareProblem.make(level, _rng) if config.get("kind") == "compare" else SimplifyProblem.generate(level, _rng)
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
@@ -291,7 +296,7 @@ func _finish(won: bool) -> void:
 	var accuracy := "–" if stats.correct + stats.wrong == 0 else "%d %%" % roundi(stats.accuracy() * 100.0)
 	hud.show_results(won, "Presnosť: %s\nČas: %d:%02d\nNajdlhšia séria: %d\nZásahy UCM Blasterom: %d" % [
 		accuracy, seconds / 60, seconds % 60, stats.best_streak, stats.ult_kills,
-	])
+	], _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"))
 
 
 func _cells_to_points(cells: Array) -> PackedVector3Array:

@@ -8,6 +8,7 @@ const ALBEDO: Texture2D = preload("res://assets/textures/station_albedo.png")
 const EMISSION: Texture2D = preload("res://assets/textures/station_emission.png")
 const ATLAS := 4
 const UV_INSET := 0.6 / 256.0
+const PROPS_DIR := "res://assets/models/psx_industrial/"
 
 const FLOOR := 0
 const GRATE := 1
@@ -65,6 +66,25 @@ func build(data: Dictionary) -> void:
 	mesh.material_override = _material()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
+	for prop: Dictionary in data.get("props", []):
+		_add_prop(prop)
+
+
+## Rekvizita z PSX Industrial Props (pivot dole v strede, 1 jednotka = 1 m),
+## zafarbená svetlom miestnosti, aby nesvietila bielo v tmavej miestnosti.
+func _add_prop(prop: Dictionary) -> void:
+	var node: Node3D = load(PROPS_DIR + prop["model"] + ".glb").instantiate()
+	add_child(node)
+	node.position = to_world(prop["at"])
+	node.rotation_degrees.y = prop.get("rot", 0.0)
+	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			var base := mesh.get_active_material(i)
+			if base is StandardMaterial3D:
+				var mat := base.duplicate() as StandardMaterial3D
+				mat.albedo_color *= light
+				mesh.set_surface_override_material(i, mat)
 
 
 func to_world(cell: Array, height := 0.0) -> Vector3:
