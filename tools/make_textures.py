@@ -266,35 +266,41 @@ def make_icon():
     img.resize((128, 128), Image.NEAREST).save(os.path.join(ROOT, "icon.png"))
 
 
-def frame(w, h, stripes=False):
+def frame(w, h):
     """Rámik panelu na 9-slice: tmavá výplň s riadkami, tenký okraj a azúrové rohy.
-    `stripes` pridá dole červeno-čierne výstražné pruhy (pole na odpoveď).
     Kreslí sa malý a zväčší 3x bez vyhladenia, aby sedel k pixelovému obrazu."""
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    bottom = h - (5 if stripes else 1)
-    d.rectangle((1, 1, w - 2, bottom), fill=(5, 7, 11, 238))
-    for y in range(3, bottom, 2):
+    d.rectangle((1, 1, w - 2, h - 1), fill=(5, 7, 11, 238))
+    for y in range(3, h - 1, 2):
         d.line((2, y, w - 3, y), fill=(10, 16, 22, 238))
-    d.rectangle((1, 1, w - 2, bottom), outline=CYAN + (90,))
+    d.rectangle((1, 1, w - 2, h - 1), outline=CYAN + (90,))
     k = 6
-    corners = [(0, 0, 1, 1), (w - 1, 0, -1, 1)]
-    if not stripes:
-        corners += [(0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)]
-    for x0, y0, dx, dy in corners:
+    for x0, y0, dx, dy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
         d.line((x0, y0, x0 + dx * k, y0), fill=CYAN + (255,))
         d.line((x0, y0, x0, y0 + dy * k), fill=CYAN + (255,))
-    if stripes:
-        px = img.load()
-        for y in range(h - 4, h):
-            for x in range(1, w - 1):
-                px[x, y] = RED + (255,) if (x + y) % 4 < 2 else (12, 4, 8, 255)
+    return img.resize((w * 3, h * 3), Image.NEAREST)
+
+
+def terminal(w, h):
+    """Okno terminálu pre pole na odpoveď: lišta s tromi svetielkami vpravo hore
+    a čierno-zelená obrazovka s riadkami. 9-slice okraje: 2/8/11/2 px pred zväčšením."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, w - 1, h - 1), fill=(2, 9, 5, 245), outline=(70, 84, 92, 255))
+    for y in range(9, h - 1, 2):
+        d.line((1, y, w - 2, y), fill=(5, 18, 10, 245))
+    d.rectangle((1, 1, w - 2, 6), fill=(26, 34, 42, 255))
+    d.line((1, 7, w - 2, 7), fill=CYAN + (120,))
+    for i, color in enumerate((RED, (255, 190, 60), (80, 255, 120))):
+        x = w - 10 + i * 3
+        d.rectangle((x, 3, x + 1, 4), fill=color + (255,))
     return img.resize((w * 3, h * 3), Image.NEAREST)
 
 
 def make_frames():
     frame(24, 24).save(os.path.join(UI, "frame_panel.png"))
-    frame(24, 28, stripes=True).save(os.path.join(UI, "frame_answer.png"))
+    terminal(24, 24).save(os.path.join(UI, "frame_answer.png"))
 
 
 def main():
