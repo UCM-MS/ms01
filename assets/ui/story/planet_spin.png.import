@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dinjstbeenag5"
-path="res://.godot/imported/panel_4.png-0133d8842b8af50fd01d201559538eae.ctex"
+uid="uid://c2pjuj0uvffrw"
+path="res://.godot/imported/planet_spin.png-c7df2b881c5b611ddaa9524e082a40db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story/panel_4.png"
-dest_files=["res://.godot/imported/panel_4.png-0133d8842b8af50fd01d201559538eae.ctex"]
+source_file="res://assets/ui/story/planet_spin.png"
+dest_files=["res://.godot/imported/planet_spin.png-c7df2b881c5b611ddaa9524e082a40db.ctex"]
 
 [params]
 

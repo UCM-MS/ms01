@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hvmk22cspwcu"
-path="res://.godot/imported/panel_6.png-28a60e5195f79f76d48e1f11d91a5683.ctex"
+uid="uid://dus0nt25fy3wp"
+path="res://.godot/imported/nebula.png-b838951f079245f00f05d439dea0e734.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story/panel_6.png"
-dest_files=["res://.godot/imported/panel_6.png-28a60e5195f79f76d48e1f11d91a5683.ctex"]
+source_file="res://assets/ui/story/nebula.png"
+dest_files=["res://.godot/imported/nebula.png-b838951f079245f00f05d439dea0e734.ctex"]
 
 [params]
 

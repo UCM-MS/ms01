@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6kv7w46orrrx"
-path="res://.godot/imported/space.png-9e10404fe0d0960c785a4767c1efee99.ctex"
+uid="uid://ddn7tnkwi23fa"
+path="res://.godot/imported/stars_near.png-f9b4881d56452d8d1dd6a40857eeb3ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story/space.png"
-dest_files=["res://.godot/imported/space.png-9e10404fe0d0960c785a4767c1efee99.ctex"]
+source_file="res://assets/ui/story/stars_near.png"
+dest_files=["res://.godot/imported/stars_near.png-f9b4881d56452d8d1dd6a40857eeb3ad.ctex"]
 
 [params]
 

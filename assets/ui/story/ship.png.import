@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cic26qmk7y17q"
-path="res://.godot/imported/panel_7.png-929db0596789e87c24ca09e1ef6815df.ctex"
+uid="uid://3rf6mi4v1l1o"
+path="res://.godot/imported/ship.png-f38677602999aad65cee95188154b264.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story/panel_7.png"
-dest_files=["res://.godot/imported/panel_7.png-929db0596789e87c24ca09e1ef6815df.ctex"]
+source_file="res://assets/ui/story/ship.png"
+dest_files=["res://.godot/imported/ship.png-f38677602999aad65cee95188154b264.ctex"]
 
 [params]
 
