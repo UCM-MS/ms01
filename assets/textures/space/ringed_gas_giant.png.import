@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg6dimr8b1wc0"
-path="res://.godot/imported/panel_3.png-3eeb1734eb84edee27268c7966a60f79.ctex"
+uid="uid://dj0u51imeab8u"
+path="res://.godot/imported/ringed_gas_giant.png-bfe09101038a973bc0c84f7013c64c90.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story/panel_3.png"
-dest_files=["res://.godot/imported/panel_3.png-3eeb1734eb84edee27268c7966a60f79.ctex"]
+source_file="res://assets/textures/space/ringed_gas_giant.png"
+dest_files=["res://.godot/imported/ringed_gas_giant.png-bfe09101038a973bc0c84f7013c64c90.ctex"]
 
 [params]
 
