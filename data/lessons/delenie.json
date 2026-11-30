@@ -1,0 +1,96 @@
+[
+	{
+		"title": "Prevrátený zlomok",
+		"text": "Prevrátený zlomok vymení čitateľa a menovateľa. K 2/3 je prevrátený zlomok 3/2.",
+		"items": [
+			[
+				2,
+				3,
+				"cyan"
+			],
+			"→",
+			[
+				3,
+				2,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Deliť = násobiť prevráteným",
+		"text": "Zlomkom delíš tak, že násobíš jeho prevráteným zlomkom.",
+		"items": [
+			[
+				1,
+				2
+			],
+			":",
+			[
+				1,
+				4,
+				"red"
+			],
+			"=",
+			[
+				1,
+				2
+			],
+			"·",
+			[
+				4,
+				1,
+				"red"
+			],
+			"=",
+			[
+				4,
+				2
+			],
+			"=",
+			"2"
+		]
+	},
+	{
+		"title": "Čo to znamená",
+		"text": "1/2 : 1/4 sa pýta: koľkokrát sa štvrtina zmestí do polovice? Presne dvakrát.",
+		"bars": [
+			[
+				2,
+				1
+			],
+			[
+				4,
+				1,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 2/5 : 3/4?",
+		"question": {
+			"choices": [
+				"8/15",
+				"6/20",
+				"3/10",
+				"15/8"
+			],
+			"answer": 0,
+			"hint": "Prevráť 3/4 na 4/3 a vynásob: 2 · 4 a 5 · 3."
+		}
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 3/4 : 1/2? Výsledok skráť.",
+		"question": {
+			"choices": [
+				"3/8",
+				"3/2",
+				"6/8",
+				"2/3"
+			],
+			"answer": 1,
+			"hint": "3/4 · 2/1 = 6/4 a to sa dá krátiť dvomi."
+		}
+	}
+]

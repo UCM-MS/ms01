@@ -1,0 +1,156 @@
+[
+	{
+		"title": "Rovnaký menovateľ",
+		"text": "Pri odčítaní s rovnakým menovateľom odčítaš čitateľov. Menovateľ ostáva.",
+		"bars": [
+			[
+				5,
+				4
+			],
+			[
+				5,
+				3,
+				"cyan"
+			]
+		],
+		"items": [
+			[
+				4,
+				5
+			],
+			"−",
+			[
+				1,
+				5,
+				"red"
+			],
+			"=",
+			[
+				3,
+				5,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 5/8 − 2/8?",
+		"question": {
+			"choices": [
+				"3/8",
+				"7/8",
+				"3/16",
+				"2/8"
+			],
+			"answer": 0,
+			"hint": "Odčítaj čitateľov: 5 − 2. Menovateľ 8 ostáva."
+		}
+	},
+	{
+		"title": "Rôzne menovatele",
+		"text": "Ako pri sčítaní: najprv spoločný menovateľ. 1/2 je to isté ako 2/4, takže 3/4 − 1/2 = 3/4 − 2/4 = 1/4.",
+		"bars": [
+			[
+				4,
+				3
+			],
+			[
+				4,
+				2,
+				"red"
+			],
+			[
+				4,
+				1,
+				"cyan"
+			]
+		],
+		"items": [
+			[
+				3,
+				4
+			],
+			"−",
+			[
+				2,
+				4,
+				"red"
+			],
+			"=",
+			[
+				1,
+				4,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Od celku",
+		"text": "Celok je to isté ako 4/4. Preto 1 − 1/4 = 4/4 − 1/4 = 3/4.",
+		"bars": [
+			[
+				4,
+				4
+			],
+			[
+				4,
+				3,
+				"cyan"
+			]
+		],
+		"items": [
+			"1",
+			"−",
+			[
+				1,
+				4,
+				"red"
+			],
+			"=",
+			[
+				4,
+				4
+			],
+			"−",
+			[
+				1,
+				4,
+				"red"
+			],
+			"=",
+			[
+				3,
+				4,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 2/3 − 1/6? Výsledok skráť.",
+		"question": {
+			"choices": [
+				"1/3",
+				"1/2",
+				"1/6",
+				"3/6"
+			],
+			"answer": 1,
+			"hint": "2/3 = 4/6. Potom 4/6 − 1/6 = 3/6 a skráť tromi."
+		}
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 1 − 2/5?",
+		"question": {
+			"choices": [
+				"3/5",
+				"1/5",
+				"2/5",
+				"3/10"
+			],
+			"answer": 0,
+			"hint": "Celok je 5/5. Potom 5/5 − 2/5."
+		}
+	}
+]

@@ -1,0 +1,183 @@
+[
+	{
+		"title": "Rovnaký menovateľ",
+		"text": "Keď majú zlomky rovnaký menovateľ, väčší je ten s väčším čitateľom. Dieliky sú rovnako veľké, takže rozhoduje, koľko ich je.",
+		"bars": [
+			[
+				5,
+				3
+			],
+			[
+				5,
+				2,
+				"red"
+			]
+		],
+		"items": [
+			[
+				3,
+				5,
+				"cyan"
+			],
+			">",
+			[
+				2,
+				5,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Ktorý zlomok je najväčší?",
+		"question": {
+			"choices": [
+				"2/7",
+				"5/7",
+				"3/7",
+				"1/7"
+			],
+			"answer": 1,
+			"hint": "Menovatele sú rovnaké, porovnaj čitateľov."
+		}
+	},
+	{
+		"title": "Rovnaký čitateľ",
+		"text": "Keď majú zlomky rovnaký čitateľ, väčší je ten s menším menovateľom. Celok rozdelený na menej dielikov má väčšie dieliky.",
+		"bars": [
+			[
+				3,
+				1
+			],
+			[
+				6,
+				1,
+				"red"
+			]
+		],
+		"items": [
+			[
+				1,
+				3,
+				"cyan"
+			],
+			">",
+			[
+				1,
+				6,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Rozširovanie",
+		"text": "Rozšíriť zlomok znamená vynásobiť čitateľa aj menovateľa tým istým číslom. Hodnota sa nezmení, len dieliky sú menšie.",
+		"bars": [
+			[
+				3,
+				2
+			],
+			[
+				6,
+				4,
+				"red"
+			]
+		],
+		"items": [
+			[
+				2,
+				3
+			],
+			"=",
+			[
+				"2 · 2",
+				"3 · 2",
+				"cyan"
+			],
+			"=",
+			[
+				4,
+				6,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Rozšír 2/5 tak, aby mal menovateľ 10.",
+		"bars": [
+			[
+				5,
+				2
+			]
+		],
+		"question": {
+			"choices": [
+				"4/10",
+				"2/10",
+				"5/10",
+				"7/10"
+			],
+			"answer": 0,
+			"hint": "5 · 2 = 10, takže aj čitateľa vynásob dvomi."
+		}
+	},
+	{
+		"title": "Rôzne menovatele",
+		"text": "Pri rôznych menovateľoch rozšír oba zlomky na spoločný menovateľ. Pre 3/4 a 2/3 je to 12. Potom už stačí porovnať čitateľov: 9/12 > 8/12.",
+		"bars": [
+			[
+				4,
+				3
+			],
+			[
+				3,
+				2,
+				"red"
+			]
+		],
+		"items": [
+			[
+				3,
+				4
+			],
+			"=",
+			[
+				9,
+				12,
+				"cyan"
+			],
+			">",
+			[
+				8,
+				12,
+				"red"
+			],
+			"=",
+			[
+				2,
+				3
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Ktorý zlomok je väčší ako 1/2?",
+		"bars": [
+			[
+				2,
+				1
+			]
+		],
+		"question": {
+			"choices": [
+				"2/5",
+				"3/8",
+				"3/5",
+				"1/4"
+			],
+			"answer": 2,
+			"hint": "Rozšír na rovnaký menovateľ, napríklad 1/2 = 5/10 a 3/5 = 6/10."
+		}
+	}
+]
