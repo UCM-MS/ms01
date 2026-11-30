@@ -23,6 +23,10 @@ const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to
 
 @export_file("*.json") var level_path := "res://data/tutorial_1.json"
 
+## Kontrolný bod pri strážcovi: "Skúsiť znova" po prehre v súboji začne od zastávky so strážcom.
+## Drží sa len v pamäti hry, kľúč je level_path, hodnota index zastávky.
+static var _resume := {}
+
 var stats := RunStats.new()
 var target: Enemy = null
 
@@ -58,8 +62,11 @@ func _ready() -> void:
 	_data = JSON.parse_string(FileAccess.get_file_as_string(level_path))
 	_stops = _data["stops"]
 	builder.build(_data)
-	rig.global_position = builder.to_world(_data["start"])
-	rig.face(builder.to_world(_stops[0]["look"], 1.6))
+	var resume: int = _resume.get(level_path, 0)
+	_resume.clear()
+	_stop = resume - 1  # _next_stop pôjde rovno na zastávku kontrolného bodu
+	rig.global_position = builder.to_world(_data["start"] if resume == 0 else _stops[resume - 1]["path"][-1])
+	rig.face(builder.to_world(_stops[resume]["look"], 1.6))
 	rig.arrived.connect(_on_arrived)
 	for stop: Dictionary in _stops:
 		for wave: Array in stop["waves"]:
@@ -70,7 +77,10 @@ func _ready() -> void:
 	hud.next_target.connect(_cycle_target)
 	hud.ult_requested.connect(_fire_ult)
 	hud.intro_done.connect(_begin)
-	hud.retry_pressed.connect(func() -> void: Settings.go_to(scene_file_path))
+	hud.retry_pressed.connect(func() -> void:
+		if _boss != null:
+			_resume[level_path] = _stop
+		Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
 	hud.continue_pressed.connect(func() -> void: Settings.go_to(Campaign.HOMEBASE))
 	hud.set_cells(_cells)
@@ -231,6 +241,7 @@ func _on_arrived() -> void:
 ## Súboj so strážcom: časti bossa sú v `_alive` ako nepriatelia, A/W/D vyberie časť.
 func _start_boss(config: Dictionary) -> void:
 	_boss_config = config
+	hud.log_line("kontrolný bod uložený", Color(0.4, 0.9, 1.0))
 	_boss = Boss.new()
 	_boss.setup(config, rig, _rng)
 	_boss.position = builder.to_world(config["at"])

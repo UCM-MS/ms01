@@ -1,6 +1,6 @@
 class_name Boss
 extends Node3D
-## Strážca hangára: veľký mech z balíka LIFTLINE. Ruky a trup sú BossPart, zásahy počíta
+## Strážca hangára: bojový mech (Mech Type 3). Ruky a trup sú BossPart, zásahy počíta
 ## BossHealth. Kým má aspoň jednu ruku, napráhne sa a hráč musí útok odraziť skrátením zlomku.
 
 signal part_changed(part: BossPart)
@@ -9,16 +9,20 @@ signal parry_started(part: BossPart)
 signal parry_ended(part: BossPart, success: bool)
 signal defeated
 
-const MECH: PackedScene = preload("res://assets/models/liftline/frame_heavy.glb")
+const MECH: PackedScene = preload("res://assets/models/mech_type3/mech_type3.glb")
+const EXPLOSION := preload("res://scripts/fx/explosion.gd")
 const CORRUPTION: Shader = preload("res://assets/shaders/corruption.gdshader")
 const BURST := preload("res://scripts/fx/glitch_burst.gd")
-## Model stojí na y = 0 a je vysoký 10,53 jednotky.
-const MODEL_HEIGHT := 10.53
+## Model stojí na y = 0 a je vysoký 14 jednotiek.
+const MODEL_HEIGHT := 14.0
 const TINT := Color(1.0, 0.2, 0.1)
 ## Mech stojí čelom k hráčovi, takže "ľavá ruka" (kláves A) je jeho pravá: tá na ľavej strane obrazovky.
-const HANDS := {&"left": "RightHand", &"right": "LeftHand", &"torso": "Chest"}
-const SHOULDERS := {&"left": "RightShoulder", &"right": "LeftShoulder"}
+const HANDS := {&"left": "Hand.R", &"right": "Hand.L", &"torso": "MechTorso"}
+const SHOULDERS := {&"left": "ShoulderJoint.R", &"right": "ShoulderJoint.L"}
 const LUNGE := 0.8
+## Smrť: najprv elektrické zášklby, potom výbuch, až potom výsledky.
+const DEATH_GLITCH := 1.8
+const DEATH_AFTER := 1.6
 
 var health: BossHealth
 var parts: Dictionary = {}
@@ -56,8 +60,7 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
 	_skeleton.add_child(_hider)
 	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
-	for clip in ["idle", "ready"]:
-		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_anim.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
 	for key: StringName in HANDS:
 		var anchor := BoneAttachment3D.new()
 		anchor.bone_name = HANDS[key]
@@ -76,7 +79,7 @@ func _ready() -> void:
 	var target := _player.global_position
 	target.y = global_position.y
 	look_at(target, Vector3.UP, true)
-	_anim.play("idle")
+	_anim.play("Idle")
 	_timer.wait_time = _attack_every
 	_timer.timeout.connect(_attack)
 	add_child(_timer)
@@ -133,7 +136,8 @@ func _attack() -> void:
 	if arms.is_empty():
 		return
 	_parry_arm = arms[_rng.randi() % arms.size()]
-	_anim.play("aim")
+	_hider.aim_bone = _skeleton.find_bone(SHOULDERS[_parry_arm])
+	_set_aim(1.0, 0.35)
 	parry = _make_part(&"parry", SimplifyProblem.generate(_parry_level, _rng), _anchors[_parry_arm])
 	parry.deadline = Settings.approach_time / 3.0
 	parry_started.emit(parry)
@@ -143,17 +147,14 @@ func _end_parry(success: bool) -> void:
 	var done := parry
 	parry = null
 	done.finish()
-	if success:
-		_anim.play("ready")
-		_anim.queue("idle")
-	else:
+	_set_aim(0.0, 0.4)
+	if not success:
 		# Úder: mech sa vrhne k hráčovi a späť.
 		var home := position
 		var reach := (_player.global_position - global_position) * Vector3(1, 0, 1)
 		var tween := create_tween()
 		tween.tween_property(self, "position", home + reach.normalized() * LUNGE, 0.12)
 		tween.tween_property(self, "position", home, 0.3)
-		_anim.play("idle")
 	_timer.start()  # ďalší útok až o celý interval
 	parry_ended.emit(done, success)
 	done.queue_free()
@@ -165,11 +166,38 @@ func _die() -> void:
 	_timer.stop()
 	for part: BossPart in parts.values():
 		part.finish()
-	_burst(parts[&"torso"].body_position(), true)
-	var tween := create_tween()
-	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 1.0, 0.0, 0.6)
-	tween.parallel().tween_property(_model, "scale:y", 0.0, 0.6).set_delay(0.3)
+		part_destroyed.emit(part)  # štítky zmiznú hneď, nie až po výbuchu
+	# Elektrické zášklby: mech sa trhá, bliká a sršia z neho iskry.
+	var chest := chest_position()
+	var home := position
+	_anim.speed_scale = 0.0
+	_overlay.set_shader_parameter("strength", 0.5)
+	var end := Time.get_ticks_msec() + int(DEATH_GLITCH * 1000)
+	while Time.get_ticks_msec() < end:
+		position = home + Vector3(_rng.randf_range(-0.12, 0.12), 0, _rng.randf_range(-0.12, 0.12))
+		_overlay.set_shader_parameter("flash", _rng.randf_range(0.2, 1.0))
+		var spark := BURST.new()
+		spark.count = 10
+		spark.power = 0.7
+		get_parent().add_child(spark)
+		spark.global_position = chest + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1.2, 0.8), _rng.randf_range(-0.6, 0.6))
+		Audio.sfx("spark", _rng.randf_range(0.8, 1.3))
+		await get_tree().create_timer(_rng.randf_range(0.08, 0.2), false).timeout
+	position = home
+	# Výbuch: mech zmizne v ohni a zostanú len úlomky.
+	var blast := EXPLOSION.new()
+	blast.size = _model.scale.y * MODEL_HEIGHT
+	blast.position = position
+	get_parent().add_child(blast)
+	Audio.sfx("ult_blast")
+	_burst(chest, true)
+	visible = false  # aj so svetlom
+	await get_tree().create_timer(DEATH_AFTER, false).timeout
 	defeated.emit()
+
+
+func _set_aim(value: float, seconds: float) -> void:
+	create_tween().tween_property(_hider, "aim", value, seconds)
 
 
 func _make_part(key: StringName, problem: SimplifyProblem, anchor: Node3D = null) -> BossPart:
