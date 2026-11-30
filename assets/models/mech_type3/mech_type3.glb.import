@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d0470hl7y5byk"
-path="res://.godot/imported/frame_heavy.glb-a2e1c6ba79e350e5adb4a21cd296948d.scn"
+uid="uid://i06mf7yedrdd"
+path="res://.godot/imported/mech_type3.glb-28eb236c2afcecc5b36224d1dbd129db.scn"
 
 [deps]
 
-source_file="res://assets/models/liftline/frame_heavy.glb"
-dest_files=["res://.godot/imported/frame_heavy.glb-a2e1c6ba79e350e5adb4a21cd296948d.scn"]
+source_file="res://assets/models/mech_type3/mech_type3.glb"
+dest_files=["res://.godot/imported/mech_type3.glb-28eb236c2afcecc5b36224d1dbd129db.scn"]
 
 [params]
 
