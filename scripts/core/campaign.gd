@@ -15,7 +15,8 @@ const MISSIONS := [
 	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 ]
-const GRADES := ["S", "A", "B", "C", "D"]
+## P = perfektné (všetky tri známky S), lepšie ako S.
+const GRADES := ["P", "S", "A", "B", "C", "D"]
 
 var save_path := "user://campaign.cfg"
 ## scéna misie -> najlepšia známka
@@ -81,6 +82,17 @@ func complete_lesson(path: String) -> void:
 	if not path in lessons_done:
 		lessons_done.append(path)
 		save_progress()
+
+
+## Misia s hodnotením P svieti v zoznamoch na žlto.
+func perfect(scene: String) -> bool:
+	return ranks.get(scene, "") == "P"
+
+
+## Tlačidlo misie s hodnotením P: žlté písmo vo všetkých stavoch.
+static func paint_perfect(button: Button) -> void:
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color(1.0, 0.92, 0.15))
 
 
 func complete_mission(scene: String, rank: String) -> void:
