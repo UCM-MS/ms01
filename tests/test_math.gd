@@ -10,7 +10,7 @@ func _init() -> void:
 	_test_parse()
 	_test_problems()
 	_test_compare()
-	for path: String in ["res://data/tutorial_1.json", "res://data/level_1.json"]:
+	for path: String in ["res://data/tutorial_1.json", "res://data/level_1.json", "res://data/level_1_boss.json"]:
 		_test_level(path)
 	_test_lessons()
 	_test_operations()

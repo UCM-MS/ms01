@@ -36,9 +36,13 @@ assets/ui/intro.png, assets/ui/story/*.png
   respawn-beam, warp-in) z pixelfx (https://github.com/patch-gg/pixelfx),
   Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
 
-assets/ui/story/earth_blast.png, assets/ui/story/earth_spread.png
-  Zem: sprite sheet z Pixel Planets (Deep-Fold, https://deep-fold.itch.io/pixel-planet-generator),
-  licencia MIT. Výbuchy a šírenie AI dokreslené skriptom.
+assets/ui/story/space.png
+  Pixel Space Backgrounds (Free Sample), scéna 01_deep_blue_void, náhľad 320x180, REEBOO Labs.
+  Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie). Úpravy: žiadne.
+
+assets/textures/space/ringed_gas_giant.png
+  space_spheremaps, ringed_gas_giant_planet (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: zmenšené z 8192x4096 na 2048x1024 a zosvetlené (gama). Obloha za oknom lode.
 
 assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audio/sfx/arcade_over.wav
   Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
@@ -46,5 +50,5 @@ assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audi
   Úpravy: žiadne. Loď player_arrow a pozadia space_base, stars_far, stars_near sú v arkáde;
   zvuky powerup_collect, player_hurt a game_over sú premenované na arcade_ok, arcade_hurt, arcade_over.
 
-assets/textures, assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_*)
+assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.

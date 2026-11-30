@@ -152,7 +152,10 @@ func _homebase() -> void:
 	await _wait(0.3)
 	_check(base._panel.visible, "E pri výťahu neotvoril zoznam misií")
 	await _shot("03_missions")
-	_check(not Campaign.unlocked(0), "Kampaň je odomknutá bez všetkých lekcií")
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Lekcia Základy neotvorila len prvú misiu sekcie")
+	Campaign.lessons_done.erase(Campaign.FIRST_LESSON)
+	_check(not Campaign.unlocked(0), "Misia sekcie je odomknutá bez jej lekcie")
+	Campaign.lessons_done.append(Campaign.FIRST_LESSON)
 	await _key(KEY_ESCAPE)
 	# Tajná skrinka: R-7 do nej vojde a zadá kód.
 	base.rig.global_position = base.builder.to_world([9.28, 16.9])
@@ -177,7 +180,11 @@ func _play(level: TutorialLevel) -> void:
 	var shot_heavy := false
 	var shot_lift := false
 	var timeout := 300.0
+	var shot_stop := -1
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		if level._stop != shot_stop and level._wave >= 0:
+			shot_stop = level._stop
+			await _shot("04_stop_%d" % shot_stop)  # pohľad na každej zastávke (napr. okno do vesmíru)
 		if level._riding and not shot_lift:
 			shot_lift = true
 			await _shot("09_lift_door")
@@ -354,7 +361,16 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _shot(shot_name: String) -> void:
+	_check_on_screen(shot_name)
 	if _shot_dir.is_empty():
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join(shot_name + ".png"))
+
+
+## Žiadne viditeľné tlačidlo nesmie trčať mimo obrazovky 1280×720 (orezané UI na menších displejoch).
+func _check_on_screen(shot_name: String) -> void:
+	var screen := get_viewport().get_visible_rect().grow(1.0)
+	for button: BaseButton in get_tree().root.find_children("*", "BaseButton", true, false):
+		if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
+			_check(false, "%s: tlačidlo „%s“ je mimo obrazovky %s" % [shot_name, button.name, button.get_global_rect()])
