@@ -90,7 +90,19 @@ func _homebase() -> void:
 	var base := _scene() as Homebase
 	_check(base != null, "Po prológu sa nespustila základňa")
 	_check(Campaign.FIRST_LESSON in Campaign.lessons_done, "Prológ sa nezapísal ako hotová lekcia")
+	await _wait(0.3)
+	_check(base._panel.visible, "Pri prvom vstupe chýba návod základne")
+	await _shot("03_base_tutorial")
+	for i in 10:
+		if not base._panel.visible:
+			break
+		await _hold(KEY_ENTER, 0.05)  # tlačidlo reaguje až na pustenie klávesu
+		await _wait(0.2)
+	_check(Campaign.base_tutorial_done and not base._panel.visible, "Návod základne sa nedal prejsť Enterom")
+	_check(Settings.assist == (OS.get_environment("ZK_ASSIST") == "1"), "Návod zmenil asistenciu bez voľby")
+	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
 	await _shot("03_homebase")
+	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
 	var start := base.rig.global_position
 	await _hold(KEY_W, 0.8)
 	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
@@ -106,6 +118,32 @@ func _homebase() -> void:
 	await _wait(1.0)
 	base = _scene() as Homebase
 	_check(base != null, "Z lekcie sa R-7 nevrátil do základne")
+	var practice: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("practice", "") == "scitanie")[0]
+	_check(base.is_locked(practice), "Prax je odomknutá bez lekcie")
+	Campaign.complete_lesson(practice["needs"])
+	base.use_station(practice)
+	await _wait(1.0)
+	_check(_scene().name == "Practice", "Terminál neotvoril prax")
+	var drill := _scene()
+	if not Settings.assist:
+		await _type(drill.problem.solution())
+		await _key(KEY_ENTER)
+		await _wait(0.2)
+		_check(drill.correct == 1, "Správna odpoveď v praxi sa nezapočítala")
+	await _shot("03_practice")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	base.use_station(base._stations.filter(func(s: Dictionary) -> bool: return s.get("arcade", "") == "scitanie")[0])
+	await _wait(1.0)
+	_check(_scene().name == "Arcade", "Terminál neotvoril arkádu")
+	await _key(KEY_SPACE)
+	await _wait(0.5)
+	await _shot("03_arcade")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	_check(base != null, "Z arkády sa R-7 nevrátil do základne")
 	base.rig.global_position = base.builder.to_world([8.0, 3.6])
 	base._yaw = 0.0
 	await _wait(0.3)

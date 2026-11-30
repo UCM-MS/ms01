@@ -13,6 +13,7 @@ func _init() -> void:
 	for path: String in ["res://data/tutorial_1.json", "res://data/level_1.json"]:
 		_test_level(path)
 	_test_lessons()
+	_test_operations()
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -114,6 +115,36 @@ func _test_level(path: String) -> void:
 		var y := floori(cell[1])
 		var symbol: String = map[y][x] if y >= 0 and y < map.size() and x >= 0 and x < map[y].length() else "#"
 		_expect(data["rooms"].has(symbol), "%s: bunka %s nie je podlaha" % [path, cell])
+
+
+## Generátor praxe a arkády: výsledok sedí s výpočtom, je v základnom tvare, kladný
+## a medzi možnosťami je práve raz; správna odpoveď prejde kontrolou.
+func _test_operations() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in 4000:
+		var op: String = OperationProblem.OPS[i % 4]
+		var problem := OperationProblem.make(op, (i / 4) % 3, rng)
+		var a := problem.left
+		var b := problem.right
+		var expected: Fraction = {
+			"+": Fraction.new(a.num * b.den + b.num * a.den, a.den * b.den),
+			"−": Fraction.new(a.num * b.den - b.num * a.den, a.den * b.den),
+			"·": Fraction.new(a.num * b.num, a.den * b.den),
+			":": Fraction.new(a.num * b.den, a.den * b.num),
+		}[op]
+		_expect(problem.answer.equals(expected) and problem.answer.is_reduced() and problem.answer.num > 0, "%s %s %s = %s" % [a, op, b, problem.answer])
+		_expect(problem.check(problem.solution()) == SimplifyProblem.Result.CORRECT, "riešenie prejde: " + problem.solution())
+		_expect(a.is_reduced() and b.is_reduced(), "zadanie v základnom tvare: %s %s %s" % [a, op, b])
+		var options := problem.options(i % 3 + 3)
+		_expect(options.size() == i % 3 + 3, "počet možností %s" % op)
+		var right := options.filter(func(o: Fraction) -> bool: return o.equals(problem.answer)).size()
+		_expect(right == 1, "správna možnosť práve raz: %s" % [options])
+		for option: Fraction in options:
+			_expect(option.num > 0 and option.den > 0, "kladná možnosť %s" % option)
+			_expect(options.filter(func(o: Fraction) -> bool: return o.equals(option)).size() == 1, "rôzne možnosti %s" % [options])
+	for topic: String in OperationProblem.TOPIC_NAMES:
+		_expect(OperationProblem.for_topic(topic, 1, rng) != null, "téma " + topic)
 
 
 ## Každý terminál v základni má lekciu, ktorá sa dá prečítať, a každá otázka má

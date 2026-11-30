@@ -40,5 +40,11 @@ assets/ui/story/earth_blast.png, assets/ui/story/earth_spread.png
   Zem: sprite sheet z Pixel Planets (Deep-Fold, https://deep-fold.itch.io/pixel-planet-generator),
   licencia MIT. Výbuchy a šírenie AI dokreslené skriptom.
 
-assets/textures, assets/ui (okrem intro.png a story/), audio
+assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audio/sfx/arcade_over.wav
+  Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Loď player_arrow a pozadia space_base, stars_far, stars_near sú v arkáde;
+  zvuky powerup_collect, player_hurt a game_over sú premenované na arcade_ok, arcade_hurt, arcade_over.
+
+assets/textures, assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
