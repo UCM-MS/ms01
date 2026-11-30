@@ -15,6 +15,15 @@ const MISSIONS := [
 	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 ]
+## Mapa kampane: všetkých 6 sekcií podľa PRIBEH.md. Misie bez scény v MISSIONS sú zatiaľ zástupné dlaždice.
+const SECTIONS := [
+	{"name": "Základy", "titles": ["Kalibrácia", "Hangár", "Strážca hangára"]},
+	{"name": "Porovnávanie", "titles": ["Opakovanie", "Strojovňa", "Jednotka reaktora"]},
+	{"name": "Sčítanie", "titles": ["Opakovanie", "Lodná kaplnka", "Navigátor"]},
+	{"name": "Odčítanie", "titles": ["Opakovanie", "Vrak lode", "Strážca vraku"]},
+	{"name": "Násobenie", "titles": ["Opakovanie", "Povrch planéty", "Ťažobný robot"]},
+	{"name": "Delenie", "titles": ["Opakovanie", "Jadro OPTIMUM", "OPTIMUM"]},
+]
 ## P = perfektné (všetky tri známky S), lepšie ako S.
 const GRADES := ["P", "S", "A", "B", "C", "D"]
 

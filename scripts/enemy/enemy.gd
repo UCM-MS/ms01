@@ -11,6 +11,7 @@ enum State { SPAWN, WALK, GONE }
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
 const CORRUPTION: Shader = preload("res://assets/shaders/corruption.gdshader")
 const BURST := preload("res://scripts/fx/glitch_burst.gd")
+const EXPLOSION := preload("res://scripts/fx/explosion.gd")
 ## Model robota je vysoký 1 jednotku a stred má v strede tela.
 const MODEL_HEIGHT := 1.0
 const REACH := 2.2
@@ -83,6 +84,11 @@ func destroy(big := false) -> void:
 	burst.count = 44 if big else 26
 	get_parent().add_child(burst)
 	burst.global_position = body_position()
+	var boom := EXPLOSION.new()
+	boom.size = 0.35 if big else 0.22
+	boom.sound = "explosion_small_01" if big else ""
+	get_parent().add_child(boom)
+	boom.global_position = body_position()
 	_overlay.set_shader_parameter("flash", 1.0)
 	var tween := create_tween()
 	tween.tween_property(_model, "scale:y", 0.0, 0.18)

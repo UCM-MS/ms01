@@ -322,8 +322,6 @@ func _open_panel(title: String, entries: Array, body := "") -> void:
 		var button := Button.new()
 		button.text = entry[0]
 		button.disabled = entry.size() > 2 and entry[2]
-		if entry.size() > 3 and entry[3]:
-			Campaign.paint_perfect(button)
 		button.pressed.connect(entry[1])
 		_panel_box.add_child(button)
 		if first == null and not button.disabled:
@@ -342,17 +340,13 @@ func _close_panel() -> void:
 
 
 func _open_missions() -> void:
-	var entries: Array = []
-	for i in Campaign.MISSIONS.size():
-		var mission: Dictionary = Campaign.MISSIONS[i]
-		var text: String = "%s · %s" % [mission["title"], mission["topic"]]
-		if Campaign.ranks.has(mission["scene"]):
-			text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
-		elif not Campaign.unlocked(i):
-			text += " · zamknuté"
-		entries.append([text, start_mission.bind(i), not Campaign.unlocked(i), Campaign.perfect(mission["scene"])])
-	entries.append(["Späť", _close_panel])
-	_open_panel("KAMPAŇ", entries)
+	_open_panel("KAMPAŇ", [["Späť", _close_panel]])
+	var grid := MissionGrid.new()
+	grid.picked.connect(start_mission)
+	_panel_box.add_child(grid)
+	_panel_box.move_child(grid, 2)
+	if grid.first_open() != null:
+		grid.first_open().grab_focus()
 
 
 ## Terminál v tajnej skrinke: správny kód označí všetky lekcie za hotové.

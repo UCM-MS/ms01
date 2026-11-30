@@ -45,9 +45,8 @@ func _ready() -> void:
 	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
 	_missions.visible = false
-	_missions.position = %Buttons.position
-	_missions.custom_minimum_size = Vector2(560, 0)
-	_missions.add_theme_constant_override("separation", 12)
+	_missions.position = Vector2(60, 250)
+	_missions.add_theme_constant_override("separation", 8)
 	add_child(_missions)
 	%PlayButton.grab_focus()
 
@@ -78,30 +77,28 @@ func _open_campaign() -> void:
 	for child in _missions.get_children():
 		_missions.remove_child(child)
 		child.queue_free()
-	for i in Campaign.MISSIONS.size():
-		var mission: Dictionary = Campaign.MISSIONS[i]
-		var button := Button.new()
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.text = mission["title"]
-		if Campaign.ranks.has(mission["scene"]):
-			button.text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
-		elif not mission["lesson"] in Campaign.lessons_done:
-			button.text += " · zamknuté, najprv lekcia v základni"
-		elif not Campaign.unlocked(i):
-			button.text += " · zamknuté"
-		button.disabled = not Campaign.unlocked(i)
-		if Campaign.perfect(mission["scene"]):
-			Campaign.paint_perfect(button)
-		button.pressed.connect(func() -> void: Audio.sfx("ui_select"); Settings.go_to(mission["scene"]))
-		_missions.add_child(button)
+	var grid := MissionGrid.new()
+	grid.picked.connect(func(i: int) -> void: Audio.sfx("ui_select"); Settings.go_to(Campaign.MISSIONS[i]["scene"]))
+	_missions.add_child(grid)
 	var back := Button.new()
 	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	back.text = "Späť"
+	back.custom_minimum_size = Vector2(170, 0)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(_close_campaign)
 	_missions.add_child(back)
 	_missions.visible = true
 	%Buttons.visible = false
-	_missions.get_child(0).grab_focus()
+	if not Campaign.lessons_done.has(Campaign.FIRST_LESSON):
+		_missions.add_child(_hint("Misie sa otvoria po lekcii v základni."))
+	(grid.first_open() if grid.first_open() != null else back).grab_focus()
+
+
+func _hint(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", Color(0.6, 0.85, 0.95, 0.7))
+	return label
 
 
 func _close_campaign() -> void:

@@ -1,15 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_rig.gd" id="1_rig"]
-
-[sub_resource type="StandardMaterial3D" id="beam_material"]
-shading_mode = 0
-albedo_color = Color(0.55, 1, 1, 1)
-disable_fog = true
-
-[sub_resource type="BoxMesh" id="beam_mesh"]
-material = SubResource("beam_material")
-size = Vector3(0.05, 0.05, 1)
 
 [sub_resource type="StandardMaterial3D" id="ult_material"]
 shading_mode = 0
@@ -51,12 +42,6 @@ position = Vector3(0, 0.35, -0.2)
 light_color = Color(0.75, 0.85, 1, 1)
 light_energy = 0.6
 omni_range = 1.4
-
-[node name="Beam" type="MeshInstance3D" parent="."]
-visible = false
-top_level = true
-cast_shadow = 0
-mesh = SubResource("beam_mesh")
 
 [node name="UltBeam" type="MeshInstance3D" parent="."]
 visible = false

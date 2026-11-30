@@ -15,6 +15,7 @@ const BLASTER_KEEP := "Big Fucking gun_28"
 const RIGHT_HOME := Vector3(0.3, -0.27, -0.52)
 const LEFT_HOME := Vector3(-0.36, -0.33, -0.66)
 const LEFT_HIDDEN := Vector3(-0.42, -0.95, -0.5)
+const LANCE := preload("res://assets/vfx/energy_beams_fx/01_cyan_lance/01_cyan_lance.tscn")
 
 var is_walking := false
 var look_point: Variant = null
@@ -33,7 +34,6 @@ var _ult_ready := false
 @onready var left_arm: Node3D = $Camera/LeftArm
 @onready var muzzle: Node3D = $Camera/RightArm/Muzzle
 @onready var muzzle_light: OmniLight3D = $Camera/MuzzleLight
-@onready var beam: MeshInstance3D = $Beam
 @onready var ult_beam: MeshInstance3D = $UltBeam
 
 
@@ -59,7 +59,7 @@ func face(point: Vector3) -> void:
 func fire_at(point: Vector3) -> void:
 	_kick = 1.0
 	_shake = maxf(_shake, 0.03)
-	_flash_beam(beam, muzzle.global_position, point, 0.09)
+	_lance(muzzle.global_position, point, 1.0)
 	muzzle_light.light_color = Color(0.4, 0.95, 1.0)
 	muzzle_light.light_energy = 5.0
 	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.2)
@@ -85,6 +85,7 @@ func fire_ult(point: Vector3) -> void:
 	await charge.finished
 	var from := left_arm.global_position + camera.global_basis * Vector3(0.02, 0.05, -0.45)
 	_flash_beam(ult_beam, from, point, 0.45)
+	_lance(from, point, 2.2)
 	_shake = 0.25
 	_kick = 1.4
 	muzzle_light.light_color = Color(0.5, 0.75, 1.0)
@@ -94,6 +95,10 @@ func fire_ult(point: Vector3) -> void:
 
 func take_hit() -> void:
 	_shake = 0.22
+	# Červený záblesk na rukách: zásah je vidieť, nielen cítiť.
+	muzzle_light.light_color = Color(1.0, 0.15, 0.2)
+	muzzle_light.light_energy = 8.0
+	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.45)
 
 
 ## Trvalé chvenie kamery (výťah); volá sa opakovane, napr. z tweenu.
@@ -150,6 +155,23 @@ func _animate_arms(delta: float) -> void:
 	var breathe := sin(Time.get_ticks_msec() / 600.0) * 0.004
 	right_arm.position = RIGHT_HOME + sway + Vector3(0, breathe, _kick * 0.07)
 	right_arm.rotation.x = _kick * 0.12
+
+
+## Lúč z energy_beams_fx (01_cyan_lance): krátky výstrel s rázovou vlnou pri dopade.
+func _lance(from: Vector3, to: Vector3, size: float) -> void:
+	var lance: Node3D = LANCE.instantiate()
+	lance.autoplay = false
+	lance.radius *= size * 0.5
+	lance.impact_size = size * 0.8
+	lance.impact_speed = 90.0
+	lance.fade_in = 0.03
+	lance.stop_on_impact = true
+	get_tree().current_scene.add_child(lance)
+	lance.global_position = from
+	lance.fire_at(to)
+	var tween := lance.create_tween()
+	tween.tween_interval(1.2)
+	tween.tween_callback(lance.queue_free)
 
 
 func _flash_beam(mesh: MeshInstance3D, from: Vector3, to: Vector3, time: float) -> void:
