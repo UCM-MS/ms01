@@ -67,7 +67,7 @@ func _ready() -> void:
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void: Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
-	hud.continue_pressed.connect(func() -> void: Settings.go_to(_data["next"]))
+	hud.continue_pressed.connect(func() -> void: Settings.go_to(Campaign.HOMEBASE))
 	hud.set_cells(_cells)
 	hud.set_ult_charge(0, ULT_STREAK)
 	_update_objective()
@@ -368,7 +368,8 @@ func _finish(won: bool) -> void:
 		for letter: String in grades:
 			total += GRADES.size() - 1 - GRADES.find(letter)
 		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / grades.size())]
-	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won and _data.has("next"), rank)
+		Campaign.complete_mission(scene_file_path, rank)
+	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank)
 
 
 func _cells_to_points(cells: Array) -> PackedVector3Array:

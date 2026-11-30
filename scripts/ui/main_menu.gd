@@ -57,7 +57,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_play() -> void:
 	Audio.sfx("ui_select")
-	Settings.go_to(STORY)
+	# Nová hra začína príbehom a prológom, potom už rovno základňa.
+	Campaign.lesson = Campaign.FIRST_LESSON
+	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
 
 
 func _open_settings() -> void:

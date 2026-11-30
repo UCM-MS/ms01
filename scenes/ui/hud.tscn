@@ -355,7 +355,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "Pokračovať"
+text = "Do základne"
 
 [node name="RetryButton" type="Button" parent="Root/Result/Box"]
 unique_name_in_owner = true

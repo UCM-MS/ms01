@@ -46,12 +46,15 @@ var wall_tiles := 2
 var _map: PackedStringArray
 var _rooms: Dictionary = {}
 var _door: Array[Node3D] = []
+var _albedo := ALBEDO
 
 
 func build(data: Dictionary) -> void:
 	cell_size = data.get("cell_size", 2.0)
 	wall_tiles = int(data.get("wall_tiles", 2))
 	_map = PackedStringArray(data["map"])
+	if data.has("albedo"):
+		_albedo = load(data["albedo"])  # iný atlas s rovnakým rozložením dlaždíc
 	for id: String in data["rooms"]:
 		var room: Dictionary = data["rooms"][id]
 		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"])}
@@ -147,9 +150,17 @@ func light_at(point: Vector3) -> Color:
 	return (room["top"] as Color).lerp(room["bottom"], 0.5)
 
 
+## Je bod na podlahe (aj s okrajom `radius` na všetky strany)? Na voľný pohyb v základni.
+func is_open(point: Vector3, radius := 0.0) -> bool:
+	for offset: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		if not _is_floor(floori((point.x + offset.x * radius) / cell_size), floori((point.z + offset.y * radius) / cell_size)):
+			return false
+	return true
+
+
 func _material() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ALBEDO
+	mat.albedo_texture = _albedo
 	mat.vertex_color_use_as_albedo = true
 	mat.emission_enabled = true
 	mat.emission_texture = EMISSION

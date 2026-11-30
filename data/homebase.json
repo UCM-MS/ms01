@@ -1,0 +1,61 @@
+{
+	"title": "Základňa R-7",
+	"albedo": "res://assets/textures/homebase_albedo.png",
+	"cell_size": 2.0,
+	"wall_tiles": 2,
+	"rooms": {
+		"h": {"top": [0.7, 0.9, 1.0], "bottom": [0.26, 0.3, 0.44]},
+		"e": {"top": [1.0, 0.35, 0.4], "bottom": [0.28, 0.06, 0.1]},
+		"a": {"top": [0.3, 0.9, 1.0], "bottom": [0.06, 0.22, 0.3]},
+		"b": {"top": [0.45, 1.0, 0.55], "bottom": [0.08, 0.26, 0.14]},
+		"c": {"top": [1.0, 0.7, 0.3], "bottom": [0.3, 0.16, 0.06]},
+		"d": {"top": [1.0, 0.35, 0.8], "bottom": [0.26, 0.06, 0.22]},
+		"f": {"top": [0.5, 0.55, 1.0], "bottom": [0.1, 0.1, 0.32]},
+		"g": {"top": [1.0, 0.5, 0.25], "bottom": [0.3, 0.1, 0.06]}
+	},
+	"map": [
+		"################",
+		"######DDDD######",
+		"#####CeeeeC#####",
+		"##RMR#eeee#RMR##",
+		"#SaaaChhhhCbbbS#",
+		"#VaaahhhhhhbbbV#",
+		"#SaaaMhhhhMbbbS#",
+		"##RBR#hhhh#RBR##",
+		"#ScccChhhhCdddS#",
+		"#VccchhhhhhdddV#",
+		"#ScccPhhhhPdddS#",
+		"##RBR#hhhh#RBR##",
+		"#SfffMhhhhMgggS#",
+		"#VfffhhhhhhgggV#",
+		"#SfffChhhhCgggS#",
+		"##RMR#hhhh#RMR##",
+		"#####ChhhhC#####",
+		"#####WhhhhW#####",
+		"######MMMM######",
+		"################"
+	],
+	"start": [8.0, 17.3],
+	"stations": [
+		{"at": [8.0, 2.45], "rot": 0, "mission": true, "name": "KAMPAŇ", "info": "výťah k misiám"},
+		{"at": [2.45, 5.5], "rot": 90, "lesson": "res://data/prologue.json", "name": "ZÁKLADY", "info": "čo je zlomok, krátenie"},
+		{"at": [13.55, 5.5], "rot": -90, "lesson": "res://data/lessons/porovnavanie.json", "name": "POROVNÁVANIE", "info": "rozširovanie a porovnávanie"},
+		{"at": [2.45, 9.5], "rot": 90, "lesson": "res://data/lessons/scitanie.json", "name": "SČÍTANIE", "info": "sčítanie zlomkov"},
+		{"at": [13.55, 9.5], "rot": -90, "lesson": "res://data/lessons/odcitanie.json", "name": "ODČÍTANIE", "info": "odčítanie zlomkov"},
+		{"at": [2.45, 13.5], "rot": 90, "lesson": "res://data/lessons/nasobenie.json", "name": "NÁSOBENIE", "info": "násobenie zlomkov"},
+		{"at": [13.55, 13.5], "rot": -90, "lesson": "res://data/lessons/delenie.json", "name": "DELENIE", "info": "delenie zlomkov"}
+	],
+	"props": [
+		{"model": "server_rack", "at": [6.3, 2.3], "rot": 0},
+		{"model": "server_rack", "at": [9.7, 2.3], "rot": 0},
+		{"model": "filing_cabinet", "at": [6.3, 16.3], "rot": 90},
+		{"model": "metal_locker", "at": [9.7, 16.4], "rot": -90},
+		{"model": "metal_locker", "at": [9.7, 16.9], "rot": -90},
+		{"model": "folding_chair", "at": [3.3, 4.6], "rot": 70},
+		{"model": "oil_barrel_rust", "at": [12.5, 4.4]},
+		{"model": "toolbox_red", "at": [3.6, 10.6], "rot": 30},
+		{"model": "wooden_crate", "at": [12.6, 10.5], "rot": 12},
+		{"model": "metal_shelf", "at": [3.0, 12.25]},
+		{"model": "folding_chair", "at": [12.6, 14.4], "rot": -120}
+	]
+}
