@@ -6,7 +6,7 @@ extends Label
 signal submitted(text: String)
 signal next_target
 
-const MAX_LENGTH := 9
+var max_length := 9
 
 var enabled := false:
 	set(value):
@@ -44,7 +44,7 @@ func _input(event: InputEvent) -> void:
 			var typed := _typed_char(key)
 			if typed.is_empty():
 				return
-			if _text.length() < MAX_LENGTH:
+			if _text.length() < max_length:
 				_text += typed
 				Audio.sfx("key", randf_range(0.95, 1.05))
 	_refresh()
