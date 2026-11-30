@@ -1,14 +1,13 @@
 {
 	"title": "Boss 1: Strážca hangára",
 	"short_title": "Boss 1 · Strážca hangára",
-	"result_title": "ARÉNA STRÁŽCU DOSIAHNUTÁ",
-	"par_time": 90,
+	"result_title": "STRÁŽCA HANGÁRA PORAZENÝ",
+	"par_time": 150,
 	"boot_line": "R-7 · spodná paluba hangára · cieľ: strážca brány",
-	"exit_say": "Operátorka: Hala je čistá. Za tými dverami čaká strážca hangára.",
 	"intro": [
 		{
 			"title": "Boss 1: Strážca hangára",
-			"text": "Výťah ťa zviezol na spodnú palubu. Zámok brány drží ťažký nakladací robot v aréne za nakladacou halou. Cestou prejdeš popri veľkom okne do vesmíru, tam sa nedaj rozptýliť.\n\nVšetci tu útočia krátením.",
+			"text": "Výťah ťa zviezol na spodnú palubu. Zámok brány drží ťažký nakladací robot v aréne za nakladacou halou. Cestou prejdeš popri veľkom okne do vesmíru, tam sa nedaj rozptýliť.\n\nVšetci tu útočia krátením.\n\nStrážca: A = ľavá ruka, W = trup, D = pravá ruka. Zničená ruka zraní aj trup. Keď sa napráhne, skráť červený zlomok včas, inak stratíš článok.",
 			"items": [[24, 36], "→", [12, 18], "→", [6, 9], "→", [2, 3, "red"]]
 		}
 	],
@@ -192,17 +191,29 @@
 					}
 				]
 			]
+		},
+		{
+			"go_say": "Operátorka: Dvere arény sa otvárajú. Toto je strážca hangára.",
+			"open_door": true,
+			"path": [
+				[15, 14.5],
+				[15, 19.5]
+			],
+			"look": [14, 23],
+			"say": "STRÁŽCA HANGÁRA · A ľavá ruka · W trup · D pravá ruka",
+			"waves": [],
+			"boss": {
+				"at": [14, 23.5],
+				"height": 3.6,
+				"level": 2,
+				"parry_level": 1,
+				"attack_every": 8.0,
+				"win_say": "Operátorka: Strážca padol. Prvá časť kľúča je tvoja."
+			}
 		}
-	],
-	"exit": [
-		[15, 14.5]
 	],
 	"elevator": {
 		"door": [14, 15],
-		"width": 2,
-		"inside": [15, 19.5],
-		"look": [14, 23],
-		"ride": false,
-		"say": "ARÉNA STRÁŽCU HANGÁRA · dvere sa zamkli"
+		"width": 2
 	}
 }

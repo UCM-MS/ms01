@@ -179,6 +179,8 @@ func _play(level: TutorialLevel) -> void:
 	var tested_ult := false
 	var shot_heavy := false
 	var shot_lift := false
+	var tested_boss := false
+	var shot_arm := false
 	var timeout := 300.0
 	var shot_stop := -1
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
@@ -193,6 +195,14 @@ func _play(level: TutorialLevel) -> void:
 			await _wait(1.6)
 			await _shot("09_lift_ride")
 			continue
+		if level._boss != null and not tested_boss:
+			tested_boss = true
+			await _test_boss(level)
+			continue
+		if tested_boss and not shot_arm and not level._boss.health.alive(&"right"):
+			shot_arm = true
+			await _wait(0.4)
+			await _shot("12_arm_lost")
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -224,7 +234,7 @@ func _play(level: TutorialLevel) -> void:
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
-		if target.height > 2.5 and not shot_heavy:
+		if target.height > 2.5 and not shot_heavy and not target is BossPart:
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0:
 				await _wait(0.2)
 			shot_heavy = true
@@ -249,12 +259,15 @@ func _play(level: TutorialLevel) -> void:
 			await _key(KEY_ENTER)
 		else:
 			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")
-			await _type(target.problem.solution())
+			await _type(level.target.problem.solution())  # cieľ sa mohol zmeniť (odraz bossa)
 			await _key(KEY_ENTER)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
+	if tested_boss:
+		_check(level._boss.health.dead(), "Strážca neumrel")
+		_check(shot_arm, "Strážca nestratil pravú ruku")
 	var rank: Label = level.hud.get_node("%Rank")
 	for i in 600:
 		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):
@@ -269,6 +282,26 @@ func _play(level: TutorialLevel) -> void:
 	_check(level.hud.get_node("%ContinueButton").visible, "Po výhre chýba návrat do základne")
 	_check(Campaign.ranks.has(level.scene_file_path) and (Campaign.unlocked(1) or not Campaign.lessons_complete()), "Výhra sa nezapísala do kampane")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
+
+
+## Boss: D vyberie pravú ruku, odraz sa stane cieľom, zmeškaný odraz uberie presne
+## jeden článok a potom sa cieľ vráti na pravú ruku.
+func _test_boss(level: TutorialLevel) -> void:
+	var boss: Boss = level._boss
+	await _wait(0.5)
+	await _shot("11_boss")
+	await _key(KEY_D)
+	_check(level.target == boss.parts[&"right"], "D nevybralo pravú ruku")
+	while boss.parry == null:
+		await _wait(0.2)
+	await _wait(0.3)
+	await _shot("11_parry")
+	_check(level.target == boss.parry, "Odraz sa nestal cieľom")
+	var cells: int = level._cells
+	while boss.parry != null:
+		await _wait(0.2)
+	_check(level._cells == cells - 1, "Zmeškaný odraz neubral presne jeden článok")
+	_check(level.target == boss.parts[&"right"], "Po odraze sa cieľ nevrátil na pravú ruku")
 
 
 ## Pauza schová koleso aj pole na odpoveď a odpoveď počas nej sa nezapočíta.

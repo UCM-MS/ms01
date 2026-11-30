@@ -28,6 +28,12 @@ assets/textures/homebase_albedo.png
   Úpravy: zmenšené na 64x64 px, upravený jas, vložené do atlasu stanice
   (tools/make_homebase_atlas.py). Ostatné dlaždice sú z vlastného atlasu stanice.
 
+assets/models/liftline/frame_heavy.glb
+  Mech Squad Vol.01 (LIFTLINE), model frame_heavy, autor Donovan (URL: DOPLNIŤ, balík neobsahuje odkaz).
+  Licencia: Mech Squad Vol.01 Commercial Game Asset License 1.0 - použitie v hrách,
+  surové súbory sa nesmú šíriť samostatne.
+  Úpravy: žiadne; strážca hangára (boss sekcie 1), ruky skrýva skript zmenšením kostí.
+
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 

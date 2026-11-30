@@ -14,6 +14,7 @@ func _init() -> void:
 		_test_level(path)
 	_test_lessons()
 	_test_operations()
+	_test_boss_health()
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -97,12 +98,17 @@ func _test_level(path: String) -> void:
 	var map: Array = data["map"]
 	for row: String in map:
 		_expect(row.length() == map[0].length(), "%s: riadky mapy majú rovnakú dĺžku" % path)
-	var cells: Array = [data["start"]] + data["exit"]
+	var cells: Array = [data["start"]] + data.get("exit", [])
+	_expect(data.has("exit") or data["stops"][-1].has("boss"), "%s: level bez východu končí bossom" % path)
 	if data.has("elevator"):
 		var lift: Dictionary = data["elevator"]
-		cells += [lift["door"], lift["inside"], lift["look"]]
+		cells.append(lift["door"])
+		if data.has("exit"):  # bez východu sú to len dvere do arény, nie výťah
+			cells += [lift["inside"], lift["look"]]
 	for stop: Dictionary in data["stops"]:
 		cells += stop["path"] + [stop["look"]]
+		if stop.has("boss"):
+			cells.append(stop["boss"]["at"])
 		for wave: Array in stop["waves"]:
 			for entry: Dictionary in wave:
 				cells.append(entry["at"])
@@ -170,3 +176,37 @@ func _test_lessons() -> void:
 			_expect(int(question["answer"]) >= 0 and int(question["answer"]) < question["choices"].size(), "%s: index odpovede" % station["lesson"])
 			for text in seen:
 				_expect(seen.count(text) == 1, "%s: možnosť %s je dvakrát" % [station["lesson"], text])
+
+
+## Boss: ruky N, trup 3N, zničená ruka uberie trupu N (Easy 2, Normal 2, Hard 3).
+func _test_boss_health() -> void:
+	_expect(BossHealth.PER_PART[Settings.Difficulty.EASY] == 2, "boss easy 2")
+	_expect(BossHealth.PER_PART[Settings.Difficulty.NORMAL] == 2, "boss normal 2")
+	_expect(BossHealth.PER_PART[Settings.Difficulty.HARD] == 3, "boss hard 3")
+	var boss := BossHealth.new(2)
+	boss.hit(&"left")
+	boss.hit(&"left")
+	_expect(not boss.alive(&"left") and boss.torso == 4, "ruka padla, trup -N")
+	boss.hit(&"right")
+	boss.hit(&"right")
+	_expect(boss.torso == 2, "druhá ruka padla, trup -N")
+	boss.hit(&"torso")
+	_expect(not boss.dead(), "trup ešte žije")
+	boss.hit(&"torso")
+	_expect(boss.dead(), "N + N + N zásahov zabije bossa")
+	boss = BossHealth.new(3)
+	for i in 8:
+		boss.hit(&"torso")
+	_expect(not boss.dead(), "trup má 3N")
+	boss.hit(&"torso")
+	_expect(boss.dead(), "3N zásahov do trupu zabije")
+	boss = BossHealth.new(2)
+	for i in 5:
+		boss.hit(&"left")
+	_expect(boss.torso == 4 and boss.left == 0, "zásah mŕtvej ruky nič nerobí")
+	boss = BossHealth.new(2)
+	for i in 5:
+		boss.hit(&"torso")
+	boss.hit(&"left")
+	boss.hit(&"left")
+	_expect(boss.dead() and boss.torso == 0, "trup nejde pod nulu")

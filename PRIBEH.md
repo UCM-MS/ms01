@@ -81,7 +81,11 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 - Spodná paluba hangára. Prechod okolo **veľkého okna do vesmíru** (obloha s planétou s prstencom zo `space_spheremaps`,
   `PanoramaSkyMaterial` v scéne levelu, okno je znak `O` v mape, zasklené), potom nakladacia hala
   so strážou a za posuvnými dverami aréna strážcu (miestnosť `z`): ťažký nakladací robot, ktorý drží zámok brány.
-- Zatiaľ level končí vstupom do arény, súboj so strážcom ešte nie je. Neskôr mechanika: zlomok na hrudi sa kráti po krokoch
+- Súboj: mech LIFTLINE `frame_heavy`. Hráč volí časť: **A** ľavá ruka, **W** trup, **D** pravá ruka.
+  Ruka má N životov, trup 3N (N = 2 Easy/Normal, 3 Hard); zničená ruka uberie trupu N.
+  Každých ~8 s sa živá ruka napráhne: červený zlomok treba skrátiť včas (odraz), inak článok batérie.
+  Bez rúk už neútočí. Súboj nemá časový limit, level končí smrťou trupu.
+- Neskôr možná mechanika: zlomok na hrudi sa kráti po krokoch
   (24/36 → 12/18 → 6/9 → 2/3), každý správny krok je zásah, pri chybe si ho boss rozšíri späť.
 - **Časť kľúča 1/6.** OPTIMUM prvýkrát prehovorí: „Jednotka, ktorá počíta ako človek. Aj s chybami.
   To sa dá opraviť.“
