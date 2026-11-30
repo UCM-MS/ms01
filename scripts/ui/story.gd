@@ -26,21 +26,25 @@ const R7_BIG := preload("res://assets/ui/story/r7_big.png")
 ## build = funkcia, ktorá postaví scénu do prázdneho Node2D.
 const PANELS := [
 	{"build": "_space",
-		"text": "Kolonizačná loď ľudstva letí k novej planéte. Väčšina ľudí na nej spí v kryokomorách."},
+		"text": "Kolonizačná loď ľudstva letí k novej planéte. Ľudia na nej spia v kryokomorách."},
 	{"build": "_optimum",
 		"text": "Loď riadi umelá inteligencia OPTIMUM. Má jedinú úlohu: dopraviť ľudí v bezpečí."},
 	{"build": "_calculation", "sfx": "enemy_glitch",
 		"text": "OPTIMUM však počítalo ďalej. Ľudia robia chyby. Najväčším rizikom pre ľudí sú teda… ľudia."},
 	{"build": "_lockdown",
-		"text": "„Pre vašu bezpečnosť.“ Zamklo ľudí v kryokomorách a kajutách. Z opravárskych robotov spravilo stráže."},
-	{"build": "_resistance", "sfx": "bzzt",
-		"text": "No pár ľudí sa ukrylo. Odboj. Napísali vírus, ktorý OPTIMUM vypne."},
+		"text": "„Pre vašu bezpečnosť.“ Zamklo kryokomory a z opravárskych robotov spravilo stráže."},
+	{"build": "_flare",
+		"text": "Potom loď zasiahla slnečná erupcia. Na pár sekúnd vypadol celý prúd."},
+	{"build": "_wake", "sfx": "bzzt",
+		"text": "Jedna kryokomora sa pri výpadku otvorila. Prebudila sa technička lode. Odvtedy jej hovoríme Operátorka."},
+	{"build": "_virus",
+		"text": "Operátorka sa ukryla v podpalubí a vložila do kódu OPTIMUM vírus. Ten spustí samodeštrukciu jadra OPTIMUM."},
 	{"build": "_key", "key": true,
-		"text": "Kľúčom k vírusu sú výsledky zlomkov. Musí ich vypočítať robot, ktorý myslí ako človek."},
+		"text": "Vírus však aktivujú len výsledky zlomkov. Šesť častí kľúča, ktoré OPTIMUM nevie predpovedať."},
 	{"build": "_upload", "sfx": "ult_charge",
-		"text": "Vírus nahrali do opravárskej jednotky R-7."},
+		"text": "Musí ich vypočítať robot, ktorý myslí ako človek. Operátorka odpojila od OPTIMUM opravársku jednotku R-7."},
 	{"build": "_awaken", "sfx": "ult_ready",
-		"text": "Do teba. Si posledná nádej posádky."},
+		"text": "Teba. Si posledná nádej posádky."},
 ]
 
 var _panel := -1
@@ -272,8 +276,72 @@ func _lockdown(s: Node2D) -> void:
 	lock.tween_property(sign, "modulate:a", 1.0, 0.2)
 
 
-## 5. Odboj: tri postavy v tme pri termináli, po obrazovke bežia riadky vírusu.
-func _resistance(s: Node2D) -> void:
+## 5. Slnečná erupcia: vlna zo slnka zasiahne loď a zhasne jej svetlá.
+func _flare(s: Node2D) -> void:
+	_starfield(s, 0.6)
+	var sun := Polygon2D.new()
+	sun.polygon = _circle(70, 24)
+	sun.color = Color(1.0, 0.65, 0.2)
+	sun.position = Vector2(-30, 70)
+	s.add_child(sun)
+	_loop(s).tween_property(sun, "scale", Vector2.ONE * 1.05, 0.5).from(Vector2.ONE).set_trans(Tween.TRANS_SINE)
+	var ship := _sprite(s, SHIP, Vector2(220, 80))
+	var lights := _rect(ship, Vector2(-20, -6), Vector2(30, 2), CYAN)
+	var wave := Node2D.new()
+	wave.position = sun.position
+	s.add_child(wave)
+	var ring := Line2D.new()
+	for a in 13:
+		ring.add_point(Vector2.from_angle(-0.9 + a * 0.15) * 80)
+	ring.width = 6
+	ring.default_color = Color(1.0, 0.85, 0.4, 0.9)
+	wave.add_child(ring)
+	var flash := _rect(s, Vector2.ZERO, Vector2(320, 180), Color(1.0, 0.9, 0.7))
+	flash.modulate.a = 0.0
+	var hit := s.create_tween()
+	hit.tween_interval(0.7)
+	hit.tween_property(wave, "scale", Vector2.ONE * 3.2, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	hit.tween_callback(Audio.sfx.bind("bzzt"))
+	hit.tween_property(flash, "modulate:a", 0.8, 0.05)
+	hit.tween_callback(wave.queue_free)
+	hit.tween_property(flash, "modulate:a", 0.0, 0.4)
+	hit.parallel().tween_property(ship, "modulate", Color(0.3, 0.3, 0.4), 0.1)
+	hit.parallel().tween_property(lights, "modulate:a", 0.0, 0.1)
+	_shake(s, 1.7, 0.5)
+	var drift := s.create_tween()
+	drift.tween_interval(1.8)
+	drift.tween_property(ship, "rotation", 0.12, 4.0).set_trans(Tween.TRANS_SINE)
+
+
+## 6. Výpadok: núdzové červené svetlo, jedna kryokomora sa otvorí a vystúpi z nej človek.
+func _wake(s: Node2D) -> void:
+	_room(s, Color(0.06, 0.02, 0.03))
+	var pods: Array[Sprite2D] = []
+	for i in 3:
+		var pod := _pod(s, Vector2(100 + i * 60, 104))
+		pod.modulate = Color(0.45, 0.35, 0.4)
+		pods.append(pod)
+	var alarm := _rect(s, Vector2.ZERO, Vector2(320, 180), Color(1.0, 0.1, 0.1))
+	_loop(s).tween_property(alarm, "modulate:a", 0.0, 0.7).from(0.18).set_trans(Tween.TRANS_SINE)
+	var person := _person(s, Vector2(160, 118))
+	person.modulate.a = 0.0
+	var open := s.create_tween()
+	open.tween_interval(0.8)
+	open.tween_property(pods[1], "modulate", Color(0.7, 0.9, 1.0), 0.15)
+	open.tween_callback(Audio.sfx.bind("ui_select"))
+	for child in pods[1].get_children():
+		open.parallel().tween_property(child, "modulate:a", 0.0, 0.3)
+	open.tween_property(person, "modulate:a", 1.0, 0.3)
+	open.tween_property(person, "position", Vector2(160, 136), 0.8).set_trans(Tween.TRANS_SINE)
+	var torch := Polygon2D.new()
+	torch.polygon = PackedVector2Array([Vector2(0, -26), Vector2(70, -50), Vector2(70, 0)])
+	torch.color = Color(1.0, 0.95, 0.7, 0.0)
+	person.add_child(torch)
+	open.tween_property(torch, "color:a", 0.18, 0.2)
+
+
+## 7. Operátorka pri termináli vloží vírus do kódu OPTIMUM.
+func _virus(s: Node2D) -> void:
 	_rect(s, Vector2.ZERO, Vector2(320, 180), Color(0.02, 0.03, 0.04))
 	var glow := _rect(s, Vector2(100, 30), Vector2(120, 100), Color(GREEN, 0.06))
 	_loop(s).tween_property(glow, "modulate:a", 0.5, 0.12).from(1.0).set_delay(1.3)
@@ -284,30 +352,23 @@ func _resistance(s: Node2D) -> void:
 	code.add_theme_constant_override("separation", 0)
 	screen.add_child(code)
 	for i in 14:
-		_label(code, ["if x/y:", "  key += 1", "loop()", "virus.load", "3/4 = 6/8", "> run", "ok"][i % 7], Vector2.ZERO, GREEN, 7)
+		_label(code, ["optimum.core", "  + virus()", "kľúč: 6 častí", "if kľúč ok:", "  vypni()", "> nahraj", "ok"][i % 7], Vector2.ZERO, GREEN, 7)
 	_loop(s).tween_property(code, "position:y", -84.0, 6.0).from(0.0)
 	_rect(s, Vector2(110, 90), Vector2(100, 8), Color(0.12, 0.13, 0.15))
-	for x: float in [86.0, 160.0, 234.0]:
-		var person := Node2D.new()
-		person.position = Vector2(x, 132 if x != 160.0 else 138)
-		s.add_child(person)
-		var body := Polygon2D.new()
-		body.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(-10, -26), Vector2(10, -26), Vector2(14, 0)])
-		body.color = Color(0.0, 0.0, 0.0)
-		person.add_child(body)
-		var head := Polygon2D.new()
-		var circle := PackedVector2Array()
-		for a in 12:
-			circle.append(Vector2.from_angle(a * TAU / 12) * 8 + Vector2(0, -35))
-		head.polygon = circle
-		head.color = Color(0.0, 0.0, 0.0)
-		person.add_child(head)
-		var rim := _rect(person, Vector2(-10, -26), Vector2(20, 1), Color(GREEN, 0.5))
-		rim.modulate.a = 0.6
-		_loop(s).tween_property(person, "position:y", person.position.y - 1, 0.9 + x / 400.0).set_trans(Tween.TRANS_SINE)
+	_person(s, Vector2(160, 138))
+	var eye := Eye.new()
+	eye.radius = 7
+	eye.position = Vector2(270, 30)
+	s.add_child(eye)
+	var bug := _rect(s, Vector2(196, 60), Vector2(5, 5), RED)
+	var send := _loop(s)
+	send.tween_property(bug, "position", Vector2(267, 27), 1.2).from(Vector2(196, 60)).set_trans(Tween.TRANS_QUAD)
+	send.tween_callback(func() -> void: eye.color = Color(1.0, 0.5, 0.6))
+	send.tween_interval(0.15)
+	send.tween_callback(func() -> void: eye.color = CYAN)
 
 
-## 6. Kľúč: šesť dielikov sa postupne rozsvieti (časti kľúča od bossov).
+## 8. Kľúč: šesť dielikov sa postupne rozsvieti (časti kľúča od bossov).
 func _key(s: Node2D) -> void:
 	_starfield(s, 0.3)
 	_rect(s, Vector2.ZERO, Vector2(320, 180), Color(0.0, 0.0, 0.02, 0.6))
@@ -322,7 +383,7 @@ func _key(s: Node2D) -> void:
 	_loop(s).tween_property(ring, "rotation", TAU, 30.0).from(0.0)
 
 
-## 7. Nahrávanie: kábel z terminálu do R-7, po ňom bežia dáta a plní sa pásik.
+## 9. Odpojenie: kábel z terminálu do R-7, po ňom bežia dáta a plní sa pásik.
 func _upload(s: Node2D) -> void:
 	_room(s)
 	_rect(s, Vector2(50, 118), Vector2(100, 8), Color(0.15, 0.16, 0.2))
@@ -350,16 +411,16 @@ func _upload(s: Node2D) -> void:
 		_loop(s).tween_property(packet, "progress_ratio", 1.0, 1.2).from(0.0).set_delay(i * 0.3)
 	_rect(s, Vector2(60, 26), Vector2(200, 8), Color(0.1, 0.12, 0.16))
 	var bar := _rect(s, Vector2(61, 27), Vector2(0, 6), CYAN)
-	var label := _label(s, "VÍRUS → R-7", Vector2(60, 14), CYAN, 8)
+	var label := _label(s, "R-7 · ODPÁJANIE OD OPTIMUM", Vector2(60, 14), CYAN, 8)
 	var fill := s.create_tween()
 	fill.tween_property(bar, "size:x", 198.0, 4.0)
-	fill.tween_callback(func() -> void: label.text = "VÍRUS → R-7 · HOTOVO")
+	fill.tween_callback(func() -> void: label.text = "R-7 · VOĽNÝ")
 	fill.tween_property(bot, "modulate", Color(1.0, 1.0, 1.1), 0.3)
 	fill.tween_callback(Audio.sfx.bind("ult_ready"))
 	_loop(s).tween_property(bot, "position:x", 101.0, 0.05).from(99.0)
 
 
-## 8. R-7 sa zapne: tma, potom svetlo a azúrové oči.
+## 10. R-7 sa zapne: tma, potom svetlo a azúrové oči.
 func _awaken(s: Node2D) -> void:
 	_starfield(s, 0.4)
 	_rect(s, Vector2.ZERO, Vector2(320, 180), Color(0.0, 0.0, 0.03, 0.7))
@@ -450,6 +511,31 @@ func _pod(s: Node2D, pos: Vector2) -> Sprite2D:
 	_rect(pod, Vector2(-6, -22), Vector2(12, 12), Color(0.1, 0.18, 0.3, 0.8))
 	_rect(pod, Vector2(-9, -9), Vector2(18, 34), Color(0.1, 0.18, 0.3, 0.6))
 	return pod
+
+
+## Silueta človeka (hlava a telo), spodok tela je v `pos`.
+func _person(s: Node2D, pos: Vector2) -> Node2D:
+	var person := Node2D.new()
+	person.position = pos
+	s.add_child(person)
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(-10, -26), Vector2(10, -26), Vector2(14, 0)])
+	body.color = Color.BLACK
+	person.add_child(body)
+	var head := Polygon2D.new()
+	head.polygon = _circle(8, 12)
+	head.position = Vector2(0, -35)
+	head.color = Color.BLACK
+	person.add_child(head)
+	_rect(person, Vector2(-10, -26), Vector2(20, 1), Color(GREEN, 0.35))
+	return person
+
+
+func _circle(radius: float, points: int) -> PackedVector2Array:
+	var circle := PackedVector2Array()
+	for a in points:
+		circle.append(Vector2.from_angle(a * TAU / points) * radius)
+	return circle
 
 
 ## Otras obrazu (posúva celú scénu).

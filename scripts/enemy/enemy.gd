@@ -12,6 +12,9 @@ const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
 const CORRUPTION: Shader = preload("res://assets/shaders/corruption.gdshader")
 const BURST := preload("res://scripts/fx/glitch_burst.gd")
 const EXPLOSION := preload("res://scripts/fx/explosion.gd")
+const ZAP: Texture2D = preload("res://assets/vfx/pixelfx/zap_hit.png")
+## Ako dlho robota prepaľuje elektrina, kým vybuchne.
+const ZAP_TIME := 0.45
 ## Model robota je vysoký 1 jednotku a stred má v strede tela.
 const MODEL_HEIGHT := 1.0
 const REACH := 2.2
@@ -79,6 +82,46 @@ func destroy(big := false) -> void:
 	if _state == State.GONE:
 		return
 	_state = State.GONE
+	destroyed.emit(self)
+	# Najprv ho prepáli elektrina: zášklby, blikanie a výboje po tele, potom výbuch.
+	Audio.sfx("bzzt", randf_range(0.9, 1.15))
+	var home := _model.position
+	var shock := create_tween()
+	for i in int(ZAP_TIME / 0.05):
+		shock.tween_callback(func() -> void:
+			_model.position = home + Vector3(randf_range(-0.05, 0.05), randf_range(0.0, 0.04), randf_range(-0.05, 0.05))
+			_overlay.set_shader_parameter("flash", randf_range(0.3, 1.0))
+			_light.light_color = Color(0.6, 0.85, 1.0)
+			_light.light_energy = randf_range(1.0, 4.0))
+		shock.tween_interval(0.05)
+	for i in 4:
+		get_tree().create_timer(i * 0.1, false).timeout.connect(_zap)
+	shock.tween_callback(_explode.bind(big))
+
+
+## Výboj z pixelfx (lightning/zap-hit) na náhodnom mieste tela.
+func _zap() -> void:
+	if not is_inside_tree():
+		return
+	var sprite := Sprite3D.new()
+	sprite.texture = ZAP
+	sprite.hframes = 5
+	sprite.vframes = 6
+	sprite.pixel_size = 0.016
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.shaded = false
+	sprite.no_depth_test = true
+	sprite.flip_h = randf() < 0.5
+	sprite.modulate = Color(1.6, 1.8, 2.0)
+	get_parent().add_child(sprite)
+	sprite.global_position = body_position() + Vector3(randf_range(-0.3, 0.3), randf_range(-0.4, 0.4), randf_range(-0.3, 0.3))
+	var tween := sprite.create_tween()
+	tween.tween_property(sprite, "frame", 27, 0.9).from(0)
+	tween.tween_callback(sprite.queue_free)
+
+
+func _explode(big: bool) -> void:
 	var burst := BURST.new()
 	burst.power = 1.8 if big else 1.0
 	burst.count = 44 if big else 26
@@ -94,7 +137,6 @@ func destroy(big := false) -> void:
 	tween.tween_property(_model, "scale:y", 0.0, 0.18)
 	tween.parallel().tween_property(_light, "light_energy", 0.0, 0.18)
 	tween.tween_callback(queue_free)
-	destroyed.emit(self)
 
 
 ## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.

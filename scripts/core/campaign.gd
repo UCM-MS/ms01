@@ -44,6 +44,10 @@ var lesson := FIRST_LESSON
 var after_lesson := HOMEBASE
 ## Kde R-7 stál v základni pred odchodom: [x, z, otočenie].
 var base_spot: Variant = null
+## Kód „unlockall“ zo skrinky: všetky misie sú otvorené.
+var all_unlocked := false
+## Kód „godmode“ zo skrinky (na testovanie): R-7 nestráca články a UCM Blaster je stále nabitý. Neukladá sa.
+var god_mode := false
 
 
 func _ready() -> void:
@@ -56,7 +60,7 @@ func started() -> bool:
 
 ## Misia sa otvorí po lekcii svojej sekcie a po výhre predchádzajúcej misie.
 func unlocked(index: int) -> bool:
-	return MISSIONS[index]["lesson"] in lessons_done and (index == 0 or ranks.has(MISSIONS[index - 1]["scene"]))
+	return all_unlocked or MISSIONS[index]["lesson"] in lessons_done and (index == 0 or ranks.has(MISSIONS[index - 1]["scene"]))
 
 
 ## Lekcie z terminálov základne.
@@ -69,9 +73,10 @@ func lessons_complete() -> bool:
 	return all_lessons().all(func(path: String) -> bool: return path in lessons_done)
 
 
-## Tajný kód zo skrinky: všetky lekcie ako hotové.
-func unlock_all_lessons() -> void:
+## Tajný kód zo skrinky: všetky lekcie ako hotové a všetky misie otvorené.
+func unlock_all() -> void:
 	lessons_done = all_lessons()
+	all_unlocked = true
 	save_progress()
 
 
@@ -118,6 +123,8 @@ func reset() -> void:
 	base_tutorial_done = false
 	arcade_best = {}
 	base_spot = null
+	all_unlocked = false
+	god_mode = false
 
 
 func save_progress() -> void:
@@ -127,6 +134,7 @@ func save_progress() -> void:
 	file.set_value("campaign", "visited", visited)
 	file.set_value("campaign", "base_tutorial", base_tutorial_done)
 	file.set_value("campaign", "arcade_best", arcade_best)
+	file.set_value("campaign", "all_unlocked", all_unlocked)
 	file.save(save_path)
 
 
@@ -139,3 +147,4 @@ func load_progress() -> void:
 	visited = file.get_value("campaign", "visited", false)
 	base_tutorial_done = file.get_value("campaign", "base_tutorial", false)
 	arcade_best = file.get_value("campaign", "arcade_best", {})
+	all_unlocked = file.get_value("campaign", "all_unlocked", false)

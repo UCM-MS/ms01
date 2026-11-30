@@ -92,6 +92,8 @@ func _ready() -> void:
 
 func _begin() -> void:
 	stats.start()
+	if Campaign.god_mode:
+		_set_ult_charge(ULT_STREAK)
 	hud.log_line(_data.get("boot_line", "systém spustený"))
 	_next_stop()
 
@@ -150,6 +152,9 @@ func _wrong(problem: SimplifyProblem) -> void:
 
 
 func _lose_cell() -> void:
+	if Campaign.god_mode:
+		rig.take_hit()
+		return
 	_cells -= 1
 	hud.set_cells(_cells, true)
 	Audio.sfx("spark")
@@ -167,7 +172,7 @@ func _glitch_screen() -> void:
 # ---------------------------------------------------------------- UCM Blaster
 
 func _set_ult_charge(value: int) -> void:
-	_ult_charge = clampi(value, 0, ULT_STREAK)
+	_ult_charge = ULT_STREAK if Campaign.god_mode else clampi(value, 0, ULT_STREAK)
 	hud.set_ult_charge(_ult_charge, ULT_STREAK)
 	var ready := _ult_charge >= ULT_STREAK
 	if ready and not rig.left_arm.visible:

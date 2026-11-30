@@ -67,7 +67,7 @@ func _tile(index: int, title: String) -> Button:
 	button.add_theme_stylebox_override("focus", hover)
 	button.add_theme_stylebox_override("pressed", hover)
 	button.add_theme_stylebox_override("disabled", locked)
-	button.add_theme_color_override("font_disabled_color", Color(0.4, 0.43, 0.5, 0.6 if real else 0.35))
+	button.add_theme_color_override("font_disabled_color", Color(0.4, 0.43, 0.5, 0.6 if real else 0.45))
 	if rank == "P":
 		Campaign.paint_perfect(button)
 		_pulse.append(normal)

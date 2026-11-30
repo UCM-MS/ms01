@@ -20,7 +20,9 @@ const LOCKED_COLOR := Color(0.45, 0.45, 0.5)
 ## Rekvizity bez "r" v dátach majú takýto polomer (m).
 const PROP_RADIUS := 0.45
 ## Kód tajnej skrinky: odomkne všetky lekcie.
-const SECRET_CODE := "1122334455"
+## Kódy terminálu v tajnej skrinke (otvorí sa klávesom T pri skrinke, bez nápovedy).
+const CODE_UNLOCK := "unlockall"
+const CODE_GOD := "godmode"
 
 var _data: Dictionary
 var _stations: Array = []
@@ -38,9 +40,8 @@ var _status: Label
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _signs: Array = []
-var _code: AnswerField
+var _code: LineEdit
 ## R-7 stojí pri tajnej skrinke; na začiatku true, aby sa po návrate hneď neotvorila.
-var _at_secret := true
 
 @onready var builder: LevelBuilder = %LevelBuilder
 @onready var rig: PlayerRig = %PlayerRig
@@ -92,6 +93,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_panel()
 		else:
 			_open_pause()
+	elif not _panel.visible and key.physical_keycode == KEY_T and near_secret():
+		_open_secret()
 	elif not _panel.visible and (key.physical_keycode == KEY_E or key.keycode in [KEY_ENTER, KEY_KP_ENTER]):
 		if not _near.is_empty():
 			use_station(_near)
@@ -106,10 +109,6 @@ func _process(delta: float) -> void:
 	rig.rotation.y = _yaw
 	rig.camera.rotation.x = _pitch
 	_near = _nearest_station()
-	var at_secret := _touching_secret()
-	if at_secret and not _at_secret and not _panel.visible and not _leaving:
-		_open_secret()
-	_at_secret = at_secret
 	_prompt.visible = not _near.is_empty() and not _panel.visible
 	if _prompt.visible:
 		_prompt.text = "[E]  %s · %s" % [_near["name"], _near["info"]]
@@ -153,10 +152,10 @@ func _free(point: Vector3) -> bool:
 	return true
 
 
-## Tajná skrinka sa otvorí, keď do nej R-7 vojde (narazí).
-func _touching_secret() -> bool:
+## R-7 stojí pri tajnej skrinke (terminál sa otvorí klávesom T).
+func near_secret() -> bool:
 	for prop: Dictionary in _props:
-		if prop.get("secret", false) and _flat(rig.global_position).distance_to(_flat(builder.to_world(prop["at"]))) < prop.get("r", PROP_RADIUS) + RADIUS + 0.15:
+		if prop.get("secret", false) and _flat(rig.global_position).distance_to(_flat(builder.to_world(prop["at"]))) < prop.get("r", PROP_RADIUS) + RADIUS + 0.8:
 			return true
 	return false
 
@@ -334,7 +333,7 @@ func _open_panel(title: String, entries: Array, body := "") -> void:
 func _close_panel() -> void:
 	Audio.sfx("ui_move")
 	if is_instance_valid(_code):
-		_code.enabled = false
+		_code.release_focus()
 	_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -343,8 +342,12 @@ func _open_missions() -> void:
 	_open_panel("KAMPAŇ", [["Späť", _close_panel]])
 	var grid := MissionGrid.new()
 	grid.picked.connect(start_mission)
-	_panel_box.add_child(grid)
-	_panel_box.move_child(grid, 2)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	margin.add_child(grid)
+	_panel_box.add_child(margin)
+	_panel_box.move_child(margin, 2)
 	if grid.first_open() != null:
 		grid.first_open().grab_focus()
 
@@ -353,31 +356,39 @@ func _open_missions() -> void:
 func _open_secret() -> void:
 	Audio.sfx("ui_select")
 	_open_panel("SKRINKA · TERMINÁL", [["Späť", _close_panel]], "Zadaj prístupový kód a Enter.")
-	_code = AnswerField.new()
-	_code.max_length = SECRET_CODE.length()
+	_code = LineEdit.new()
+	_code.max_length = 16
 	_code.add_theme_font_size_override("font_size", 36)
 	# Odložene: panel sa prestavia a pole zmizne, kým ešte spracúva Enter.
-	_code.submitted.connect(_on_secret_code, CONNECT_DEFERRED)
+	_code.text_submitted.connect(_on_secret_code, CONNECT_DEFERRED)
 	_panel_box.add_child(_code)
 	_panel_box.move_child(_code, 2)
-	_code.enabled = true
+	_code.keep_editing_on_text_submit = true
+	_code.grab_focus()
+	_code.edit()
 
 
 func _on_secret_code(text: String) -> void:
 	_code.clear()
-	if text != SECRET_CODE:
+	var code := text.strip_edges().to_lower().replace(" ", "")
+	if code == CODE_GOD:
+		Campaign.god_mode = true
+		Audio.sfx("ult_ready")
+		_open_panel("GODMODE", [["Späť", _close_panel]], "R-7 nestráca články batérie a UCM Blaster je stále nabitý (do vypnutia hry).")
+		return
+	if code != CODE_UNLOCK:
 		Audio.sfx("ui_move")
 		_panel_body.text = "Nesprávny kód."
+		_code.grab_focus()
 		return
-	Campaign.unlock_all_lessons()
+	Campaign.unlock_all()
 	for label: Label3D in _signs:
 		label.queue_free()
 	_signs.clear()
 	for station: Dictionary in _stations:
 		_add_sign(station)
 	_update_status()
-	_code.enabled = false
-	_open_panel("PRÍSTUP POVOLENÝ", [["Späť", _close_panel]], "Všetky lekcie sú hotové a prax, arkády aj kampaň sú odomknuté.")
+	_open_panel("PRÍSTUP POVOLENÝ", [["Späť", _close_panel]], "Všetky lekcie sú hotové a prax, arkády aj všetky misie kampane sú odomknuté.")
 
 
 func _open_pause() -> void:
