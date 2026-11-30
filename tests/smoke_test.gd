@@ -4,6 +4,7 @@ extends Node
 ## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
 ## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
 ## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
+## ZK_CHECKPOINT=4 = level začne z kontrolného bodu na zastávke 4 (ako "Skúsiť znova" pri strážcovi).
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
@@ -26,6 +27,9 @@ func _ready() -> void:
 		await _menu_to_tutorial()
 	else:
 		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
+		if OS.get_environment("ZK_CHECKPOINT") != "":
+			var path: String = load(start_level).instantiate().level_path
+			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
 		Settings.go_to(start_level)
 		await _wait(1.0)
 	await _shot("03_intro")
@@ -181,6 +185,7 @@ func _play(level: TutorialLevel) -> void:
 	var shot_lift := false
 	var tested_boss := false
 	var shot_arm := false
+	var shot_death := false
 	var timeout := 300.0
 	var shot_stop := -1
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
@@ -203,6 +208,15 @@ func _play(level: TutorialLevel) -> void:
 			shot_arm = true
 			await _wait(0.4)
 			await _shot("12_arm_lost")
+		if tested_boss and level._boss.health.dead() and not shot_death:
+			shot_death = true
+			_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
+			await _wait(0.8)
+			await _shot("13_boss_glitch")
+			await _wait(Boss.DEATH_GLITCH - 0.6)
+			await _shot("13_boss_explosion")
+			await _wait(0.5)
+			await _shot("13_boss_explosion_2")
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -212,7 +226,7 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong:
+		if not tested_wrong and not target is BossPart:  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
@@ -268,6 +282,8 @@ func _play(level: TutorialLevel) -> void:
 	if tested_boss:
 		_check(level._boss.health.dead(), "Strážca neumrel")
 		_check(shot_arm, "Strážca nestratil pravú ruku")
+		_check(shot_death, "Chýba smrť strážcu")
+		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
 	var rank: Label = level.hud.get_node("%Rank")
 	for i in 600:
 		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):

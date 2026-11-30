@@ -81,7 +81,7 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 - Spodná paluba hangára. Prechod okolo **veľkého okna do vesmíru** (obloha s planétou s prstencom zo `space_spheremaps`,
   `PanoramaSkyMaterial` v scéne levelu, okno je znak `O` v mape, zasklené), potom nakladacia hala
   so strážou a za posuvnými dverami aréna strážcu (miestnosť `z`): ťažký nakladací robot, ktorý drží zámok brány.
-- Súboj: mech LIFTLINE `frame_heavy`. Hráč volí časť: **A** ľavá ruka, **W** trup, **D** pravá ruka.
+- Súboj: bojový mech (Mech Type 3). Kontrolný bod pred súbojom; po porážke sa mech elektricky zatrasie a vybuchne. Hráč volí časť: **A** ľavá ruka, **W** trup, **D** pravá ruka.
   Ruka má N životov, trup 3N (N = 2 Easy/Normal, 3 Hard); zničená ruka uberie trupu N.
   Každých ~8 s sa živá ruka napráhne: červený zlomok treba skrátiť včas (odraz), inak článok batérie.
   Bez rúk už neútočí. Súboj nemá časový limit, level končí smrťou trupu.
