@@ -40,14 +40,34 @@ assets/ui/prank/sunburst.png, crit-hit.png, impact-frame.png, firework-burst.png
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 
-assets/ui/intro.png, assets/ui/story/*.png
+assets/ui/intro.png
   Efekty (slash-wipe, impact-frame, hologram, nuke, scanner, emp-blast, energy-core,
   respawn-beam, warp-in) z pixelfx (https://github.com/patch-gg/pixelfx),
   Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
 
-assets/ui/story/space.png
-  Pixel Space Backgrounds (Free Sample), scéna 01_deep_blue_void, náhľad 320x180, REEBOO Labs.
-  Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie). Úpravy: žiadne.
+assets/ui/story/stars_far.png, nebula.png, dust.png, stars_near.png
+  Pixel Space Backgrounds (Free Sample), scéna 01_deep_blue_void, vrstvy 1, 2, 3 a 5 v 320x180, REEBOO Labs.
+  Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie).
+  Úpravy: premenované; paralaxa vesmíru v príbehu.
+
+assets/ui/story/planet_spin.png
+  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x).
+  Licencia: použitie v hrách áno, redistribúcia samotných súborov nie. Úpravy: premenované; nová planéta v príbehu.
+
+assets/ui/story/ship.png
+  Transtellar (voxelová loď, MagicaVoxel; autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: model vyrenderovaný do pixelového obrázka 150x80; kolonizačná loď v príbehu.
+
+assets/ui/story/pod.png
+  ScifiProps, Chamber (kryokomora) od 3dmodelscc0. Licencia: CC0.
+  Úpravy: model vyrenderovaný do pixelového obrázka 48x72 bez textúr skla.
+
+assets/ui/story/r7.png, r7_big.png
+  Vyrenderované z assets/models/robot.glb (pozri vyššie). Úpravy: pixelové obrázky R-7 pre príbeh.
+
+assets/vfx/energy_beams_fx/01_cyan_lance/
+  energy_beams_fx, efekt 01_cyan_lance. Licencia: MIT, Copyright (c) 2026.
+  Úpravy: bez preview.png; výstrel R-7 a UCM Blastera (scripts/player/player_rig.gd).
 
 assets/textures/space/ringed_gas_giant.png
   space_spheremaps, ringed_gas_giant_planet (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).

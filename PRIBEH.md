@@ -10,6 +10,9 @@ Hra má **6 sekcií**, jednu za každý výklenok základne (lekciu). Každá se
 3. **Boss** – strážca sekcie. Zatiaľ je to bežný level; mechanika bossa (viackrokový príklad,
    každý správny krok = jeden zásah) príde neskôr.
 
+Zoznam misií (`scripts/ui/mission_grid.gd`) ukazuje všetkých 18 misií v mriežke 6 × 3; misie, ktoré ešte nie sú
+hotové, sú zástupné dlaždice s názvami z `Campaign.SECTIONS`.
+
 Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základni
 (`Campaign.unlocked` v `scripts/core/campaign.gd`). Vnútri sekcie sa levely otvárajú postupne.
 
@@ -52,6 +55,10 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 - **Príbeh** (`scenes/ui/story.tscn`, texty v `scripts/ui/story.gd`): loď vo vesmíre, OPTIMUM,
   jej výpočet, zamknutí ľudia a roboty ako stráže, odboj a vírus nahratý do R-7. Končí vetou
   „Do teba. Si posledná nádej posádky.“
+  Je to 8 animovaných pixelových scén 320×180 poskladaných v kóde (vrstvy a tweeny): loď letí k planéte,
+  oko OPTIMUM skenuje kryokomory, výpočet „97 %“ a oko zčervená, mreže a červené oči robotov, odboj pri
+  termináli, kľúč zo 6 dielikov, nahrávanie vírusu káblom do R-7, R-7 sa zapne. Loď, kryokomora a R-7 sú
+  3D modely upečené do PNG v `assets/ui/story/`.
 - **Prológ o zlomkoch** (`data/prologue.json`): R-7 sa zapne a na vlastnom energetickom článku
   sa naučí, čo je celok, zlomok, čitateľ, menovateľ a krátenie. Je to zároveň lekcia sekcie 1.
 - **Základňa** (`scenes/levels/homebase.tscn`): úkryt odboja v podpalubí. Šesť výklenkov
