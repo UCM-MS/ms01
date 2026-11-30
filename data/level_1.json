@@ -8,55 +8,8 @@
 	"intro": [
 		{
 			"title": "Level 1: Hangár",
-			"text": "Poškodené jednotky obsadili sklady a opravárske linky. Prebi sa k bráne hangára. Okrem krátenia tu na teba čakajú aj porovnávače.",
-			"items": []
-		},
-		{
-			"title": "Porovnávanie zlomkov",
-			"text": "Keď majú zlomky rovnaký menovateľ, väčší je ten, ktorý má väčšieho čitateľa.",
-			"items": [
-				[3, 7],
-				"<",
-				[
-					5,
-					7,
-					"red"
-				]
-			]
-		},
-		{
-			"title": "Rôzne menovatele",
-			"text": "Najprv oba zlomky preveď na spoločný menovateľ. Potom porovnaj čitateľov.",
-			"items": [
-				[1, 2],
-				"=",
-				[
-					3,
-					6,
-					"cyan"
-				],
-				"<",
-				[
-					4,
-					6,
-					"cyan"
-				],
-				"=",
-				[2, 3]
-			]
-		},
-		{
-			"title": "Ako odpovedať",
-			"text": "Napíš znak a stlač Enter. Čiarka napíše <, bodka napíše >, znak = je na klávese vedľa nuly. Keď majú zlomky rovnakú hodnotu, napíš =.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
-			"items": [
-				[1, 2],
-				"=",
-				[
-					2,
-					4,
-					"red"
-				]
-			]
+			"text": "Poškodené jednotky obsadili sklady a opravárske linky. Prebi sa k bráne hangára. Všetky útočia krátením, ťažké jednotky majú väčšie čísla.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
+			"items": [[12, 18], "=", ["12 : 6", "18 : 6", "cyan"], "=", [2, 3, "red"]]
 		}
 	],
 	"cell_size": 2.0,
@@ -120,12 +73,6 @@
 			"height": 2.1,
 			"level": 1,
 			"tint": [1.0, 0.1, 0.65]
-		},
-		"porovnavac": {
-			"kind": "compare",
-			"height": 2.4,
-			"level": 1,
-			"tint": [0.55, 0.2, 1.0]
 		},
 		"tazka": {
 			"height": 3.0,
@@ -231,7 +178,7 @@
 				],
 				[
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"level": 0,
 						"at": [7.6, 15.6]
 					}
@@ -249,7 +196,7 @@
 			"waves": [
 				[
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"at": [3, 2.6]
 					},
 					{
@@ -260,7 +207,7 @@
 				],
 				[
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"at": [6, 2.4]
 					}
 				]
@@ -278,7 +225,7 @@
 			"waves": [
 				[
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"at": [25.5, 3]
 					},
 					{
@@ -313,12 +260,12 @@
 				],
 				[
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"level": 2,
 						"at": [19, 20]
 					},
 					{
-						"type": "porovnavac",
+						"type": "jednotka",
 						"level": 2,
 						"at": [25, 20],
 						"delay": 3.0
