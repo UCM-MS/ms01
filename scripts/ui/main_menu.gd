@@ -1,6 +1,6 @@
 extends Control
 ## Hlavné menu: hlavný robot na podstavci (v rovnakom pixelovom štýle ako hra),
-## spustenie tutoriálu a nastavenia obtiažnosti (čas, ťažkosť príkladov) a času na odpoveď.
+## vstup do základne, zoznam misií kampane a nastavenia obtiažnosti (čas, ťažkosť príkladov).
 
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
 const STORY := "res://scenes/ui/story.tscn"
@@ -11,6 +11,7 @@ const MATH_NAMES := {
 }
 
 var _robot: Node3D
+var _missions := VBoxContainer.new()
 
 @onready var _stage: Node3D = %Stage
 @onready var _settings: PanelContainer = %SettingsPanel
@@ -27,6 +28,7 @@ func _ready() -> void:
 	Audio.music("menu")
 	_build_stage()
 	%PlayButton.pressed.connect(_on_play)
+	%CampaignButton.pressed.connect(_open_campaign)
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
@@ -41,6 +43,11 @@ func _ready() -> void:
 	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
 	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
+	_missions.visible = false
+	_missions.position = %Buttons.position
+	_missions.custom_minimum_size = Vector2(560, 0)
+	_missions.add_theme_constant_override("separation", 12)
+	add_child(_missions)
 	%PlayButton.grab_focus()
 
 
@@ -53,6 +60,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _settings.visible:
 		_close_settings()
+	elif event.is_action_pressed("ui_cancel") and _missions.visible:
+		_close_campaign()
 
 
 func _on_play() -> void:
@@ -60,6 +69,41 @@ func _on_play() -> void:
 	# Nová hra začína príbehom a prológom, potom už rovno základňa.
 	Campaign.lesson = Campaign.FIRST_LESSON
 	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
+
+
+## Misie kampane rovno z menu; ďalšia sa odomkne po výhre predchádzajúcej.
+func _open_campaign() -> void:
+	Audio.sfx("ui_move")
+	for child in _missions.get_children():
+		_missions.remove_child(child)
+		child.queue_free()
+	for i in Campaign.MISSIONS.size():
+		var mission: Dictionary = Campaign.MISSIONS[i]
+		var button := Button.new()
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.text = mission["title"]
+		if Campaign.ranks.has(mission["scene"]):
+			button.text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
+		elif not Campaign.unlocked(i):
+			button.text += " · zamknuté"
+		button.disabled = not Campaign.unlocked(i)
+		button.pressed.connect(func() -> void: Audio.sfx("ui_select"); Settings.go_to(mission["scene"]))
+		_missions.add_child(button)
+	var back := Button.new()
+	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	back.text = "Späť"
+	back.pressed.connect(_close_campaign)
+	_missions.add_child(back)
+	_missions.visible = true
+	%Buttons.visible = false
+	_missions.get_child(0).grab_focus()
+
+
+func _close_campaign() -> void:
+	Audio.sfx("ui_move")
+	_missions.visible = false
+	%Buttons.visible = true
+	%CampaignButton.grab_focus()
 
 
 func _open_settings() -> void:

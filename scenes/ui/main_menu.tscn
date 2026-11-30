@@ -74,13 +74,13 @@ theme_override_constants/separation = 12
 [node name="PlayButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tutoriál 1: Krátenie"
+text = "Základňa"
 alignment = 0
 
-[node name="Tutorial2" type="Button" parent="Buttons"]
+[node name="CampaignButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
 layout_mode = 2
-disabled = true
-text = "Tutoriál 2: Sčítanie a odčítanie"
+text = "Kampaň"
 alignment = 0
 
 [node name="SettingsButton" type="Button" parent="Buttons"]

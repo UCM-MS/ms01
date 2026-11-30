@@ -4,6 +4,8 @@ extends Node
 
 const HOMEBASE := "res://scenes/levels/homebase.tscn"
 const PROLOGUE := "res://scenes/ui/prologue.tscn"
+const PRACTICE := "res://scenes/ui/practice.tscn"
+const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
 const MISSIONS := [
 	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Misia 1 · Kalibrácia", "topic": "krátenie"},
@@ -17,6 +19,12 @@ var ranks: Dictionary = {}
 var lessons_done: Array = []
 ## Hráč už bol v základni (Hrať potom vynechá príbeh).
 var visited := false
+## Návod pri prvom vstupe do základne už videl.
+var base_tutorial_done := false
+## téma (napr. "scitanie") -> najlepšie skóre v arkáde
+var arcade_best: Dictionary = {}
+## Téma, ktorú otvorí prax alebo arkáda.
+var topic := "scitanie"
 ## Lekcia, ktorú otvorí prológ, a kam sa po nej ide.
 var lesson := FIRST_LESSON
 var after_lesson := HOMEBASE
@@ -42,6 +50,12 @@ func open_lesson(path: String) -> void:
 	Settings.go_to(PROLOGUE)
 
 
+## Prax alebo arkáda k téme terminálu; po Esc sa vráti do základne.
+func open_topic(scene: String, topic_name: String) -> void:
+	topic = topic_name
+	Settings.go_to(scene)
+
+
 func complete_lesson(path: String) -> void:
 	if not path in lessons_done:
 		lessons_done.append(path)
@@ -59,6 +73,8 @@ func reset() -> void:
 	ranks = {}
 	lessons_done = []
 	visited = false
+	base_tutorial_done = false
+	arcade_best = {}
 	base_spot = null
 
 
@@ -67,6 +83,8 @@ func save_progress() -> void:
 	file.set_value("campaign", "ranks", ranks)
 	file.set_value("campaign", "lessons", lessons_done)
 	file.set_value("campaign", "visited", visited)
+	file.set_value("campaign", "base_tutorial", base_tutorial_done)
+	file.set_value("campaign", "arcade_best", arcade_best)
 	file.save(save_path)
 
 
@@ -77,3 +95,5 @@ func load_progress() -> void:
 	ranks = file.get_value("campaign", "ranks", {})
 	lessons_done = file.get_value("campaign", "lessons", [])
 	visited = file.get_value("campaign", "visited", false)
+	base_tutorial_done = file.get_value("campaign", "base_tutorial", false)
+	arcade_best = file.get_value("campaign", "arcade_best", {})

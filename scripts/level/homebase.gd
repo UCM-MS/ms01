@@ -1,7 +1,8 @@
 class_name Homebase
 extends Node
-## Základňa R-7: hráč tu chodí voľne (WASD/šípky, myš), pri termináloch sa učí
-## operácie so zlomkami (lekcie z prológu) a z výťahu spúšťa misie kampane.
+## Základňa R-7: hráč tu chodí voľne (WASD/šípky, myš). V každom výklenku je jedna operácia
+## so zlomkami: lekcia, prax (generátor príkladov) a arkáda; prax a arkáda sa odomknú po lekcii.
+## Z výťahu sa spúšťajú misie kampane. Pri prvom vstupe sa ukáže návod.
 
 const DATA := "res://data/homebase.json"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
@@ -15,9 +16,15 @@ const REACH := 2.4
 ## Okolo stola terminálu sa nedá prejsť (m).
 const DESK_RADIUS := 0.9
 const DONE_COLOR := Color(0.4, 1.0, 0.55)
+const LOCKED_COLOR := Color(0.45, 0.45, 0.5)
+## Rekvizity bez "r" v dátach majú takýto polomer (m).
+const PROP_RADIUS := 0.45
 
 var _data: Dictionary
 var _stations: Array = []
+var _props: Array = []
+var _tutorial_page := -1
+var _panel_body: Label
 var _near: Dictionary = {}
 var _yaw := 0.0
 var _pitch := 0.0
@@ -39,6 +46,7 @@ func _ready() -> void:
 	if not Campaign.visited:
 		Campaign.visited = true
 		Campaign.save_progress()
+	_props = _data["props"].duplicate()  # stoly terminálov majú vlastnú zrážku (DESK_RADIUS)
 	for station: Dictionary in _stations:
 		_data["props"].append_array(_station_props(station))
 	builder.build(_data)
@@ -47,10 +55,14 @@ func _ready() -> void:
 	var spot: Array = Campaign.base_spot if Campaign.base_spot != null else [_data["start"][0], _data["start"][1], 0.0]
 	rig.global_position = builder.to_world([spot[0], spot[1]])
 	_yaw = spot[2]
+	# V základni R-7 nebojuje: bez kanóna v ruke.
+	rig.right_arm.visible = false
 	_build_ui()
 	_update_status()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Audio.music("menu")
+	if not Campaign.base_tutorial_done:
+		show_tutorial()
 
 
 func _exit_tree() -> void:
@@ -125,6 +137,9 @@ func _free(point: Vector3) -> bool:
 	for station: Dictionary in _stations:
 		if _flat(point).distance_to(_flat(builder.to_world(station["at"]))) < DESK_RADIUS:
 			return false
+	for prop: Dictionary in _props:
+		if _flat(point).distance_to(_flat(builder.to_world(prop["at"]))) < prop.get("r", PROP_RADIUS) + RADIUS:
+			return false
 	return true
 
 
@@ -147,10 +162,21 @@ func _flat(point: Vector3) -> Vector2:
 
 func use_station(station: Dictionary) -> void:
 	Audio.sfx("ui_select")
-	if station.get("mission", false):
+	if is_locked(station):
+		_open_panel(station["name"], [["Späť", _close_panel]], "Najprv prejdi lekciu v tomto výklenku. Potom sa odomkne.")
+	elif station.get("mission", false):
 		_open_missions()
+	elif station.has("practice"):
+		_leave(Campaign.open_topic.bind(Campaign.PRACTICE, station["practice"]))
+	elif station.has("arcade"):
+		_leave(Campaign.open_topic.bind(Campaign.ARCADE, station["arcade"]))
 	else:
 		_leave(Campaign.open_lesson.bind(station["lesson"]))
+
+
+## Prax a arkáda čakajú na lekciu svojho výklenku.
+func is_locked(station: Dictionary) -> bool:
+	return station.has("needs") and not station["needs"] in Campaign.lessons_done
 
 
 func start_mission(index: int) -> void:
@@ -174,15 +200,22 @@ func _station_props(station: Dictionary) -> Array:
 func _add_sign(station: Dictionary) -> void:
 	var label := Label3D.new()
 	var facing := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(station.get("rot", 0.0)))
-	label.position = builder.to_world(station["at"], 2.35) + facing * 0.4
+	var small: bool = station.has("needs")
+	label.position = builder.to_world(station["at"], 1.85 if small else 2.35) + facing * 0.4
 	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	label.font = FONT
-	label.font_size = 64
+	label.font_size = 44 if small else 64
 	label.pixel_size = 0.006
 	label.outline_size = 12
 	var done: bool = station.has("lesson") and station["lesson"] in Campaign.lessons_done
-	label.text = station["name"] + ("\nhotovo" if done else "")
-	label.modulate = DONE_COLOR if done else builder.light_at(label.position).lerp(Color.WHITE, 0.4)
+	var locked := is_locked(station)
+	label.text = station["name"] + ("\nhotovo" if done else ("\nzamknuté" if locked else ""))
+	if done:
+		label.modulate = DONE_COLOR
+	elif locked:
+		label.modulate = LOCKED_COLOR
+	else:
+		label.modulate = builder.light_at(label.position).lerp(Color.WHITE, 0.4)
 	builder.add_child(label)
 
 
@@ -241,18 +274,27 @@ func _update_status() -> void:
 	var missions := 0
 	for mission: Dictionary in Campaign.MISSIONS:
 		missions += int(Campaign.ranks.has(mission["scene"]))
-	_status.text = "%s\nlekcie %d / %d · misie %d / %d" % [_data["title"], lessons, _stations.size() - 1, missions, Campaign.MISSIONS.size()]
+	var total := _stations.filter(func(s: Dictionary) -> bool: return s.has("lesson")).size()
+	_status.text = "%s\nlekcie %d / %d · misie %d / %d" % [_data["title"], lessons, total, missions, Campaign.MISSIONS.size()]
 
 
-## Panel s nadpisom a tlačidlami: [[text, akcia, zamknuté]].
-func _open_panel(title: String, entries: Array) -> void:
+## Panel s nadpisom, textom a tlačidlami: [[text, akcia, zamknuté]].
+func _open_panel(title: String, entries: Array, body := "") -> void:
 	for child in _panel_box.get_children():
+		_panel_box.remove_child(child)
 		child.queue_free()
 	var heading := Label.new()
 	heading.text = title
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 30)
 	_panel_box.add_child(heading)
+	_panel_body = Label.new()
+	_panel_body.text = body
+	_panel_body.visible = not body.is_empty()
+	_panel_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_body.custom_minimum_size = Vector2(620, 0)
+	_panel_body.add_theme_font_size_override("font_size", 20)
+	_panel_box.add_child(_panel_body)
 	var first: Button = null
 	for entry: Array in entries:
 		var button := Button.new()
@@ -289,7 +331,53 @@ func _open_missions() -> void:
 
 func _open_pause() -> void:
 	Audio.sfx("ui_move")
-	_open_panel("ZÁKLADŇA", [["Pokračovať", _close_panel], ["Hlavné menu", _leave.bind(Settings.go_to.bind(MENU_SCENE))]])
+	_open_panel("ZÁKLADŇA", [["Pokračovať", _close_panel], ["Návod", show_tutorial], ["Hlavné menu", _leave.bind(Settings.go_to.bind(MENU_SCENE))]])
+
+
+# ---------------------------------------------------------------- Návod
+
+const TUTORIAL := [
+	["VITAJ V ZÁKLADNI", "Toto je základňa R-7. Chodíš klávesmi WASD alebo šípkami, rozhliadaš sa myšou. Ku každému terminálu prídi a stlač E."],
+	["TERMINÁLY", "Každý výklenok patrí jednej operácii so zlomkami. Uprostred je LEKCIA, po stranách PRAX s generátorom príkladov a ARKÁDA. Prax a arkáda sa odomknú, keď prejdeš lekciu."],
+	["KAMPAŇ", "Výťah na konci haly ťa vezie na misie. Poškodené roboty idú k tebe a kým dôjdu, musíš ich prepočítať. Máš 3 články batérie: chyba alebo dotyk robota stojí jeden. Misie sa odomykajú postupne."],
+	["AKO ODPOVEDAŤ", "Odpoveď píšeš do terminálu, napríklad 3/4 a Enter. Ak chceš, zapni asistenciu: koleso ti ponúkne možnosti a vyberieš šípkami alebo číslom. Zmeniť to môžeš aj neskôr v Nastaveniach."],
+	["UCM BLASTER 9000", "Tri správne odpovede za sebou nabijú blaster v ľavej ruke. Stlač Q a cieľ je preč. Tab prepína medzi robotmi, Esc hru pozastaví."],
+]
+
+
+func show_tutorial() -> void:
+	_tutorial_page = 0
+	_show_tutorial_page()
+
+
+func _show_tutorial_page() -> void:
+	var page: Array = TUTORIAL[_tutorial_page]
+	var title := "%s  %d / %d" % [page[0], _tutorial_page + 1, TUTORIAL.size()]
+	if page[0] == "AKO ODPOVEDAŤ":
+		# Aktuálne nastavenie je prvé, aby ho Enter nechal tak.
+		var typing := ["Písať odpoveď", _set_assist.bind(false)]
+		var wheel := ["Asistencia · koleso možností", _set_assist.bind(true)]
+		_open_panel(title, [wheel, typing] if Settings.assist else [typing, wheel], page[1])
+	else:
+		var last := _tutorial_page == TUTORIAL.size() - 1
+		_open_panel(title, [["Rozumiem" if last else "Ďalej", _next_tutorial_page]], page[1])
+	Audio.sfx("voice")
+
+
+func _set_assist(on: bool) -> void:
+	Settings.assist = on
+	Settings.save_settings()
+	_next_tutorial_page()
+
+
+func _next_tutorial_page() -> void:
+	_tutorial_page += 1
+	if _tutorial_page < TUTORIAL.size():
+		_show_tutorial_page()
+		return
+	Campaign.base_tutorial_done = true
+	Campaign.save_progress()
+	_close_panel()
 
 
 ## Zapamätá si miesto, stmaví obraz a potom zavolá `then` (zmena scény).
