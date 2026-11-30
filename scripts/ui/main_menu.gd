@@ -90,6 +90,8 @@ func _open_campaign() -> void:
 		elif not Campaign.unlocked(i):
 			button.text += " · zamknuté"
 		button.disabled = not Campaign.unlocked(i)
+		if Campaign.perfect(mission["scene"]):
+			Campaign.paint_perfect(button)
 		button.pressed.connect(func() -> void: Audio.sfx("ui_select"); Settings.go_to(mission["scene"]))
 		_missions.add_child(button)
 	var back := Button.new()

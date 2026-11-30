@@ -1,41 +1,32 @@
 extends Node3D
-## Výbuch strážcu: biele jadro, oranžová ohnivá guľa, tmavý dym a záblesk svetla.
-## Vlastný efekt, lebo balík ExplosionFXFree (Godot 4.6) sa v renderi Compatibility nevykreslí.
+## Výbuch z balíka ExplosionFXFree (BinbunVFX): "air" (ohnivá guľa) alebo "nuke" (veľký s prstencami),
+## so zvukom z audio/sfx. Častice štartuje tento skript: animácia balíka (uložená v Godot 4.6)
+## ich v Godot 4.5 nespustí, preto sa vypne a častice sa reštartujú ručne.
 
-const LIFETIME := 2.0
+const SCENES := {
+	"air": preload("res://assets/BinbunVFX_Vol2/ExplosionFX/effects/air/vfx_air_explosion_01.tscn"),
+	"nuke": preload("res://assets/BinbunVFX_Vol2/ExplosionFX/effects/nuke/vfx_nuke_explosion_01.tscn"),
+}
+const LIFETIME := 3.0
 
-var size := 3.0
+var kind := "air"
+## Zväčšenie efektu (1 = pôvodná veľkosť, ohnivá guľa asi 4 m).
+var size := 1.0
+## Zvuk z audio/sfx (bez prípony); prázdny = ticho.
+var sound := ""
 
 
 func _ready() -> void:
-	_ball(Color(1.0, 0.95, 0.8), 0.35, 0.25, 0.0)   # jadro
-	_ball(Color(1.0, 0.45, 0.1), 0.9, 0.7, 0.05)    # ohnivá guľa
-	_ball(Color(0.15, 0.1, 0.1), 1.2, 1.2, 0.5)     # dym, až keď oheň bledne
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.55, 0.2)
-	light.omni_range = size * 4.0
-	add_child(light)
-	var tween := create_tween()
-	tween.tween_property(light, "light_energy", 0.0, 0.9).from(8.0)
+	var effect: Node3D = SCENES[kind].instantiate()
+	effect.autoplay = false
+	effect.scale = Vector3.ONE * size
+	add_child(effect)
+	if sound != "":
+		Audio.sfx(sound, randf_range(0.9, 1.1))
+	await get_tree().process_frame  # častice sa dajú reštartovať až v strome
+	for particles: GPUParticles3D in effect.find_children("*", "GPUParticles3D", false, false):
+		particles.restart()
+	var light := effect.get_node("VFXOmniLightBB") as OmniLight3D
+	light.omni_range *= size
+	create_tween().tween_property(light, "light_energy", 0.0, 0.8)
 	get_tree().create_timer(LIFETIME, false).timeout.connect(queue_free)
-
-
-## Guľa narastie na `grow` * size a za `fade` sekúnd zmizne.
-func _ball(color: Color, grow: float, fade: float, delay: float) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = color
-	var mesh := SphereMesh.new()
-	mesh.radial_segments = 12
-	mesh.rings = 6
-	var ball := MeshInstance3D.new()
-	ball.mesh = mesh
-	ball.material_override = mat
-	ball.scale = Vector3.ONE * 0.1
-	ball.position.y = size * 0.5
-	add_child(ball)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(ball, "scale", Vector3.ONE * size * grow, fade + 0.2).set_delay(delay).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mat, "albedo_color:a", 0.0, fade).set_delay(delay + 0.15)
-	tween.tween_property(ball, "position:y", size * 0.9, fade + 0.2).set_delay(delay)

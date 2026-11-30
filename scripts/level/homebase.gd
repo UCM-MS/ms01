@@ -322,6 +322,8 @@ func _open_panel(title: String, entries: Array, body := "") -> void:
 		var button := Button.new()
 		button.text = entry[0]
 		button.disabled = entry.size() > 2 and entry[2]
+		if entry.size() > 3 and entry[3]:
+			Campaign.paint_perfect(button)
 		button.pressed.connect(entry[1])
 		_panel_box.add_child(button)
 		if first == null and not button.disabled:
@@ -348,7 +350,7 @@ func _open_missions() -> void:
 			text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
 		elif not Campaign.unlocked(i):
 			text += " · zamknuté"
-		entries.append([text, start_mission.bind(i), not Campaign.unlocked(i)])
+		entries.append([text, start_mission.bind(i), not Campaign.unlocked(i), Campaign.perfect(mission["scene"])])
 	entries.append(["Späť", _close_panel])
 	_open_panel("KAMPAŇ", entries)
 

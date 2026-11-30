@@ -60,7 +60,8 @@ func build(data: Dictionary) -> void:
 		_albedo = load(data["albedo"])  # iný atlas s rovnakým rozložením dlaždíc
 	for id: String in data["rooms"]:
 		var room: Dictionary = data["rooms"][id]
-		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"])}
+		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
+		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles))}
 
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -197,7 +198,8 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 	var room: Dictionary = _rooms[_char(x, y)]
 	var top: Color = room["top"]
 	var bottom: Color = room["bottom"]
-	var height := wall_tiles * cell_size
+	var tiles: int = room["tiles"]
+	var height := tiles * cell_size
 	var x0 := x * cell_size
 	var x1 := x0 + cell_size
 	var z0 := y * cell_size
@@ -215,24 +217,27 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 	_quad(tool, ceiling_tile, [Vector3(x0, height, z1), Vector3(x1, height, z1), Vector3(x1, height, z0), Vector3(x0, height, z0)],
 		[ceiling, ceiling, ceiling, ceiling], Vector3.DOWN)
 
-	if not _is_floor(x, y - 1):
-		_wall(tool, x, y - 1, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3.BACK, top, bottom)
-	if not _is_floor(x, y + 1):
-		_wall(tool, x, y + 1, Vector3(x1, 0, z1), Vector3(x0, 0, z1), Vector3.FORWARD, top, bottom)
-	if not _is_floor(x - 1, y):
-		_wall(tool, x - 1, y, Vector3(x0, 0, z1), Vector3(x0, 0, z0), Vector3.RIGHT, top, bottom)
-	if not _is_floor(x + 1, y):
-		_wall(tool, x + 1, y, Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3.LEFT, top, bottom)
+	# Stena aj tam, kde susedná miestnosť má nižší strop (schod v strope nad vchodom).
+	if _tiles(x, y - 1) < tiles:
+		_wall(tool, x, y - 1, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3.BACK, top, bottom, tiles)
+	if _tiles(x, y + 1) < tiles:
+		_wall(tool, x, y + 1, Vector3(x1, 0, z1), Vector3(x0, 0, z1), Vector3.FORWARD, top, bottom, tiles)
+	if _tiles(x - 1, y) < tiles:
+		_wall(tool, x - 1, y, Vector3(x0, 0, z1), Vector3(x0, 0, z0), Vector3.RIGHT, top, bottom, tiles)
+	if _tiles(x + 1, y) < tiles:
+		_wall(tool, x + 1, y, Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3.LEFT, top, bottom, tiles)
 
 
 ## `left` a `right` sú spodné rohy steny z pohľadu hráča v miestnosti.
-func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color) -> void:
-	var symbol := _char(wx, wy)
-	var height := wall_tiles * cell_size
+## `tiles` = výška miestnosti v dlaždiciach; pri susednej podlahe sa stena kreslí až nad jej strop.
+func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color, tiles_high: int) -> void:
+	var from := _tiles(wx, wy)
+	var symbol := "#" if from > 0 else _char(wx, wy)
+	var height := tiles_high * cell_size
 	if symbol == "O":
 		# Okno: namiesto steny tabule skla v ráme, cez ne vidno oblohu (vesmír) z Environment scény.
 		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-		for level in wall_tiles:
+		for level in tiles_high:
 			var up0 := Vector3.UP * level * cell_size
 			var up1 := up0 + Vector3.UP * cell_size
 			var corners := [left + up1, right + up1, right + up0, left + up0]
@@ -244,8 +249,10 @@ func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, n
 			_glass_count += 1
 		return
 	var tiles: Array = WALLS.get(symbol, WALLS["#"])
-	for level in wall_tiles:
+	for level in range(from, tiles_high):
 		var tile: int = tiles[mini(level, tiles.size() - 1)]
+		if level >= tiles.size():
+			tile = BEAM if level % 2 else PANEL  # vysoká stena: striedanie, nie len samé nosníky
 		if symbol == "#" and level == 0 and _hash(wx, wy) % 3 == 0:
 			tile = VENT
 		var y0 := level * cell_size
@@ -285,6 +292,11 @@ func _char(x: int, y: int) -> String:
 	if y < 0 or y >= _map.size() or x < 0 or x >= _map[y].length():
 		return "#"
 	return _map[y][x]
+
+
+## Výška stropu bunky v dlaždiciach; 0 = stena.
+func _tiles(x: int, y: int) -> int:
+	return _rooms[_char(x, y)]["tiles"] if _is_floor(x, y) else 0
 
 
 func _is_floor(x: int, y: int) -> bool:

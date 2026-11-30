@@ -271,7 +271,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Nový príklad alebo iné životy: štítok sa postaví znova.
 func _on_boss_part_changed(part: BossPart) -> void:
 	hud.remove_tag(part)
-	hud.add_tag(part)
+	if _boss.parry == null or part != _boss.parts[_boss.parry_arm]:  # útočiaca ruka má štítok skrytý
+		hud.add_tag(part)
 	hud.set_target(target)
 	_update_objective()
 
@@ -280,6 +281,7 @@ func _on_parry_started(part: BossPart) -> void:
 	_return_target = target
 	_parry_since = Time.get_ticks_msec()
 	_alive.append(part)
+	hud.remove_tag(_boss.parts[_boss.parry_arm])  # odraz má štítok na jej mieste
 	hud.add_tag(part)
 	_select(part)
 	hud.clear_answer()
@@ -290,6 +292,9 @@ func _on_parry_started(part: BossPart) -> void:
 func _on_parry_ended(part: BossPart, success: bool) -> void:
 	_alive.erase(part)
 	hud.remove_tag(part)
+	var arm: BossPart = _boss.parts[_boss.parry_arm]
+	if arm.is_active():
+		hud.add_tag(arm)
 	hud.clear_answer()
 	_parry_since = Time.get_ticks_msec()
 	var back := _return_target
@@ -484,6 +489,8 @@ func _finish(won: bool) -> void:
 		for letter: String in grades:
 			total += GRADES.size() - 1 - GRADES.find(letter)
 		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / grades.size())]
+		if grades.all(func(letter: String) -> bool: return letter == "S"):
+			rank = "P"  # všetko S: perfektné hodnotenie
 		Campaign.complete_mission(scene_file_path, rank)
 	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank)
 

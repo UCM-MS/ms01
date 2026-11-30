@@ -22,9 +22,13 @@ const SHOULDERS := {&"left": "ShoulderJoint.R", &"right": "ShoulderJoint.L"}
 const LUNGE := 0.8
 ## Smrť: najprv elektrické zášklby, potom výbuch, až potom výsledky.
 const DEATH_GLITCH := 1.8
-const DEATH_AFTER := 1.6
+const DEATH_AFTER := 1.4
+## Počet menších výbuchov pred veľkým.
+const CHAIN := 6
 
 var health: BossHealth
+## Koľkokrát je mech väčší ako pôvodných 3,6 m; podľa toho sa posúvajú štítky, svetlo a iskry.
+var size := 1.0
 var parts: Dictionary = {}
 var parry: BossPart = null
 
@@ -33,7 +37,8 @@ var _rng: RandomNumberGenerator
 var _level := 2
 var _parry_level := 1
 var _attack_every := 8.0
-var _parry_arm: StringName
+## Ruka, ktorá práve útočí (jej štítok level počas odrazu schová).
+var parry_arm: StringName
 var _model: Node3D
 var _skeleton: Skeleton3D
 var _anim: AnimationPlayer
@@ -51,7 +56,8 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	_attack_every = float(config.get("attack_every", 8.0)) * (0.75 if Settings.difficulty == Settings.Difficulty.HARD else 1.0)
 	health = BossHealth.new(BossHealth.PER_PART[Settings.difficulty])
 	_model = MECH.instantiate()
-	_model.scale = Vector3.ONE * float(config.get("height", 3.6)) / MODEL_HEIGHT
+	size = float(config.get("height", 3.6)) / 3.6
+	_model.scale = Vector3.ONE * size * 3.6 / MODEL_HEIGHT
 	add_child(_model)
 	_overlay.shader = CORRUPTION
 	_overlay.set_shader_parameter("tint", TINT)
@@ -70,8 +76,8 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	var light := OmniLight3D.new()
 	light.light_color = TINT.lerp(Color.WHITE, 0.45)
 	light.light_energy = 2.4
-	light.omni_range = 9.0
-	light.position = Vector3(0, 2.4, 2.4)
+	light.omni_range = 9.0 * size
+	light.position = Vector3(0, 2.4, 2.4) * size
 	add_child(light)
 
 
@@ -112,7 +118,7 @@ func on_part_hit(part: BossPart, big: bool) -> void:
 	part.finish()
 	part_destroyed.emit(part)
 	part_changed.emit(parts[&"torso"])
-	if parry != null and _parry_arm == part.part:
+	if parry != null and parry_arm == part.part:
 		_end_parry(true)
 
 
@@ -135,10 +141,10 @@ func _attack() -> void:
 			arms.append(arm)
 	if arms.is_empty():
 		return
-	_parry_arm = arms[_rng.randi() % arms.size()]
-	_hider.aim_bone = _skeleton.find_bone(SHOULDERS[_parry_arm])
+	parry_arm = arms[_rng.randi() % arms.size()]
+	_hider.aim_bone = _skeleton.find_bone(SHOULDERS[parry_arm])
 	_set_aim(1.0, 0.35)
-	parry = _make_part(&"parry", SimplifyProblem.generate(_parry_level, _rng), _anchors[_parry_arm])
+	parry = _make_part(&"parry", SimplifyProblem.generate(_parry_level, _rng), _anchors[parry_arm])
 	parry.deadline = Settings.approach_time / 3.0
 	parry_started.emit(parry)
 
@@ -172,28 +178,58 @@ func _die() -> void:
 	var home := position
 	_anim.speed_scale = 0.0
 	_overlay.set_shader_parameter("strength", 0.5)
+	var height := _model.scale.y * MODEL_HEIGHT
 	var end := Time.get_ticks_msec() + int(DEATH_GLITCH * 1000)
+	var pops := 0
 	while Time.get_ticks_msec() < end:
-		position = home + Vector3(_rng.randf_range(-0.12, 0.12), 0, _rng.randf_range(-0.12, 0.12))
+		position = home + Vector3(_rng.randf_range(-0.12, 0.12), 0, _rng.randf_range(-0.12, 0.12)) * size
 		_overlay.set_shader_parameter("flash", _rng.randf_range(0.2, 1.0))
 		var spark := BURST.new()
 		spark.count = 10
 		spark.power = 0.7
 		get_parent().add_child(spark)
-		spark.global_position = chest + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1.2, 0.8), _rng.randf_range(-0.6, 0.6))
+		spark.global_position = chest + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1.2, 0.8), _rng.randf_range(-0.6, 0.6)) * size
 		Audio.sfx("spark", _rng.randf_range(0.8, 1.3))
+		pops += 1
+		if pops % 3 == 0:  # malé výbuchy medzi iskrami
+			_boom("air", _body_point(height), height * 0.04, "explosion_small_01" if pops % 6 == 0 else "")
 		await get_tree().create_timer(_rng.randf_range(0.08, 0.2), false).timeout
 	position = home
-	# Výbuch: mech zmizne v ohni a zostanú len úlomky.
-	var blast := EXPLOSION.new()
-	blast.size = _model.scale.y * MODEL_HEIGHT
-	blast.position = position
-	get_parent().add_child(blast)
-	Audio.sfx("ult_blast")
+	# Reťaz výbuchov po celom tele, potom veľký výbuch a mech zmizne.
+	for i in CHAIN:
+		_boom("air", _body_point(height), height * 0.1, ["explosion_medium_01", "explosion_medium_02", "explosion_large_01"][i % 3])
+		await get_tree().create_timer(0.2, false).timeout
+	_boom("nuke", global_position, height * 0.15, "explosion_boss")
+	_boom("air", chest, height * 0.25, "explosion_large_02")
+	for i in 3:
+		_boom("air", _body_point(height), height * 0.15, "")
 	_burst(chest, true)
 	visible = false  # aj so svetlom
+	for i in 2:  # dozvuky
+		await get_tree().create_timer(0.3, false).timeout
+		_boom("air", _body_point(height), height * 0.15, "explosion_large_01")
+	await get_tree().create_timer(0.3, false).timeout
+	Audio.sfx("explosion_debris")
 	await get_tree().create_timer(DEATH_AFTER, false).timeout
 	defeated.emit()
+
+
+## Náhodný bod na tele mecha, kúsok pred ním (k hráčovi), aby výbuch nezakryl model.
+func _body_point(height: float) -> Vector3:
+	var toward := (_player.global_position - global_position) * Vector3(1, 0, 1)
+	var side := toward.normalized().cross(Vector3.UP)
+	return global_position + side * _rng.randf_range(-0.3, 0.3) * height \
+		+ Vector3.UP * _rng.randf_range(0.25, 0.9) * height + toward.normalized() * 0.2 * height
+
+
+## `scale_by`: zväčšenie efektu z ExplosionFXFree (1 = ohnivá guľa asi 4 m).
+func _boom(kind: String, at: Vector3, scale_by: float, sound: String) -> void:
+	var blast := EXPLOSION.new()
+	blast.kind = kind
+	blast.size = scale_by
+	blast.sound = sound
+	get_parent().add_child(blast)
+	blast.global_position = at
 
 
 func _set_aim(value: float, seconds: float) -> void:

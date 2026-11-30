@@ -21,14 +21,14 @@ func _process(delta: float) -> void:
 		deadline = maxf(deadline - delta, 0.0)
 
 
-## Miesto štítku: ruky ďaleko do strán, trup nad hlavou, odraz nad štítkom ruky,
-## aby sa štítky neprekrývali (ruky visia blízko trupu).
+## Miesto štítku: ruky ďaleko do strán, trup nad hlavou, odraz na mieste štítku útočiacej ruky
+## (ten sa počas odrazu schová). Odstupy rastú s veľkosťou mecha, ale pomalšie,
+## lebo štítok má stálu veľkosť na obrazovke a väčší mech stojí ďalej.
 func head_position() -> Vector3:
 	if part == &"torso":
-		return anchor.global_position + Vector3.UP * 1.6
+		return anchor.global_position + Vector3.UP * 1.6 * boss.size
 	var out := (anchor.global_position - boss.chest_position()) * Vector3(1, 0, 1)
-	var spot := anchor.global_position + out.normalized() * 2.6 + Vector3.UP * 0.4
-	return spot + Vector3.UP * (3.2 if part == &"parry" else 0.0)
+	return anchor.global_position + out.normalized() * (1.4 + 1.2 * boss.size) + Vector3.UP * 0.4 * boss.size
 
 
 func body_position() -> Vector3:
