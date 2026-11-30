@@ -1,6 +1,6 @@
 class_name Homebase
 extends Node
-## Základňa R-7: hráč tu chodí voľne (WASD/šípky, myš). V každom výklenku je jedna operácia
+## Základňa R-7: hráč tu chodí voľne (WASD/šípky, myš). Najľahšie témy sú pri vchode. V každom výklenku je jedna operácia
 ## so zlomkami: lekcia, prax (generátor príkladov) a arkáda; prax a arkáda sa odomknú po lekcii.
 ## Z výťahu sa spúšťajú misie kampane. Pri prvom vstupe sa ukáže návod.
 
@@ -19,6 +19,8 @@ const DONE_COLOR := Color(0.4, 1.0, 0.55)
 const LOCKED_COLOR := Color(0.45, 0.45, 0.5)
 ## Rekvizity bez "r" v dátach majú takýto polomer (m).
 const PROP_RADIUS := 0.45
+## Kód tajnej skrinky: odomkne všetky lekcie.
+const SECRET_CODE := "1122334455"
 
 var _data: Dictionary
 var _stations: Array = []
@@ -35,6 +37,10 @@ var _prompt: Label
 var _status: Label
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
+var _signs: Array = []
+var _code: AnswerField
+## R-7 stojí pri tajnej skrinke; na začiatku true, aby sa po návrate hneď neotvorila.
+var _at_secret := true
 
 @onready var builder: LevelBuilder = %LevelBuilder
 @onready var rig: PlayerRig = %PlayerRig
@@ -100,6 +106,10 @@ func _process(delta: float) -> void:
 	rig.rotation.y = _yaw
 	rig.camera.rotation.x = _pitch
 	_near = _nearest_station()
+	var at_secret := _touching_secret()
+	if at_secret and not _at_secret and not _panel.visible and not _leaving:
+		_open_secret()
+	_at_secret = at_secret
 	_prompt.visible = not _near.is_empty() and not _panel.visible
 	if _prompt.visible:
 		_prompt.text = "[E]  %s · %s" % [_near["name"], _near["info"]]
@@ -143,6 +153,14 @@ func _free(point: Vector3) -> bool:
 	return true
 
 
+## Tajná skrinka sa otvorí, keď do nej R-7 vojde (narazí).
+func _touching_secret() -> bool:
+	for prop: Dictionary in _props:
+		if prop.get("secret", false) and _flat(rig.global_position).distance_to(_flat(builder.to_world(prop["at"]))) < prop.get("r", PROP_RADIUS) + RADIUS + 0.15:
+			return true
+	return false
+
+
 func _nearest_station() -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance := REACH
@@ -163,7 +181,8 @@ func _flat(point: Vector3) -> Vector2:
 func use_station(station: Dictionary) -> void:
 	Audio.sfx("ui_select")
 	if is_locked(station):
-		_open_panel(station["name"], [["Späť", _close_panel]], "Najprv prejdi lekciu v tomto výklenku. Potom sa odomkne.")
+		var why := "Najprv prejdi všetky lekcie v základni. Potom sa kampaň odomkne." if station.get("mission", false) else "Najprv prejdi lekciu v tomto výklenku. Potom sa odomkne."
+		_open_panel(station["name"], [["Späť", _close_panel]], why)
 	elif station.get("mission", false):
 		_open_missions()
 	elif station.has("practice"):
@@ -174,8 +193,10 @@ func use_station(station: Dictionary) -> void:
 		_leave(Campaign.open_lesson.bind(station["lesson"]))
 
 
-## Prax a arkáda čakajú na lekciu svojho výklenku.
+## Prax a arkáda čakajú na lekciu svojho výklenku, výťah na všetky lekcie.
 func is_locked(station: Dictionary) -> bool:
+	if station.get("mission", false):
+		return not Campaign.lessons_complete()
 	return station.has("needs") and not station["needs"] in Campaign.lessons_done
 
 
@@ -217,6 +238,7 @@ func _add_sign(station: Dictionary) -> void:
 	else:
 		label.modulate = builder.light_at(label.position).lerp(Color.WHITE, 0.4)
 	builder.add_child(label)
+	_signs.append(label)
 
 
 # ---------------------------------------------------------------- Rozhranie
@@ -311,6 +333,8 @@ func _open_panel(title: String, entries: Array, body := "") -> void:
 
 func _close_panel() -> void:
 	Audio.sfx("ui_move")
+	if is_instance_valid(_code):
+		_code.enabled = false
 	_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -329,6 +353,37 @@ func _open_missions() -> void:
 	_open_panel("KAMPAŇ", entries)
 
 
+## Terminál v tajnej skrinke: správny kód označí všetky lekcie za hotové.
+func _open_secret() -> void:
+	Audio.sfx("ui_select")
+	_open_panel("SKRINKA · TERMINÁL", [["Späť", _close_panel]], "Zadaj prístupový kód a Enter.")
+	_code = AnswerField.new()
+	_code.max_length = SECRET_CODE.length()
+	_code.add_theme_font_size_override("font_size", 36)
+	# Odložene: panel sa prestavia a pole zmizne, kým ešte spracúva Enter.
+	_code.submitted.connect(_on_secret_code, CONNECT_DEFERRED)
+	_panel_box.add_child(_code)
+	_panel_box.move_child(_code, 2)
+	_code.enabled = true
+
+
+func _on_secret_code(text: String) -> void:
+	_code.clear()
+	if text != SECRET_CODE:
+		Audio.sfx("ui_move")
+		_panel_body.text = "Nesprávny kód."
+		return
+	Campaign.unlock_all_lessons()
+	for label: Label3D in _signs:
+		label.queue_free()
+	_signs.clear()
+	for station: Dictionary in _stations:
+		_add_sign(station)
+	_update_status()
+	_code.enabled = false
+	_open_panel("PRÍSTUP POVOLENÝ", [["Späť", _close_panel]], "Všetky lekcie sú hotové a prax, arkády aj kampaň sú odomknuté.")
+
+
 func _open_pause() -> void:
 	Audio.sfx("ui_move")
 	_open_panel("ZÁKLADŇA", [["Pokračovať", _close_panel], ["Návod", show_tutorial], ["Hlavné menu", _leave.bind(Settings.go_to.bind(MENU_SCENE))]])
@@ -339,7 +394,7 @@ func _open_pause() -> void:
 const TUTORIAL := [
 	["VITAJ V ZÁKLADNI", "Toto je základňa R-7. Chodíš klávesmi WASD alebo šípkami, rozhliadaš sa myšou. Ku každému terminálu prídi a stlač E."],
 	["TERMINÁLY", "Každý výklenok patrí jednej operácii so zlomkami. Uprostred je LEKCIA, po stranách PRAX s generátorom príkladov a ARKÁDA. Prax a arkáda sa odomknú, keď prejdeš lekciu."],
-	["KAMPAŇ", "Výťah na konci haly ťa vezie na misie. Poškodené roboty idú k tebe a kým dôjdu, musíš ich prepočítať. Máš 3 články batérie: chyba alebo dotyk robota stojí jeden. Misie sa odomykajú postupne."],
+	["KAMPAŇ", "Výťah na konci haly ťa vezie na misie. Poškodené roboty idú k tebe a kým dôjdu, musíš ich prepočítať. Máš 3 články batérie: chyba alebo dotyk robota stojí jeden. Kampaň sa odomkne, keď prejdeš všetky lekcie, a misie potom idú postupne."],
 	["AKO ODPOVEDAŤ", "Odpoveď píšeš do terminálu, napríklad 3/4 a Enter. Ak chceš, zapni asistenciu: koleso ti ponúkne možnosti a vyberieš šípkami alebo číslom. Zmeniť to môžeš aj neskôr v Nastaveniach."],
 	["UCM BLASTER 9000", "Tri správne odpovede za sebou nabijú blaster v ľavej ruke. Stlač Q a cieľ je preč. Tab prepína medzi robotmi, Esc hru pozastaví."],
 ]

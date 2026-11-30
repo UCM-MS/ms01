@@ -32,6 +32,7 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
+	%ResetButton.pressed.connect(_on_reset)
 	var group := ButtonGroup.new()
 	for level: int in _difficulty_buttons:
 		var button: Button = _difficulty_buttons[level]
@@ -84,6 +85,8 @@ func _open_campaign() -> void:
 		button.text = mission["title"]
 		if Campaign.ranks.has(mission["scene"]):
 			button.text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
+		elif not Campaign.lessons_complete():
+			button.text += " · zamknuté, najprv všetky lekcie v základni"
 		elif not Campaign.unlocked(i):
 			button.text += " · zamknuté"
 		button.disabled = not Campaign.unlocked(i)
@@ -114,6 +117,7 @@ func _open_settings() -> void:
 	%MusicSlider.set_value_no_signal(Settings.music_volume)
 	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
 	%AssistToggle.set_pressed_no_signal(Settings.assist)
+	%ResetButton.text = "Vymazať postup"
 	_settings.visible = true
 	%Buttons.visible = false
 	_difficulty_buttons[Settings.difficulty].grab_focus()
@@ -125,6 +129,18 @@ func _close_settings() -> void:
 	_settings.visible = false
 	%Buttons.visible = true
 	%SettingsButton.grab_focus()
+
+
+## Prvé stlačenie sa pýta, druhé vymaže lekcie, misie, arkádu aj návod.
+func _on_reset() -> void:
+	if %ResetButton.text == "Vymazať postup":
+		%ResetButton.text = "Naozaj vymazať celý postup? Stlač znova"
+		Audio.sfx("ui_move")
+		return
+	Campaign.reset()
+	Campaign.save_progress()
+	%ResetButton.text = "Postup vymazaný"
+	Audio.sfx("ui_select")
 
 
 func _on_difficulty(level: Settings.Difficulty) -> void:

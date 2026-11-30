@@ -3,6 +3,7 @@ extends Node
 ## lekcie sa otvárajú z terminálov v základni. Postup sa ukladá do user://.
 
 const HOMEBASE := "res://scenes/levels/homebase.tscn"
+const BASE_DATA := "res://data/homebase.json"
 const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
@@ -40,8 +41,25 @@ func started() -> bool:
 	return visited
 
 
+## Kampaň sa otvorí až po všetkých lekciách v základni.
 func unlocked(index: int) -> bool:
-	return index == 0 or ranks.has(MISSIONS[index - 1]["scene"])
+	return lessons_complete() and (index == 0 or ranks.has(MISSIONS[index - 1]["scene"]))
+
+
+## Lekcie z terminálov základne.
+func all_lessons() -> Array:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BASE_DATA))
+	return data["stations"].filter(func(s: Dictionary) -> bool: return s.has("lesson")).map(func(s: Dictionary) -> String: return s["lesson"])
+
+
+func lessons_complete() -> bool:
+	return all_lessons().all(func(path: String) -> bool: return path in lessons_done)
+
+
+## Tajný kód zo skrinky: všetky lekcie ako hotové.
+func unlock_all_lessons() -> void:
+	lessons_done = all_lessons()
+	save_progress()
 
 
 func open_lesson(path: String) -> void:
