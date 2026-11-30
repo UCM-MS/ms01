@@ -1,5 +1,5 @@
 extends Node
-## Prejde menu aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
+## Prejde menu, základňu (lekcia, výťah) aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
 ##   godot --path . res://tests/smoke_test.tscn
 ## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
 ## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
@@ -18,6 +18,9 @@ func _ready() -> void:
 	tree.current_scene = null
 	Settings.set_difficulty(Settings.Difficulty.HARD)
 	Settings.approach_time = 18.0
+	# Vlastný súbor postupu, aby test neprepísal hráčov postup.
+	Campaign.save_path = "user://campaign_test.cfg"
+	Campaign.reset()
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
@@ -38,6 +41,7 @@ func _ready() -> void:
 		await _lose(level)
 	else:
 		await _play(level)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Campaign.save_path))
 	print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
 	get_tree().quit(0 if _errors.is_empty() else 1)
 
@@ -69,7 +73,7 @@ func _menu_to_tutorial() -> void:
 	# otázky: skúša odpovede 1–4 po rade (zlé nič nestoja), Enter prejde strany bez otázky
 	var shot_question := false
 	for i in 120:
-		if _scene() is TutorialLevel:
+		if _scene() is Homebase:
 			break
 		if not shot_question and _scene().has_node("%Wheel") and _scene().get_node("%Wheel").visible:
 			shot_question = true
@@ -78,6 +82,41 @@ func _menu_to_tutorial() -> void:
 		await _key((KEY_1 + i % 4) as Key)
 		await _wait(0.25)
 	await _wait(1.0)
+	await _homebase()
+
+
+## Základňa: chôdza, lekcia z terminálu a späť, potom misia 1 z výťahu.
+func _homebase() -> void:
+	var base := _scene() as Homebase
+	_check(base != null, "Po prológu sa nespustila základňa")
+	_check(Campaign.FIRST_LESSON in Campaign.lessons_done, "Prológ sa nezapísal ako hotová lekcia")
+	await _shot("03_homebase")
+	var start := base.rig.global_position
+	await _hold(KEY_W, 0.8)
+	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
+	for i in 30:
+		await _hold(KEY_W, 0.2)
+	_check(base.builder.is_open(base.rig.global_position), "R-7 prešiel stenou")
+	var lesson: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("lesson", "").ends_with("scitanie.json"))[0]
+	base.use_station(lesson)
+	await _wait(1.0)
+	_check(_scene().name == "Prologue" and _scene().get_node("%Title").text == "Rovnaký menovateľ", "Terminál neotvoril lekciu sčítania")
+	await _shot("03_lesson")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	_check(base != null, "Z lekcie sa R-7 nevrátil do základne")
+	base.rig.global_position = base.builder.to_world([8.0, 3.6])
+	base._yaw = 0.0
+	await _wait(0.3)
+	await _shot("03_homebase_lift")
+	await _key(KEY_E)
+	await _wait(0.3)
+	_check(base._panel.visible, "E pri výťahu neotvoril zoznam misií")
+	await _shot("03_missions")
+	_check(not Campaign.unlocked(1), "Misia 2 je odomknutá bez misie 1")
+	base.start_mission(0)
+	await _wait(1.2)
 
 
 func _play(level: TutorialLevel) -> void:
@@ -169,7 +208,8 @@ func _play(level: TutorialLevel) -> void:
 	await _shot("10_result")
 	_check(level.hud.get_node("%Rank").text in ["S", "A", "B", "C", "D"], "Chýba hodnotenie")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
-	_check(level.hud.get_node("%ContinueButton").visible == level._data.has("next"), "Tlačidlo Pokračovať nesedí s levelom")
+	_check(level.hud.get_node("%ContinueButton").visible, "Po výhre chýba návrat do základne")
+	_check(Campaign.ranks.has(level.scene_file_path) and Campaign.unlocked(1), "Výhra sa nezapísala do kampane")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
 
 
@@ -223,6 +263,19 @@ func _type(text: String) -> void:
 			event.physical_keycode = (KEY_0 + symbol.to_int()) as Key
 		Input.parse_input_event(event)
 		await get_tree().process_frame
+
+
+func _hold(keycode: Key, seconds: float) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	Input.parse_input_event(event)
+	await _wait(seconds)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await get_tree().process_frame
 
 
 func _key(keycode: Key) -> void:

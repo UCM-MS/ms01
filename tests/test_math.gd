@@ -12,6 +12,7 @@ func _init() -> void:
 	_test_compare()
 	for path: String in ["res://data/tutorial_1.json", "res://data/level_1.json"]:
 		_test_level(path)
+	_test_lessons()
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -113,3 +114,28 @@ func _test_level(path: String) -> void:
 		var y := floori(cell[1])
 		var symbol: String = map[y][x] if y >= 0 and y < map.size() and x >= 0 and x < map[y].length() else "#"
 		_expect(data["rooms"].has(symbol), "%s: bunka %s nie je podlaha" % [path, cell])
+
+
+## Každý terminál v základni má lekciu, ktorá sa dá prečítať, a každá otázka má
+## 4 rôzne platné zlomky a index správnej odpovede v rozsahu.
+func _test_lessons() -> void:
+	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/homebase.json"))
+	for station: Dictionary in base["stations"]:
+		if not station.has("lesson"):
+			continue
+		var pages: Variant = JSON.parse_string(FileAccess.get_file_as_string(station["lesson"]))
+		_expect(pages is Array and not pages.is_empty(), "lekcia sa načíta: " + station["lesson"])
+		if not pages is Array:
+			continue
+		for page: Dictionary in pages:
+			if not page.has("question"):
+				continue
+			var question: Dictionary = page["question"]
+			var seen: Array[String] = []
+			for choice: String in question["choices"]:
+				_expect(Fraction.parse(choice) != null, "%s: platná možnosť %s" % [station["lesson"], choice])
+				seen.append(str(Fraction.parse(choice)))
+			_expect(question["choices"].size() == 4, "%s: 4 možnosti" % station["lesson"])
+			_expect(int(question["answer"]) >= 0 and int(question["answer"]) < question["choices"].size(), "%s: index odpovede" % station["lesson"])
+			for text in seen:
+				_expect(seen.count(text) == 1, "%s: možnosť %s je dvakrát" % [station["lesson"], text])
