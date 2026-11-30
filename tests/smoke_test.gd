@@ -152,6 +152,19 @@ func _homebase() -> void:
 	await _wait(0.3)
 	_check(base._panel.visible, "E pri výťahu neotvoril zoznam misií")
 	await _shot("03_missions")
+	_check(not Campaign.unlocked(0), "Kampaň je odomknutá bez všetkých lekcií")
+	await _key(KEY_ESCAPE)
+	# Tajná skrinka: R-7 do nej vojde a zadá kód.
+	base.rig.global_position = base.builder.to_world([9.28, 16.9])
+	await _wait(0.3)
+	_check(base._panel.visible and base._code.enabled, "Tajná skrinka neotvorila terminál")
+	await _type("123")
+	await _key(KEY_ENTER)
+	_check(not Campaign.lessons_complete() and base._panel_body.text == "Nesprávny kód.", "Zlý kód niečo odomkol")
+	await _type(Homebase.SECRET_CODE)
+	await _key(KEY_ENTER)
+	await _shot("03_secret")
+	_check(Campaign.lessons_complete() and Campaign.unlocked(0), "Kód zo skrinky neodomkol lekcie a kampaň")
 	_check(not Campaign.unlocked(1), "Misia 2 je odomknutá bez misie 1")
 	base.start_mission(0)
 	await _wait(1.2)
@@ -247,7 +260,7 @@ func _play(level: TutorialLevel) -> void:
 	_check(level.hud.get_node("%Rank").text in ["S", "A", "B", "C", "D"], "Chýba hodnotenie")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
 	_check(level.hud.get_node("%ContinueButton").visible, "Po výhre chýba návrat do základne")
-	_check(Campaign.ranks.has(level.scene_file_path) and Campaign.unlocked(1), "Výhra sa nezapísala do kampane")
+	_check(Campaign.ranks.has(level.scene_file_path) and (Campaign.unlocked(1) or not Campaign.lessons_complete()), "Výhra sa nezapísala do kampane")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
 
 
