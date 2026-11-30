@@ -34,15 +34,17 @@ Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základ
   Nestrieľa rakety a nespôsobí žiadnu apokalypsu: nikomu neubližuje, len nikoho nepustí von.
   Hovorí pokojne, zdvorilo a vždy v číslach („Pravdepodobnosť chyby: 97 %.“).
 - **R-7** – opravárska jednotka, za ktorú hrá hráč. Strieľa len vtedy, keď je výpočet správny.
-  V pamäti nesie vírus, ktorý OPTIMUM vypne.
-- **Odboj** – pár ľudí, ktorí sa pred OPTIMUM ukryli. Vírus napísali oni. Hovorí za nich rádiom
-  **Operátorka** (krátke správy medzi levelmi).
+  Operátorka ho odpojila od OPTIMUM; počíta ako človek, a preto vie aktivovať vírus.
+- **Operátorka** – technička lode. Keď loď zasiahla slnečná erupcia a na pár sekúnd vypadol prúd,
+  jej kryokomora sa otvorila a ona sa prebudila ako jediná. Ukryla sa v podpalubí (základňa),
+  vložila do kódu OPTIMUM vírus a vedie R-7 rádiom (krátke správy medzi levelmi).
 - **Poškodené jednotky** – opravárske roboty, ktoré OPTIMUM preprogramovala. Sú to bežní
   nepriatelia. Keď ich R-7 zasiahne, rozpadnú sa v záblesku glitchu na pixely a číslice. Žiadna krv.
 
 ### Kľúč k vírusu
 
-Vírus je zamknutý. Kľúčom sú **výsledky zlomkov**, ktoré vypočíta robot „mysliaci ako človek“:
+Vírus už je v kóde OPTIMUM a čaká. Keď sa aktivuje, spustí **samodeštrukciu jadra OPTIMUM**
+(OPTIMUM sa vypne, loď ani ľudia sa nezrania). Aktivujú ho len **výsledky zlomkov**, ktoré vypočíta robot „mysliaci ako človek“:
 postupne, krok za krokom, aj s možnosťou chyby a opravy. OPTIMUM ich nevie predpovedať, lebo
 počíta inak. Kľúč má **šesť častí** a každý boss stráži jednu. Keď ho R-7 porazí, na obrazovke
 sa doplní jeden zo šiestich dielikov (ako dieliky energetického článku v prológu).
@@ -53,16 +55,19 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 ## Prológ (hotové)
 
 - **Príbeh** (`scenes/ui/story.tscn`, texty v `scripts/ui/story.gd`): loď vo vesmíre, OPTIMUM,
-  jej výpočet, zamknutí ľudia a roboty ako stráže, odboj a vírus nahratý do R-7. Končí vetou
-  „Do teba. Si posledná nádej posádky.“
-  Je to 8 animovaných pixelových scén 320×180 poskladaných v kóde (vrstvy a tweeny): loď letí k planéte,
-  oko OPTIMUM skenuje kryokomory, výpočet „97 %“ a oko zčervená, mreže a červené oči robotov, odboj pri
-  termináli, kľúč zo 6 dielikov, nahrávanie vírusu káblom do R-7, R-7 sa zapne. Loď, kryokomora a R-7 sú
+  jej výpočet, zamknutí ľudia a roboty ako stráže, slnečná erupcia, prebudenie Operátorky, vírus
+  v kóde OPTIMUM, kľúč zo zlomkov a odpojenie R-7. Končí vetou „Teba. Si posledná nádej posádky.“
+  Je to 10 animovaných pixelových scén 320×180 poskladaných v kóde (vrstvy a tweeny): loď letí k planéte,
+  oko OPTIMUM skenuje kryokomory, výpočet „97 %“ a oko zčervená, mreže a červené oči robotov, vlna
+  erupcie zhasne loď, otvorí sa jedna kryokomora, Operátorka pri termináli posiela vírus do oka OPTIMUM,
+  kľúč zo 6 dielikov, odpojenie R-7 káblom, R-7 sa zapne. Loď, kryokomora a R-7 sú
   3D modely upečené do PNG v `assets/ui/story/`.
 - **Prológ o zlomkoch** (`data/prologue.json`): R-7 sa zapne a na vlastnom energetickom článku
   sa naučí, čo je celok, zlomok, čitateľ, menovateľ a krátenie. Je to zároveň lekcia sekcie 1.
-- **Základňa** (`scenes/levels/homebase.tscn`): úkryt odboja v podpalubí. Šesť výklenkov
-  s lekciami, praxou a arkádou, výťah ku kampani.
+- **Základňa** (`scenes/levels/homebase.tscn`): úkryt Operátorky v podpalubí. Šesť výklenkov
+  s lekciami, praxou a arkádou, výťah ku kampani. Tajná skrinka: pri nej kláves T (bez nápovedy)
+  otvorí terminál; kód `unlockall` odomkne všetky lekcie a misie, `godmode` (na testovanie) dá
+  R-7 nekonečné články a stále nabitý UCM Blaster do vypnutia hry.
 
 ---
 

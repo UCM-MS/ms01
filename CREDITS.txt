@@ -65,6 +65,11 @@ assets/ui/story/pod.png
 assets/ui/story/r7.png, r7_big.png
   Vyrenderované z assets/models/robot.glb (pozri vyššie). Úpravy: pixelové obrázky R-7 pre príbeh.
 
+assets/vfx/pixelfx/zap_hit.png
+  Efekt lightning/zap-hit z pixelfx (https://github.com/patch-gg/pixelfx), Copyright (c) 2026 Patch,
+  Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
+  Úpravy: vyrenderovaný ako list snímok (tools/render.mjs --sheet); výboje na robotovi pred výbuchom.
+
 assets/vfx/energy_beams_fx/01_cyan_lance/
   energy_beams_fx, efekt 01_cyan_lance. Licencia: MIT, Copyright (c) 2026.
   Úpravy: bez preview.png; výstrel R-7 a UCM Blastera (scripts/player/player_rig.gd).
