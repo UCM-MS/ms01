@@ -12,7 +12,7 @@ const FIRST_LESSON := "res://data/prologue.json"
 ## Zatiaľ len sekcia 1 (Základy); ďalšie sekcie sú naplánované v PRIBEH.md.
 const MISSIONS := [
 	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Základy 1 · Kalibrácia", "topic": "opakovanie krátenia", "lesson": "res://data/prologue.json"},
-	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie a porovnávanie", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 ]
 const GRADES := ["S", "A", "B", "C", "D"]

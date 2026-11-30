@@ -318,7 +318,9 @@ func _ride_elevator() -> void:
 	await get_tree().create_timer(0.8, false).timeout
 	Audio.sfx("door", 0.85)
 	await builder.set_door_open(false).finished
-	Audio.sfx("lift")
+	var ride: bool = lift.get("ride", true)  # false = dvere do miestnosti (aréna), bez jazdy výťahom
+	if ride:
+		Audio.sfx("lift")
 	hud.log_line(lift.get("say", "výťah · klesanie"), Color(1.0, 0.85, 0.4))
 	# Stmavenie cez čierny obdĺžnik: shader pixelov na GameView ignoruje modulate.
 	var fade := ColorRect.new()
@@ -327,7 +329,7 @@ func _ride_elevator() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fade)
 	var tween := create_tween()
-	tween.tween_method(rig.rumble, 0.1, 0.03, LIFT_TIME)
+	tween.tween_method(rig.rumble, 0.1 if ride else 0.0, 0.03 if ride else 0.0, LIFT_TIME)
 	tween.parallel().tween_property(fade, "color:a", 1.0, LIFT_TIME * 0.6).set_delay(LIFT_TIME * 0.4)
 	await tween.finished
 	_finish(true)

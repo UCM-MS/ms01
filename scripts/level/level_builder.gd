@@ -9,6 +9,7 @@ const EMISSION: Texture2D = preload("res://assets/textures/station_emission.png"
 const ATLAS := 4
 const UV_INSET := 0.6 / 256.0
 const PROPS_DIR := "res://assets/models/psx_industrial/"
+const GLASS: Texture2D = preload("res://assets/textures/window_glass.png")
 
 const FLOOR := 0
 const GRATE := 1
@@ -47,6 +48,8 @@ var _map: PackedStringArray
 var _rooms: Dictionary = {}
 var _door: Array[Node3D] = []
 var _albedo := ALBEDO
+var _glass := SurfaceTool.new()
+var _glass_count := 0
 
 
 func build(data: Dictionary) -> void:
@@ -61,6 +64,7 @@ func build(data: Dictionary) -> void:
 
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_glass.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for y in _map.size():
 		for x in _map[y].length():
 			if _is_floor(x, y):
@@ -70,6 +74,8 @@ func build(data: Dictionary) -> void:
 	mesh.material_override = _material()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
+	if _glass_count > 0:
+		_add_glass()
 	for prop: Dictionary in data.get("props", []):
 		_add_prop(prop)
 	if data.has("elevator"):
@@ -99,6 +105,22 @@ func _add_door(lift: Dictionary) -> void:
 			quad.position.y = (level + 0.5) * cell_size
 			leaf.add_child(quad)
 		_door.append(leaf)
+
+
+## Priesvitné sklo okien (znak "O"), rám zafarbený svetlom miestnosti cez farbu vrcholov.
+func _add_glass() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = GLASS
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _glass.commit()
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
 
 
 ## Otvorí alebo zatvorí dvere výťahu; počkaj na `.finished` vráteného tweenu.
@@ -206,10 +228,22 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 ## `left` a `right` sú spodné rohy steny z pohľadu hráča v miestnosti.
 func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color) -> void:
 	var symbol := _char(wx, wy)
-	if symbol == "O":
-		return  # okno: bez steny, cez dieru vidno oblohu (vesmír) z Environment scény
-	var tiles: Array = WALLS.get(symbol, WALLS["#"])
 	var height := wall_tiles * cell_size
+	if symbol == "O":
+		# Okno: namiesto steny tabule skla v ráme, cez ne vidno oblohu (vesmír) z Environment scény.
+		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for level in wall_tiles:
+			var up0 := Vector3.UP * level * cell_size
+			var up1 := up0 + Vector3.UP * cell_size
+			var corners := [left + up1, right + up1, right + up0, left + up0]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				_glass.set_color(top.lerp(Color.WHITE, 0.5))
+				_glass.set_uv(uvs[i])
+				_glass.set_normal(normal)
+				_glass.add_vertex(corners[i])
+			_glass_count += 1
+		return
+	var tiles: Array = WALLS.get(symbol, WALLS["#"])
 	for level in wall_tiles:
 		var tile: int = tiles[mini(level, tiles.size() - 1)]
 		if symbol == "#" and level == 0 and _hash(wx, wy) % 3 == 0:
