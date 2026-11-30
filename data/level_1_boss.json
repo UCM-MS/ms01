@@ -32,7 +32,8 @@
 		},
 		"z": {
 			"top": [1.0, 0.18, 0.3],
-			"bottom": [0.22, 0.03, 0.08]
+			"bottom": [0.22, 0.03, 0.08],
+			"wall_tiles": 6
 		}
 	},
 	"map": [
@@ -160,7 +161,7 @@
 			"go_say": "Operátorka: Na konci galérie dole. Nakladacia hala je pod tebou.",
 			"path": [
 				[14.9, 2],
-				[14.9, 5.6]
+				[14.9, 8.0]
 			],
 			"look": [15, 11],
 			"say": "nakladacia hala · stráž pri bráne",
@@ -197,14 +198,14 @@
 			"open_door": true,
 			"path": [
 				[15, 14.5],
-				[15, 19.5]
+				[15, 17.4]
 			],
 			"look": [14, 23],
 			"say": "STRÁŽCA HANGÁRA · A ľavá ruka · W trup · D pravá ruka",
 			"waves": [],
 			"boss": {
-				"at": [14, 23.5],
-				"height": 3.6,
+				"at": [14, 24],
+				"height": 10.5,
 				"level": 2,
 				"parry_level": 1,
 				"attack_every": 8.0,

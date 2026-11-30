@@ -32,6 +32,11 @@ assets/models/mech_type3/mech_type3.glb
   Mech Type 3 (autor, URL a licencia: DOPLNIŤ, model bol v priečinku bez licencie).
   Úpravy: žiadne; strážca hangára (boss sekcie 1). Ruky skrýva a pri útoku dvíha skript cez kosti.
 
+assets/ui/prank/sunburst.png, crit-hit.png, impact-frame.png, firework-burst.png
+  Efekty holy/sunburst, impacts/crit-hit, impacts/impact-frame a explosions/firework-burst z pixelfx
+  (https://github.com/patch-gg/pixelfx), Copyright (c) 2026 Patch. Licencia: MIT.
+  Úpravy: vyrenderované ako listy snímok (tools/render.mjs --sheet); animácia hodnotenia P.
+
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 
@@ -54,5 +59,21 @@ assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audi
   Úpravy: žiadne. Loď player_arrow a pozadia space_base, stars_far, stars_near sú v arkáde;
   zvuky powerup_collect, player_hurt a game_over sú premenované na arcade_ok, arcade_hurt, arcade_over.
 
-assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_*)
+assets/BinbunVFX_Vol2/ExplosionFX/ (effects/air, effects/nuke, script/, shader/), assets/BinbunVFX_Vol2/shared/script/
+  Stylized Explosion FX Free (ExplosionFXFree), BinbunVFX (Binbun3D). Licencia: CC0 1.0
+  (assets/BinbunVFX_Vol2/ExplosionFX/license.txt). Úpravy: scény prevedené z formátu Godot 4.6 na 4.5
+  (libraries v AnimationPlayer, bez UID); výbuchy strážcu po porážke.
+
+audio/sfx/explosion_boss.wav
+  Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Zvuk veľkého výbuchu strážcu.
+
+audio/sfx/explosion_large_01.wav, explosion_large_02.wav, explosion_medium_01.wav, explosion_medium_02.wav,
+audio/sfx/explosion_small_01.wav, explosion_debris.wav
+  Toolbox SFX (137 Free Game Sound Effects) od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Zvuky výbuchov strážcu.
+
+assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
