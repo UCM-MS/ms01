@@ -14,6 +14,7 @@ const REPLACE_DELAY := 1.2
 const SECRET_CODE := "4477"
 ## Ako dlho výťah klesá, kým sa ukáže hodnotenie.
 const LIFT_TIME := 2.6
+const PARRY_GRACE_MS := 500
 const GRADES := ["S", "A", "B", "C", "D"]
 ## Najmenšie skóre (v %) pre S, A, B a C; menej je D.
 const GRADE_LIMITS := [100.0, 80.0, 65.0, 50.0]
@@ -40,6 +41,10 @@ var _leaving := false
 var _riding := false
 var _finished := false
 var _rng := RandomNumberGenerator.new()
+var _boss: Boss = null
+var _boss_config: Dictionary = {}
+var _return_target: Enemy = null
+var _parry_since := 0
 
 @onready var view: SubViewportContainer = %GameView
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -91,6 +96,9 @@ func _process(_delta: float) -> void:
 func _on_answer(text: String) -> void:
 	if _finished or get_tree().paused or _ult_busy or target == null or not target.is_active():
 		return
+	# Odpoveď tesne po začiatku alebo konci odrazu patrila predchádzajúcemu cieľu.
+	if _boss != null and Time.get_ticks_msec() - _parry_since < PARRY_GRACE_MS:
+		return
 	var problem := target.problem
 	if text.strip_edges() == SECRET_CODE:
 		_correct()
@@ -125,7 +133,10 @@ func _wrong(problem: SimplifyProblem) -> void:
 	_glitch_screen()
 	hud.show_error(problem.explanation())
 	_set_ult_charge(0)
-	_lose_cell()
+	if _boss != null and target == _boss.parry:
+		_boss.fail_parry()  # úder strážcu vezme článok, druhý by bol navyše
+	else:
+		_lose_cell()
 
 
 func _lose_cell() -> void:
@@ -176,6 +187,9 @@ func _next_stop() -> void:
 	_stop += 1
 	_wave = -1
 	if _stop >= _stops.size():
+		if not _data.has("exit"):
+			_finish(true)
+			return
 		_leaving = true
 		if _data.has("exit_say"):
 			hud.log_line(_data["exit_say"])
@@ -185,6 +199,9 @@ func _next_stop() -> void:
 	if _stops[_stop].has("go_say"):
 		hud.log_line(_stops[_stop]["go_say"])
 		Audio.sfx("voice")
+	if _stops[_stop].get("open_door", false):
+		Audio.sfx("door")
+		await builder.set_door_open(true).finished
 	rig.walk_path(_cells_to_points(_stops[_stop]["path"]))
 
 
@@ -200,7 +217,90 @@ func _on_arrived() -> void:
 	if stop.has("say"):
 		hud.log_line(stop["say"])
 		Audio.sfx("voice")
+	if stop.get("open_door", false):
+		Audio.sfx("door", 0.85)
+		builder.set_door_open(false)  # dvere sa za hráčom zavrú
+	if stop.has("boss"):
+		_start_boss(stop["boss"])
+		return
 	_next_wave()
+
+
+# ---------------------------------------------------------------- Boss
+
+## Súboj so strážcom: časti bossa sú v `_alive` ako nepriatelia, A/W/D vyberie časť.
+func _start_boss(config: Dictionary) -> void:
+	_boss_config = config
+	_boss = Boss.new()
+	_boss.setup(config, rig, _rng)
+	_boss.position = builder.to_world(config["at"])
+	enemies_root.add_child(_boss)
+	_boss.part_changed.connect(_on_boss_part_changed)
+	_boss.part_destroyed.connect(_forget)
+	_boss.parry_started.connect(_on_parry_started)
+	_boss.parry_ended.connect(_on_parry_ended)
+	_boss.defeated.connect(_on_boss_defeated)
+	for part: BossPart in _boss.parts.values():
+		_alive.append(part)
+		hud.add_tag(part)
+	_select(_boss.parts[&"torso"])
+	_update_objective()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _boss == null or _finished or get_tree().paused or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var keys := {KEY_A: &"left", KEY_W: &"torso", KEY_D: &"right"}
+	var part: StringName = keys.get((event as InputEventKey).physical_keycode, &"")
+	if part != &"" and _boss.health.alive(part):
+		_select(_boss.parts[part])
+		get_viewport().set_input_as_handled()
+
+
+## Nový príklad alebo iné životy: štítok sa postaví znova.
+func _on_boss_part_changed(part: BossPart) -> void:
+	hud.remove_tag(part)
+	hud.add_tag(part)
+	hud.set_target(target)
+	_update_objective()
+
+
+func _on_parry_started(part: BossPart) -> void:
+	_return_target = target
+	_parry_since = Time.get_ticks_msec()
+	_alive.append(part)
+	hud.add_tag(part)
+	_select(part)
+	hud.clear_answer()
+	Audio.sfx("enemy_glitch")
+	hud.log_line("útok strážcu! skráť zlomok a odraz ho", Color(1.0, 0.45, 0.45))
+
+
+func _on_parry_ended(part: BossPart, success: bool) -> void:
+	_alive.erase(part)
+	hud.remove_tag(part)
+	hud.clear_answer()
+	_parry_since = Time.get_ticks_msec()
+	var back := _return_target
+	if back == null or not is_instance_valid(back) or not back.is_active():
+		back = _nearest()
+	_select(back)
+	if success:
+		hud.log_line("útok odrazený", Color(0.4, 0.9, 1.0))
+		return
+	_glitch_screen()
+	hud.log_line("úder strážcu! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	_lose_cell()
+
+
+func _on_boss_defeated() -> void:
+	_update_objective()
+	if _boss_config.has("win_say"):
+		hud.log_line(_boss_config["win_say"])
+		Audio.sfx("voice")
+	for part in _alive.duplicate():
+		_forget(part)
+	_finish(true)
 
 
 func _next_wave() -> void:
@@ -300,6 +400,9 @@ func _nearest() -> Enemy:
 
 
 func _update_objective() -> void:
+	if _boss != null:
+		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
+		return
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 
 
@@ -318,9 +421,7 @@ func _ride_elevator() -> void:
 	await get_tree().create_timer(0.8, false).timeout
 	Audio.sfx("door", 0.85)
 	await builder.set_door_open(false).finished
-	var ride: bool = lift.get("ride", true)  # false = dvere do miestnosti (aréna), bez jazdy výťahom
-	if ride:
-		Audio.sfx("lift")
+	Audio.sfx("lift")
 	hud.log_line(lift.get("say", "výťah · klesanie"), Color(1.0, 0.85, 0.4))
 	# Stmavenie cez čierny obdĺžnik: shader pixelov na GameView ignoruje modulate.
 	var fade := ColorRect.new()
@@ -329,7 +430,7 @@ func _ride_elevator() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fade)
 	var tween := create_tween()
-	tween.tween_method(rig.rumble, 0.1 if ride else 0.0, 0.03 if ride else 0.0, LIFT_TIME)
+	tween.tween_method(rig.rumble, 0.1, 0.03, LIFT_TIME)
 	tween.parallel().tween_property(fade, "color:a", 1.0, LIFT_TIME * 0.6).set_delay(LIFT_TIME * 0.4)
 	await tween.finished
 	_finish(true)
@@ -349,6 +450,8 @@ func _finish(won: bool) -> void:
 	_finished = true
 	for enemy in _alive:
 		enemy.set_process(false)
+	if _boss != null:
+		_boss.process_mode = Node.PROCESS_MODE_DISABLED  # po konci už neútočí (časovač aj odraz)
 	Audio.stop_music()
 	Audio.sfx("win" if won else "lose")
 	var seconds := int(stats.seconds())
