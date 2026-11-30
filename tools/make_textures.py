@@ -283,18 +283,12 @@ def frame(w, h):
 
 
 def terminal(w, h):
-    """Okno terminálu pre pole na odpoveď: lišta s tromi svetielkami vpravo hore
-    a čierno-zelená obrazovka s riadkami. 9-slice okraje: 2/8/11/2 px pred zväčšením."""
+    """Pole na odpoveď ako ikona terminálu: čierna plocha v hrubom bielom rámčeku.
+    9-slice okraje: 3 px na každej strane pred zväčšením."""
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, w - 1, h - 1), fill=(2, 9, 5, 245), outline=(70, 84, 92, 255))
-    for y in range(9, h - 1, 2):
-        d.line((1, y, w - 2, y), fill=(5, 18, 10, 245))
-    d.rectangle((1, 1, w - 2, 6), fill=(26, 34, 42, 255))
-    d.line((1, 7, w - 2, 7), fill=CYAN + (120,))
-    for i, color in enumerate((RED, (255, 190, 60), (80, 255, 120))):
-        x = w - 10 + i * 3
-        d.rectangle((x, 3, x + 1, 4), fill=color + (255,))
+    d.rectangle((0, 0, w - 1, h - 1), fill=WHITE + (255,))
+    d.rectangle((3, 3, w - 4, h - 4), fill=(8, 8, 10, 250))
     return img.resize((w * 3, h * 3), Image.NEAREST)
 
 

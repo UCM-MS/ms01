@@ -70,6 +70,6 @@ func _typed_char(key: InputEventKey) -> String:
 
 
 func _refresh() -> void:
-	# Výzva a blikajúci blokový kurzor ako v termináli.
-	var cursor := "█" if enabled and fmod(_blink, 0.9) < 0.45 else " "
-	text = "r7:~$ " + _text + cursor
+	# Výzva > a blikajúci podčiarkovník ako na ikone terminálu.
+	var cursor := "_" if enabled and fmod(_blink, 0.9) < 0.45 else " "
+	text = "> " + _text + cursor
