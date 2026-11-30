@@ -71,17 +71,17 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 
 ### Level – Hangár (`level_1`)
 
-- R-7 sa prebíja cez sklady a opravárske linky k bráne hangára. Ku kráteniu pribudnú porovnávače
-  (`<`, `>`, `=`; na slovenskej klávesnici `<` čiarka a `>` bodka).
+- R-7 sa prebíja cez sklady a opravárske linky k bráne hangára. Všetci nepriatelia útočia krátením
+  (sekcia Základy), ťažké jednotky majú väčšie čísla.
 - Trasa: sklad → na sever cez nakladaciu rampu → na východ do opravárskej haly → na juh k bráne.
 - Koniec: výťah zvezie R-7 dolu k strážcovi hangára.
 
 ### Boss – Strážca hangára (`level_1_boss`)
 
 - Spodná paluba hangára. Prechod okolo **veľkého okna do vesmíru** (obloha s planétou s prstencom zo `space_spheremaps`,
-  `PanoramaSkyMaterial` v scéne levelu, okno je znak `O` v mape), potom nakladacia hala so
-  strážcom: ťažký nakladací robot, ktorý drží zámok brány.
-- Zatiaľ bežný level s krátením. Neskôr mechanika: zlomok na hrudi sa kráti po krokoch
+  `PanoramaSkyMaterial` v scéne levelu, okno je znak `O` v mape, zasklené), potom nakladacia hala
+  so strážou a za posuvnými dverami aréna strážcu (miestnosť `z`): ťažký nakladací robot, ktorý drží zámok brány.
+- Zatiaľ level končí vstupom do arény, súboj so strážcom ešte nie je. Neskôr mechanika: zlomok na hrudi sa kráti po krokoch
   (24/36 → 12/18 → 6/9 → 2/3), každý správny krok je zásah, pri chybe si ho boss rozšíri späť.
 - **Časť kľúča 1/6.** OPTIMUM prvýkrát prehovorí: „Jednotka, ktorá počíta ako človek. Aj s chybami.
   To sa dá opraviť.“
