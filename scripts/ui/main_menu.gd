@@ -72,7 +72,7 @@ func _on_play() -> void:
 	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
 
 
-## Misie kampane rovno z menu; ďalšia sa odomkne po výhre predchádzajúcej.
+## Misie kampane rovno z menu; otvorí ich lekcia sekcie a výhra predchádzajúcej misie.
 func _open_campaign() -> void:
 	Audio.sfx("ui_move")
 	for child in _missions.get_children():
@@ -85,8 +85,8 @@ func _open_campaign() -> void:
 		button.text = mission["title"]
 		if Campaign.ranks.has(mission["scene"]):
 			button.text += " · najlepšie %s" % Campaign.ranks[mission["scene"]]
-		elif not Campaign.lessons_complete():
-			button.text += " · zamknuté, najprv všetky lekcie v základni"
+		elif not mission["lesson"] in Campaign.lessons_done:
+			button.text += " · zamknuté, najprv lekcia v základni"
 		elif not Campaign.unlocked(i):
 			button.text += " · zamknuté"
 		button.disabled = not Campaign.unlocked(i)
@@ -134,7 +134,7 @@ func _close_settings() -> void:
 ## Prvé stlačenie sa pýta, druhé vymaže lekcie, misie, arkádu aj návod.
 func _on_reset() -> void:
 	if %ResetButton.text == "Vymazať postup":
-		%ResetButton.text = "Naozaj vymazať celý postup? Stlač znova"
+		%ResetButton.text = "Naozaj? Stlač znova"
 		Audio.sfx("ui_move")
 		return
 	Campaign.reset()

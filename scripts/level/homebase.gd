@@ -193,10 +193,10 @@ func use_station(station: Dictionary) -> void:
 		_leave(Campaign.open_lesson.bind(station["lesson"]))
 
 
-## Prax a arkáda čakajú na lekciu svojho výklenku, výťah na všetky lekcie.
+## Prax a arkáda čakajú na lekciu svojho výklenku, výťah na prvú misiu.
 func is_locked(station: Dictionary) -> bool:
 	if station.get("mission", false):
-		return not Campaign.lessons_complete()
+		return not Campaign.unlocked(0)
 	return station.has("needs") and not station["needs"] in Campaign.lessons_done
 
 

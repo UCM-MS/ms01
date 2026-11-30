@@ -1,6 +1,7 @@
 extends Node
-## Kampaň a základňa: misie sa odomykajú postupne (ďalšia až po výhre predchádzajúcej),
-## lekcie sa otvárajú z terminálov v základni. Postup sa ukladá do user://.
+## Kampaň a základňa: 6 sekcií po 3 misiách (opakovanie, level, boss), jedna sekcia na výklenok.
+## Misie sekcie sa otvoria po jej lekcii v základni, potom postupne po výhre predchádzajúcej.
+## Lekcie sa otvárajú z terminálov v základni. Postup sa ukladá do user://.
 
 const HOMEBASE := "res://scenes/levels/homebase.tscn"
 const BASE_DATA := "res://data/homebase.json"
@@ -8,9 +9,11 @@ const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
+## Zatiaľ len sekcia 1 (Základy); ďalšie sekcie sú naplánované v PRIBEH.md.
 const MISSIONS := [
-	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Misia 1 · Kalibrácia", "topic": "krátenie"},
-	{"scene": "res://scenes/levels/level_1.tscn", "title": "Misia 2 · Hangár", "topic": "krátenie a porovnávanie"},
+	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Základy 1 · Kalibrácia", "topic": "opakovanie krátenia", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie a porovnávanie", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 ]
 const GRADES := ["S", "A", "B", "C", "D"]
 
@@ -41,9 +44,9 @@ func started() -> bool:
 	return visited
 
 
-## Kampaň sa otvorí až po všetkých lekciách v základni.
+## Misia sa otvorí po lekcii svojej sekcie a po výhre predchádzajúcej misie.
 func unlocked(index: int) -> bool:
-	return lessons_complete() and (index == 0 or ranks.has(MISSIONS[index - 1]["scene"]))
+	return MISSIONS[index]["lesson"] in lessons_done and (index == 0 or ranks.has(MISSIONS[index - 1]["scene"]))
 
 
 ## Lekcie z terminálov základne.

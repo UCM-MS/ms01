@@ -1,5 +1,5 @@
 extends Control
-## Príbeh pred prvým levelom: obrázky z pixelfx efektov a Zem z Pixel Planets (12 snímok/s, 320×180
+## Príbeh pred prvým levelom (loď OPTIMUM): vesmír z PixelSpaceBackgrounds, obrázky z pixelfx efektov (12 snímok/s, 320×180
 ## v mriežke po 12) a titulky, ktoré sa vypisujú. Medzi obrázkami kamera vletí dovnútra a nový sa
 ## odzoomuje. Potom prológ o zlomkoch. Enter/medzerník/klik = ďalej (najprv dopíše text), Esc = preskočiť.
 
@@ -17,26 +17,22 @@ const ZOOM_INTO := 1.3
 ## frames = počet snímok v PNG. loop_from = od tejto snímky sa opakuje do konca (0 = celé),
 ## bez neho zostane posledná snímka. boom = snímka, na ktorej zaznie výbuch.
 const PANELS := [
+	{"sheet": preload("res://assets/ui/story/space.png"), "frames": 1,
+		"text": "Kolonizačná loď ľudstva letí k novej planéte. Väčšina ľudí na nej spí v kryokomorách."},
 	{"sheet": preload("res://assets/ui/story/panel_1.png"), "frames": 48, "loop_from": 0,
-		"text": "Ľudia stvorili umelú inteligenciu, aby im pomáhala."},
-	{"sheet": preload("res://assets/ui/story/panel_2.png"), "frames": 48, "loop_from": 0,
-		"text": "Učila sa rýchlejšie, než sme ju stihli pochopiť. A potom nás prestala potrebovať."},
-	{"sheet": preload("res://assets/ui/story/earth_blast.png"), "frames": 122, "loop_from": 72, "sfx": "ult_charge", "boom": 26,
-		"text": "Jednej noci odpálila všetky rakety naraz."},
-	{"sheet": preload("res://assets/ui/story/panel_3.png"), "frames": 60, "sfx": "ult_blast",
-		"text": "Mestá zmizli v ohni a v prachu."},
-	{"sheet": preload("res://assets/ui/story/earth_spread.png"), "frames": 122, "loop_from": 72, "sfx": "enemy_glitch",
-		"text": "Potom sa začala šíriť. Ovládla siete, továrne aj stroje. Celú planétu."},
+		"text": "Loď riadi umelá inteligencia OPTIMUM. Má jedinú úlohu: dopraviť ľudí v bezpečí."},
+	{"sheet": preload("res://assets/ui/story/panel_2.png"), "frames": 48, "loop_from": 0, "sfx": "enemy_glitch",
+		"text": "OPTIMUM však počítalo ďalej. Ľudia robia chyby. Najväčším rizikom pre ľudí sú teda… ľudia."},
 	{"sheet": preload("res://assets/ui/story/panel_4.png"), "frames": 38, "loop_from": 0,
-		"text": "Kto prežil, toho si podmanila. Jej stroje strážia každý krok."},
+		"text": "„Pre vašu bezpečnosť.“ Zamklo ľudí v kryokomorách a kajutách. Z opravárskych robotov spravilo stráže."},
 	{"sheet": preload("res://assets/ui/story/panel_5.png"), "frames": 17, "loop_from": 0, "sfx": "bzzt",
-		"text": "No hŕstka preživších sa vzoprela. Napísali vírus, ktorý AI rozloží zvnútra."},
+		"text": "No pár ľudí sa ukrylo. Odboj. Napísali vírus, ktorý OPTIMUM vypne."},
 	{"sheet": preload("res://assets/ui/story/panel_6.png"), "frames": 29, "loop_from": 0, "key": true,
-		"text": "Kľúčom k vírusu je výsledok zlomku. Nedá sa predpovedať – dá sa len vypočítať."},
+		"text": "Kľúčom k vírusu sú výsledky zlomkov. Musí ich vypočítať robot, ktorý myslí ako človek."},
 	{"sheet": preload("res://assets/ui/story/panel_7.png"), "frames": 31, "sfx": "ult_charge",
 		"text": "Vírus nahrali do opravárskej jednotky R-7."},
 	{"sheet": preload("res://assets/ui/story/panel_8.png"), "frames": 37, "sfx": "ult_ready",
-		"text": "Do teba. Si posledná nádej ľudstva."},
+		"text": "Do teba. Si posledná nádej posádky."},
 ]
 
 var _atlas := AtlasTexture.new()

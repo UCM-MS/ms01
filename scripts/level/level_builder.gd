@@ -27,7 +27,7 @@ const BINARY := 13
 const BEAM := 14
 const WARNING := 15
 
-## Znak steny v mape -> dlaždice od podlahy nahor
+## Znak steny v mape -> dlaždice od podlahy nahor. "O" je veľké okno (žiadna stena).
 const WALLS := {
 	"#": [PANEL, BEAM],
 	"R": [RED_STRIP, BEAM],
@@ -206,6 +206,8 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 ## `left` a `right` sú spodné rohy steny z pohľadu hráča v miestnosti.
 func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color) -> void:
 	var symbol := _char(wx, wy)
+	if symbol == "O":
+		return  # okno: bez steny, cez dieru vidno oblohu (vesmír) z Environment scény
 	var tiles: Array = WALLS.get(symbol, WALLS["#"])
 	var height := wall_tiles * cell_size
 	for level in wall_tiles:

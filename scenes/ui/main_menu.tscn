@@ -59,7 +59,7 @@ offset_bottom = 230.0
 theme_override_fonts/font = ExtResource("4_regular")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6, 0.85, 0.95, 1)
-text = "Opravárska jednotka R-7 · prepočítaj jadro stanice"
+text = "Opravárska jednotka R-7 · prepočítaj OPTIMUM"
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -182,13 +182,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Asistencia · výber z možností"
 
-[node name="ResetButton" type="Button" parent="SettingsPanel/Box"]
+[node name="Footer" type="HBoxContainer" parent="SettingsPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResetButton" type="Button" parent="SettingsPanel/Box/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "Vymazať postup"
 
-[node name="SettingsBack" type="Button" parent="SettingsPanel/Box"]
+[node name="SettingsBack" type="Button" parent="SettingsPanel/Box/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
 text = "Uložiť a späť"
