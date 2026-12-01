@@ -31,6 +31,24 @@
 		"y": 3.8,
 		"volume_db": -10.0
 	},
+	"sky": "res://assets/textures/space/nebula_sky.jpg",
+	"suction": {
+		"to": [
+			9.0,
+			2.0
+		],
+		"y": 2.5,
+		"from": [
+			[
+				5.2,
+				2.1
+			],
+			[
+				11.8,
+				3.9
+			]
+		]
+	},
 	"exit_say": "Operátorka: Platforma ťa vyvezie k prechodovej komore. Ideš von na trup lode.",
 	"intro": [
 		{
@@ -210,9 +228,8 @@
 	],
 	"enemies": {
 		"opravar": {
-			"model": "res://assets/models/repair_robot/Robot.fbx",
-			"walk": "RobotArmature|Robot_Walking",
-			"height": 2.0,
+			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
+			"height": 1.8,
 			"level": 1,
 			"tint": [
 				1.0,

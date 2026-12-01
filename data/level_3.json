@@ -2,12 +2,12 @@
 	"title": "Sčítanie 2: Trup lode",
 	"short_title": "Sčítanie 2 · Trup lode",
 	"result_title": "TRUP LODE OPRAVENÝ",
-	"par_time": 200,
+	"par_time": 90,
 	"boot_line": "R-7 · paluba na trupe lode · cieľ: opraviť tri obvody",
 	"intro": [
 		{
 			"title": "Sčítanie 2: Trup lode",
-			"text": "R-7 kráča priamo po trupe kolonizačnej lode. Po náraze sú tri obvody pokazené. V každej poistkovej skrini opravíš 5 dielov: poistky, káble alebo gombíky. Každý príklad opraví jeden diel a záber sa priblíži na skriňu. Čas nie je obmedzený a myšou sa môžeš rozhliadať doľava, doprava aj hore.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "R-7 kráča po chrbte kolonizačnej lode Erizon. Meteority prederavili trup. V každej diere sú 4 pretrhnuté káble a uniká z nej vzduch. Pri diere sa kamera nakloní priamo nad ňu: každý príklad spojí jeden kábel. Čas nie je obmedzený a do známky sa nepočíta. Keď príde útočník, kamera sa vzdiali, aby si videl R-7 zhora aj s útočníkom.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -112,71 +112,57 @@
 		"########"
 	],
 	"ship": {
-		"model": "res://assets/models/fhloston/fhloston_starliner.glb",
+		"model": "res://assets/models/erizon/programme_erizon.glb",
 		"at": [
-			7.75,
-			32.0
+			4.25,
+			5.5
 		],
-		"y": -50.5
+		"y": -15.0,
+		"scale": 2.0
 	},
-	"backdrop": [
+	"sky": "res://assets/textures/space/nebula_sky.jpg",
+	"fog": false,
+	"camera_far": 2500.0,
+	"props": [
 		{
-			"video": "res://assets/textures/space/rotating_black_hole.ogv",
+			"model": "res://assets/models/space_objects/theia_black_hole.glb",
+			"sky": true,
+			"anim": false,
 			"at": [
 				4.0,
-				-40.0
+				-170.0
 			],
-			"y": 30.0,
-			"size": [
-				220.0,
-				124.0
-			]
+			"y": 300.0,
+			"scale": 13.0,
+			"tilt": 65
 		},
 		{
-			"video": "res://assets/textures/space/colorful_galaxy.ogv",
+			"model": "res://assets/models/space_objects/theia_earthlike.glb",
+			"sky": true,
 			"at": [
-				-22.0,
-				30.0
+				-120.0,
+				-90.0
 			],
-			"y": 25.0,
-			"size": [
-				160.0,
-				90.0
-			],
-			"rot": 90
+			"y": 90.0,
+			"scale": 24.0,
+			"rot": 30
 		},
 		{
-			"image": "res://assets/textures/space/nasa_cepheus.png",
+			"model": "res://assets/models/space_objects/theia_ice_giant.glb",
+			"sky": true,
 			"at": [
-				36.0,
-				24.0
+				130.0,
+				-60.0
 			],
-			"y": 25.0,
-			"size": [
-				140.0,
-				79.0
-			],
-			"rot": -90
-		},
-		{
-			"image": "res://assets/textures/space/nasa_hercules_a.png",
-			"at": [
-				4.0,
-				96.0
-			],
-			"y": 30.0,
-			"size": [
-				180.0,
-				101.0
-			],
-			"rot": 180
+			"y": 50.0,
+			"scale": 0.35,
+			"rot": -40
 		}
 	],
 	"enemies": {
 		"opravar": {
-			"model": "res://assets/models/repair_robot/Robot.fbx",
-			"walk": "RobotArmature|Robot_Walking",
-			"height": 2.0,
+			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
+			"height": 1.8,
 			"level": 1,
 			"tint": [
 				1.0,
@@ -233,9 +219,11 @@
 			]
 		},
 		"obvod": {
-			"model": "res://scenes/enemy/fuse_box.tscn",
+			"model": "res://scenes/enemy/hull_breach.tscn",
 			"repair": true,
-			"height": 2.1,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.0,
 			"level": 1,
 			"tint": [
 				1.0,
@@ -260,15 +248,16 @@
 				3.6,
 				37.9
 			],
-			"say": "obvod 1 · pri prechodovej komore",
+			"say": "diera v trupe 1 · pri prechodovej komore",
 			"waves": [],
 			"circuit": {
 				"count": 1,
+				"checkpoint": false,
+				"refill": false,
 				"every": 8.0,
 				"first": 5.0,
 				"max": 2,
-				"free_look": true,
-				"fov": 40.0,
+				"top_view": true,
 				"repairs": [
 					{
 						"type": "obvod",
@@ -276,8 +265,8 @@
 							3.6,
 							37.9
 						],
-						"hits": 5,
-						"say": "obvod 1 · každý príklad opraví poistku, kábel alebo gombík"
+						"hits": 4,
+						"say": "diera v trupe 1 · každý príklad spojí jeden kábel"
 					}
 				],
 				"attackers": [
@@ -308,11 +297,11 @@
 						"speed": 0.6
 					}
 				],
-				"win_say": "obvod opravený · prúd tečie"
+				"win_say": "káble spojené · diera pod kontrolou"
 			}
 		},
 		{
-			"go_say": "Operátorka: Ďalší obvod je pri komíne. Kráčaj po palube.",
+			"go_say": "Operátorka: Ďalšia diera je pri komíne. Kráčaj po palube.",
 			"path": [
 				[
 					4.25,
@@ -323,15 +312,16 @@
 				4.9,
 				29.6
 			],
-			"say": "obvod 2 · pri komíne",
+			"say": "diera v trupe 2 · pri komíne",
 			"waves": [],
 			"circuit": {
 				"count": 1,
+				"checkpoint": true,
+				"refill": false,
 				"every": 8.0,
 				"first": 5.0,
 				"max": 2,
-				"free_look": true,
-				"fov": 40.0,
+				"top_view": true,
 				"repairs": [
 					{
 						"type": "obvod",
@@ -339,8 +329,8 @@
 							4.9,
 							29.6
 						],
-						"hits": 5,
-						"say": "obvod 2 · 5 príkladov"
+						"hits": 4,
+						"say": "diera v trupe 2 · 4 káble"
 					}
 				],
 				"attackers": [
@@ -349,14 +339,6 @@
 						"at": [
 							4.25,
 							22.0
-						],
-						"speed": 0.6
-					},
-					{
-						"type": "opravar",
-						"at": [
-							3.4,
-							23.0
 						],
 						"speed": 0.6
 					},
@@ -370,6 +352,14 @@
 						"speed": 0.6
 					},
 					{
+						"type": "opravar",
+						"at": [
+							3.4,
+							23.0
+						],
+						"speed": 0.6
+					},
+					{
 						"type": "meteorit",
 						"at": [
 							-4.0,
@@ -379,11 +369,11 @@
 						"speed": 0.6
 					}
 				],
-				"win_say": "obvod opravený · prúd tečie"
+				"win_say": "káble spojené · diera pod kontrolou"
 			}
 		},
 		{
-			"go_say": "Operátorka: Posledný obvod k reaktoru. Roboty idú aj zozadu.",
+			"go_say": "Operátorka: Posledná diera, káble k reaktoru. Roboty idú aj zozadu.",
 			"path": [
 				[
 					4.25,
@@ -394,15 +384,16 @@
 				3.6,
 				20.6
 			],
-			"say": "obvod 3 · vedenie k reaktoru",
+			"say": "diera v trupe 3 · káble k reaktoru",
 			"waves": [],
 			"circuit": {
 				"count": 1,
+				"checkpoint": true,
+				"refill": false,
 				"every": 8.0,
 				"first": 5.0,
 				"max": 2,
-				"free_look": true,
-				"fov": 40.0,
+				"top_view": true,
 				"repairs": [
 					{
 						"type": "obvod",
@@ -410,8 +401,8 @@
 							3.6,
 							20.6
 						],
-						"hits": 5,
-						"say": "obvod 3 · posledných 5 príkladov"
+						"hits": 4,
+						"say": "diera v trupe 3 · posledné 4 káble"
 					}
 				],
 				"attackers": [
@@ -420,14 +411,6 @@
 						"at": [
 							4.25,
 							27.0
-						],
-						"speed": 0.6
-					},
-					{
-						"type": "opravar",
-						"at": [
-							4.6,
-							17.2
 						],
 						"speed": 0.6
 					},
@@ -441,6 +424,14 @@
 						"speed": 0.6
 					},
 					{
+						"type": "opravar",
+						"at": [
+							4.6,
+							17.2
+						],
+						"speed": 0.6
+					},
+					{
 						"type": "meteorit",
 						"at": [
 							12.0,
@@ -450,7 +441,7 @@
 						"speed": 0.6
 					}
 				],
-				"win_say": "obvod opravený · prúd tečie"
+				"win_say": "káble spojené · diera pod kontrolou"
 			}
 		}
 	]

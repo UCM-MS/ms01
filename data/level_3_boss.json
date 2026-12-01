@@ -30,10 +30,28 @@
 		"y": 4.5,
 		"volume_db": -12.0
 	},
+	"suction": {
+		"to": [
+			8.0,
+			2.0
+		],
+		"y": 4.0,
+		"from": [
+			[
+				4.4,
+				2.4
+			],
+			[
+				11.6,
+				6.8
+			]
+		]
+	},
+	"sky": "res://assets/textures/space/nebula_sky.jpg",
 	"intro": [
 		{
 			"title": "Boss 3: Centrálny reaktor",
-			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Oprav jeho diely jeden po druhom, kým reaktor nevydrží.\n\nCez dieru v trupe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = ďalší cieľ. Keď opravíš všetky diely, diera sa zacelí.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Oprav jeho diely jeden po druhom, kým reaktor nevydrží.\n\nCez dieru v trupe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = ďalší cieľ. Keď opravíš všetky diely, dieru zacelí holografický štít.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -181,9 +199,8 @@
 	],
 	"enemies": {
 		"opravar": {
-			"model": "res://assets/models/repair_robot/Robot.fbx",
-			"walk": "RobotArmature|Robot_Walking",
-			"height": 2.0,
+			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
+			"height": 1.8,
 			"level": 1,
 			"tint": [
 				1.0,
@@ -413,7 +430,7 @@
 						10.0
 					]
 				},
-				"win_say": "Operátorka: Reaktor beží! Záplaty zatvárajú dieru v trupe."
+				"win_say": "Operátorka: Reaktor beží! Holografický štít zatvára dieru v trupe."
 			}
 		}
 	]
