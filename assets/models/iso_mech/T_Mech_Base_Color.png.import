@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://16xqg6k82y54"
-path="res://.godot/imported/observation_deck.png-4588d0e5a6ae7db189397912c4dfb343.ctex"
+uid="uid://bw4m0ujalo71i"
+path="res://.godot/imported/T_Mech_Base_Color.png-ebc6ab2f1820d985019ec9672bf372d6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/space/observation_deck.png"
-dest_files=["res://.godot/imported/observation_deck.png-4588d0e5a6ae7db189397912c4dfb343.ctex"]
+source_file="res://assets/models/iso_mech/T_Mech_Base_Color.png"
+dest_files=["res://.godot/imported/T_Mech_Base_Color.png-ebc6ab2f1820d985019ec9672bf372d6.ctex"]
 
 [params]
 

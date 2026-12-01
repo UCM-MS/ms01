@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d0470hl7y5byk"
-path="res://.godot/imported/frame_heavy.glb-a2e1c6ba79e350e5adb4a21cd296948d.scn"
+uid="uid://cl16vd21ca6y8"
+path="res://.godot/imported/SK_ISO_Mech.fbx-95a2742799539f549f6768d86855de8d.scn"
 
 [deps]
 
-source_file="res://assets/models/liftline/frame_heavy.glb"
-dest_files=["res://.godot/imported/frame_heavy.glb-a2e1c6ba79e350e5adb4a21cd296948d.scn"]
+source_file="res://assets/models/iso_mech/SK_ISO_Mech.fbx"
+dest_files=["res://.godot/imported/SK_ISO_Mech.fbx-95a2742799539f549f6768d86855de8d.scn"]
 
 [params]
 
@@ -30,7 +30,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=false
+animation/trimming=true
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -38,5 +38,7 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-gltf/naming_version=2
-gltf/embedded_image_handling=1
+fbx/importer=0
+fbx/allow_geometry_helper_nodes=false
+fbx/embedded_image_handling=1
+fbx/naming_version=2
