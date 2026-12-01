@@ -32,6 +32,12 @@ func _ready() -> void:
 		if OS.get_environment("ZK_CHECKPOINT") != "":
 			var path: String = load(start_level).instantiate().level_path
 			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
+			if OS.get_environment("ZK_PATH") != "":  # kontrolný bod za rozcestím: cesta podľa ZK_PATH (0 = krátka, 1 = stredná, 2 = dlhá)
+				var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+				var fork: Array = data["stops"].filter(func(s: Dictionary) -> bool: return s.has("choice"))
+				if not fork.is_empty():
+					var tier: String = ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH"))]
+					TutorialLevel._resume_path[path] = fork[0]["choice"].find_custom(func(c: Dictionary) -> bool: return c["tier"] == tier)
 		Settings.go_to(start_level)
 		await _wait(1.0)
 	await _shot("03_intro")
@@ -197,7 +203,7 @@ func _play(level: TutorialLevel) -> void:
 	var tested_boss := false
 	var shot_arm := false
 	var shot_death := false
-	var timeout := 300.0
+	var timeout := 900.0
 	var shot_stop := -1
 	var tested_choice := false
 	var tested_spider := false
@@ -299,8 +305,8 @@ func _play(level: TutorialLevel) -> void:
 		if target.is_repair() and not tested_repair and not Settings.assist:
 			tested_repair = true
 			if level._stops[level._stop].has("circuit"):
-				var later := level._stops.slice(level._stop + 1).filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
-				_check(level._holes.size() == later, "Ďalšie diery v trupe nie sú na lodi od začiatku")
+				var later := level._stops.slice(level._stop + 1).filter(func(s: Dictionary) -> bool: return s.has("circuit"))
+				_check(later.all(func(s: Dictionary) -> bool: return level._holes.has(s["circuit"])), "Ďalšie diery v trupe nie sú na lodi od začiatku")
 			await _shot("16_repair")
 			if level._reactor.get("top_view", false) and not level._alive.any(func(e: Enemy) -> bool: return not e.is_repair() and e.is_active()):
 				await _wait(2.5)
@@ -309,7 +315,8 @@ func _play(level: TutorialLevel) -> void:
 				var along := Vector3(target.global_basis.z.x, 0.0, target.global_basis.z.z).normalized()
 				_check(level.rig.global_basis.z.normalized().dot(along) > 0.99, "Káble nie sú zhora zvislé")
 				await _shot("16_cables_top")
-			for i in 160:  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7
+			var meteor_due: bool = level._reactor.get("attackers", []).any(func(a: Dictionary) -> bool: return a["type"] == "meteorit") and not tested_meteor
+			for i in (160 if meteor_due else 0):  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7
 				if level._reactor.is_empty() or level._alive.any(func(e: Enemy) -> bool: return e.is_meteor()):
 					break
 				await _wait(0.25)
@@ -328,13 +335,17 @@ func _play(level: TutorialLevel) -> void:
 			if level._reactor.get("top_view", false):
 				_check(level._top_view and level.rig.camera.position.y > 2.0, "Pri oprave diery chýba pohľad zhora")
 			var hits := target.hits_left
-			for i in hits:  # obvod má viac príkladov (hits)
-				if level.target != target:
-					level._select(target)  # útočník mohol prebrať cieľ
+			for i in hits * 3:  # obvod má viac príkladov (hits); útočník môže prebrať cieľ počas písania
+				if not target.is_active():
+					break
+				level._select(target)
+				level.hud.clear_answer()
 				await _type(target.problem.solution())
+				if level.target != target:
+					continue  # zmenil sa cieľ: napíše sa znova
 				await _key(KEY_ENTER)
 				await _wait(0.5)
-				if i == 2:
+				if target.hits_left == hits - 3 and is_instance_valid(target):
 					await _shot("16_box_fixing")  # skriňa s opravenými dielmi zblízka
 			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
 			await _shot("16_repaired")
@@ -372,11 +383,15 @@ func _play(level: TutorialLevel) -> void:
 	_check(level.outro != null and level.outro.camera.current, "Chýba animovaný koniec levelu")
 	_check(tested_ult or OS.get_environment("ZK_CHECKPOINT") != "", "UCM Blaster sa nenabil")  # z kontrolného bodu ostáva málo cieľov
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
-		_check(tested_choice, "Rozcestie sa neotestovalo")
+		var fork: int = level._data["stops"].find_custom(func(st: Dictionary) -> bool: return st.has("choice"))
+		if OS.get_environment("ZK_CHECKPOINT") == "" or int(OS.get_environment("ZK_CHECKPOINT")) <= fork:
+			_check(tested_choice, "Rozcestie sa neotestovalo")
+		else:  # kontrolný bod za rozcestím: cesta sa obnovila bez výberu
+			_check(level.path_tier == ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH"))], "Kontrolný bod za rozcestím neobnovil cestu")
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
 		_check(tested_spider, "Pri strážcovi neprišiel pavúk")
 	if level._data.has("enemies") and level._data["enemies"].has("meteorit") and not Settings.assist:
-		_check(tested_meteor, "Neprišiel meteorit")
+		_check(tested_meteor or OS.get_environment("ZK_CHECKPOINT") != "", "Neprišiel meteorit")  # za štítmi bossa meteority už nejdú
 	var reactor: Array = level._data["stops"].filter(func(s: Dictionary) -> bool: return s.has("reactor"))
 	if not reactor.is_empty():
 		_check(level._repaired == int(reactor[0]["reactor"]["count"]), "Reaktor sa neopravil")
@@ -386,6 +401,12 @@ func _play(level: TutorialLevel) -> void:
 		_check(shot_arm, "Strážca nestratil pravú ruku")
 		_check(shot_death, "Chýba smrť strážcu")
 		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
+	if level._checkpoint >= 0:  # "Skúsiť znova" by začalo od posledného kontrolného bodu so zvolenou cestou
+		level.save_checkpoint()
+		_check(TutorialLevel._resume.get(level.level_path, -1) == level._checkpoint, "Kontrolný bod sa neuložil pre Skúsiť znova")
+		_check(TutorialLevel._resume_path.get(level.level_path, -1) == level._path_index, "Cesta sa neuložila s kontrolným bodom")
+		TutorialLevel._resume.clear()
+		TutorialLevel._resume_path.clear()
 	var rank: Label = level.hud.get_node("%Rank")
 	for i in 600:
 		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):

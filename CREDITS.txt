@@ -154,13 +154,17 @@ assets/models/smg_1311/smg_1311.glb
   SMG-1311 od Frostoise (https://sketchfab.com/3d-models/smg-1311-a3500d22c2a842dfbc275df88835afec).
   Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Kanón v pravej ruke R-7.
 
-assets/models/lowpoly_station/ (SM_Reactor_Core, SM_Fuse_Box, SM_Cable_Spool, SM_Power_Conduit)
+assets/models/lowpoly_station/SM_Power_Conduit.glb
   Low Poly Sci-Fi Station v1.0 od skozy59 (zdroj: DOPLNIŤ). Licencia: zakazuje šíriť surové súbory
-  (v hre je použitie dovolené). Úpravy: žiadne. Centrálny reaktor a opravované diely v sekcii 3.
+  (v hre je použitie dovolené). Úpravy: žiadne. Napájacie stĺpy pri uzloch štítov v reaktorovej hale.
+
+assets/models/reactor_core/scifi_reactor_core.glb
+  SciFi Reactor Core od iedalton (https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 256x256. Centrálny reaktor s tromi ramenami v boss leveli sekcie 3.
 
 assets/models/erizon/programme_erizon.glb
   Programme Erizon od nejenabinupa (Sketchfab). Licencia: CC BY-NC-ND 4.0 (nekomerčné použitie, bez úprav).
-  Úpravy: žiadne. Kolonizačná loď, po ktorej chrbte R-7 kráča v sekcii 3 (v hre zväčšená 2x).
+  Úpravy: žiadne. Kolonizačná loď, po ktorej chrbte R-7 kráča v sekcii 3 (v hre zväčšená 6x).
 
 assets/models/space_objects/ (theia_black_hole, theia_earthlike, theia_ice_giant .glb)
   Theia Prime F - The Black Hole, Theia Prime D - Habitable Earth-like World, Theia Prime G - Frozen Ice Giant
