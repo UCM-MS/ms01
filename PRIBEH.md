@@ -115,14 +115,17 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   ale má ľahšie príklady (rovnaký menovateľ).
 - **Opakovanie · Kryosklad:** rad kryokomôr, jednotky a prvé pavúky. Operátorka: „Ľudia
   v komorách sú v poriadku.“
-- **Level · Kryopaluba:** vyhliadka s veľkým skleneným oknom do vesmíru (prstencová planéta,
-  planéta podobná Zemi, mesiac a hviezda). Tu je rozcestie: hráč sa voľne rozhliada myšou alebo
-  šípkami a klikne na jednu z troch ciest k výťahu. Krátka (2 zastávky), stredná (3) a dlhá (4,
-  najviac robotov aj ťažkých). Každá cesta má vlastný časový limit; hodnotenie P je len na dlhej.
-- **Boss · Strážca kryokomôr:** ťažký mech (LIFTLINE `frame_heavy`). A/W/D mieri na ruky a trup,
+- **Level · Kryopaluba:** z kajút ide R-7 dlhou vyhliadkovou galériou so sklenenou stenou po ľavej
+  ruke; za sklom sa točí čierna diera (video) na hviezdnej oblohe. Na konci galérie je vysoké
+  rozcestie pri okne a cesty sa delia napravo: hráč sa voľne rozhliada myšou alebo šípkami a klikne
+  na jednu z troch ciest k výťahu. Stredná (3 zastávky, cez údržbu), krátka (2, rovno cez sklad
+  komôr) a dlhá (4, reaktorový okruh, najviac robotov aj ťažkých). Každá cesta má vlastný časový
+  limit; hodnotenie P je len na dlhej.
+- **Boss · Strážca kryokomôr:** štvornohý bojový mech s dvoma pármi diel. A/W/D mieri na ľavé delá, trup
+  a pravé delá,
   S na najbližšieho pavúka. Z bočných šácht stále lezú pavúky, hráč ich musí odháňať a zároveň
   bojovať so strážcom. Strážca nabíja energetickú guľu; keď hráč včas porovná červené zlomky,
-  nabíjanie preruší, inak výboj zasiahne a vezme článok. Nabíja aj bez rúk, vtedy z hrude.
+  nabíjanie preruší, inak výboj zasiahne a vezme článok. Nabíja aj bez diel, vtedy z trupu.
   **Časť kľúča 2/6.**
 
 ## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán

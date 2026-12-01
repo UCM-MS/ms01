@@ -254,7 +254,7 @@ func _play(level: TutorialLevel) -> void:
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
-			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5:
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5 					and not _other_close(level, target):
 				await _wait(0.2)
 			await _shot("05_enemy_close")
 			if Settings.assist:
@@ -273,7 +273,7 @@ func _play(level: TutorialLevel) -> void:
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
 		if target.height > 2.5 and not shot_heavy and not target is BossPart:
-			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0:
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0 					and not _other_close(level, target) and not level._finished:
 				await _wait(0.2)
 			shot_heavy = true
 			await _shot("09_heavy")
@@ -333,6 +333,8 @@ func _play(level: TutorialLevel) -> void:
 func _test_choice(level: TutorialLevel) -> void:
 	await _wait(1.3)  # R-7 sa najprv otočí k oknu
 	await _shot("14_window")
+	var videos := level.builder.find_children("*", "VideoStreamPlayer", true, false)
+	_check(videos.is_empty() or (videos[0].is_playing() and videos[0].stream_position > 0.5), "Video za oknom nehrá")
 	_check(level.rig.free_look and level.target == null, "Na rozcestí nie je voľný pohľad")
 	_check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "Na rozcestí nie je zachytená myš")
 	var yaw := level.rig.rotation.y
@@ -342,7 +344,8 @@ func _test_choice(level: TutorialLevel) -> void:
 	await _wait(0.2)
 	_check(not is_equal_approx(level.rig.rotation.y, yaw), "Myš neotočila pohľad")
 	await _shot("14_window_left")
-	var index := int(OS.get_environment("ZK_PATH")) if OS.get_environment("ZK_PATH") != "" else 2
+	var tier: String = ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH")) if OS.get_environment("ZK_PATH") != "" else 2]
+	var index := level._choices.find_custom(func(c: Dictionary) -> bool: return c["tier"] == tier)
 	var choice: Dictionary = level._choices[index]
 	level.rig.face(level.builder.to_world(choice["sign"], 1.6))
 	level.rig._pitch = 0.0
@@ -449,6 +452,12 @@ func _hold(keycode: Key, seconds: float) -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	await get_tree().process_frame
+
+
+## Iný robot je skoro pri hráčovi: čakanie na snímku by stálo článok batérie.
+func _other_close(level: TutorialLevel, target: Node3D) -> bool:
+	return level._alive.any(func(e: Node3D) -> bool:
+		return e != target and e.global_position.distance_to(level.rig.global_position) < Enemy.REACH + 3.0)
 
 
 func _key(keycode: Key) -> void:

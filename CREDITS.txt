@@ -50,11 +50,9 @@ assets/ui/story/stars_far.png, nebula.png, dust.png, stars_near.png
   Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie).
   Úpravy: premenované; paralaxa vesmíru v príbehu.
 
-assets/ui/story/planet_spin.png, assets/textures/space/observation_deck.png (planéty)
-  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x); v observation_deck.png planet-gasblue,
-  planet-terran a planet-moon (4x, jeden snímok).
+assets/ui/story/planet_spin.png
+  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x).
   Licencia: použitie v hrách áno, redistribúcia samotných súborov nie. Úpravy: premenované; nová planéta v príbehu.
-  V observation_deck.png zmenšené metódou najbližšieho suseda (246, 120 a 48 px) a vložené do panorámy.
 
 assets/ui/story/ship.png
   Transtellar (voxelová loď, MagicaVoxel; autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
@@ -76,11 +74,15 @@ assets/vfx/energy_beams_fx/01_cyan_lance/
   energy_beams_fx, efekt 01_cyan_lance. Licencia: MIT, Copyright (c) 2026.
   Úpravy: bez preview.png; výstrel R-7 a UCM Blastera (scripts/player/player_rig.gd).
 
-assets/textures/space/ringed_gas_giant.png, observation_deck.png
-  space_spheremaps, ringed_gas_giant_planet a blue_nebulae_1 (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
-  Úpravy: zmenšené z 8192x4096 na 2048x1024 a zosvetlené (gama). Obloha za oknom lode.
-  observation_deck.png: blue_nebulae_1 zmenšené na 2048x1024, vložené planéty z Cozy Space Backdrops
-  (pozri vyššie) a vlastná nakreslená hviezda. Výhľad z pozorovacej paluby.
+assets/textures/space/ringed_gas_giant.png, starfield_4k.png
+  space_spheremaps, ringed_gas_giant_planet a plain_starfield_1 (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: ringed_gas_giant zmenšené z 8192x4096 na 2048x1024 a zosvetlené (gama), obloha za oknom lode;
+  starfield_4k zmenšené na 4096x2048, hviezdna obloha za vyhliadkovou galériou kryopaluby.
+
+assets/textures/space/black_hole.ogv
+  Video čiernej diery black-hole.3840x2160.mp4 (autor, URL a licencia: DOPLNIŤ).
+  Úpravy: prevedené z 3840x2160 HEVC 60 fps na Theora 1024x576 30 fps bez zvuku;
+  hrá v slučke za sklom kryopaluby (scripts/level/level_builder.gd, assets/shaders/backdrop.gdshader).
 
 assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audio/sfx/arcade_over.wav
   Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
@@ -109,11 +111,11 @@ assets/models/cyber_bots/bot_spider_scout.glb, bot_spider_scout_64.png
   Licencia: "Permitted for commercial & personal games" (použitie v hrách áno, redistribúciu balík nerieši).
   Úpravy: žiadne; skin tactical_slate. Pavúčí robot Spider Scout (animácie Idle, Walk, Attack, Death).
 
-assets/models/liftline/frame_heavy.glb
-  LIFTLINE Mech Squad Vol.01, model frame_heavy, od Donovan (URL: DOPLNIŤ, balík neobsahuje odkaz).
-  Licencia: Mech Squad Vol.01 Commercial Game Asset License 1.0 (použitie v hrách áno, redistribúcia
-  zdrojových súborov nie, ani vo verejnom repozitári).
-  Úpravy: žiadne; ťažký mech ako boss.
+assets/models/iso_mech/SK_ISO_Mech.fbx, T_Mech_Base_Color.png, T_Mech_Emissive.png, iso_mech_anims.res
+  Retro Underwater Assets (Freebies), štvornohý mech SK_ISO_Mech s animáciou A_ISO_Mech_Idle_01
+  (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: textúry zmenšené z 2048x2048 na 1024 (farba) a 512 (svietenie); animácia pokoja uložená ako
+  AnimationLibrary s cestami k vlastnej kostre; LOD1 skryté. Strážca kryokomôr (boss sekcie 2).
 
 assets/models/megakit/
   Modular SciFi MegaKit (Standard) od Quaternius (https://quaternius.com). Licencia: CC0.
