@@ -136,16 +136,18 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 
 - **Učivo:** sčítanie zlomkov. **Zatiaľ zástupné príklady:** roboty majú krátenie, meteority
   a opravované diely porovnávanie alebo krátenie (sčítanie príde neskôr).
-- **Nové:** **meteorová pištoľ** – na meteority strieľa pištoľ, na roboty kanón; zbraň sa
+- **Nové:** **plazmová puška** – na meteority strieľa puška, na roboty kanón; zbraň sa
   vymení sama podľa cieľa. **Opravársky robot** (Quaternius Animated Robot, zástupný model).
   **Pokazené diely** (spoj, kábel, vedenie) iskria a správna odpoveď ich opraví namiesto výbuchu.
 - **1 · Náraz:** level začne otrasom: do lode narazil meteorit. Svieti len tmavé červené núdzové
   svetlo, točia sa majáky a ticho húka siréna, loď ide na záložnom systéme. R-7 si v zbrojnici
-  vezme meteorovú pištoľ, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
+  vezme plazmovú pušku, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
   a platforma ho vyvezie k prechodovej komore.
-- **2 · Trup lode:** R-7 je vonku na trupe, okolo vesmír s čiernou dierou, galaxiami a
-  obrázkami NASA, pod ním kolonizačná loď. Opravuje spoje a káble, strieľa meteority a roboty.
-  Na konci ho kamera obletí.
+- **2 · Trup lode:** R-7 kráča priamo po trupe kolonizačnej lode (model Fhloston starliner),
+  okolo vesmír s čiernou dierou, galaxiou a obrázkami NASA. Opraví tri obvody; každý má
+  5 príkladov bez časového limitu. Pri oprave sa záber rozšíri (FOV) a R-7 sa môže rozhliadať
+  myšou doľava, doprava aj hore. Medzitým po ňom idú roboty a letia meteority (Tab = prepnúť
+  na nepriateľa). Na konci ho kamera obletí.
 - **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore. R-7 opraví 6 dielov
   reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
   pred reaktorom nabije batériu. Keď je reaktor opravený, tri kovové záplaty zacelia dieru

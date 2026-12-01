@@ -256,6 +256,10 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("13_boss_explosion")
 			await _wait(0.5)
 			await _shot("13_boss_explosion_2")
+		if tested_repair and level.target != null and level.target.is_repair():
+			var foes := level._alive.filter(func(e: Enemy) -> bool: return not e.is_repair())
+			if not foes.is_empty():
+				level._select(foes[0])  # hráč prepne Tabom na útočníka, ktorý ide po ňom
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -290,14 +294,36 @@ func _play(level: TutorialLevel) -> void:
 		if target.is_meteor() and not tested_meteor:
 			tested_meteor = true
 			await _wait(0.4)
-			_check(level.rig.meteor_mode and level.rig.meteor_arm.visible, "Na meteorit sa nezdvihla meteorová pištoľ")
+			_check(level.rig.meteor_mode and level.rig.meteor_arm.visible, "Na meteorit sa nezdvihla plazmová puška")
 			await _shot("16_meteor_gun")
 		if target.is_repair() and not tested_repair and not Settings.assist:
 			tested_repair = true
 			await _shot("16_repair")
-			await _type(target.problem.solution())
-			await _key(KEY_ENTER)
-			await _wait(0.8)
+			for i in 80:  # pri obvode počkaj na útočníka (meteorit), ktorý ide po R-7
+				if level._reactor.is_empty() or level._alive.any(func(e: Enemy) -> bool: return e.is_meteor()):
+					break
+				await _wait(0.25)
+			var meteors := level._alive.filter(func(e: Enemy) -> bool: return e.is_meteor())
+			if not meteors.is_empty():  # Tab na meteorit: zdvihne sa plazmová puška
+				level._select(meteors[0])
+				await _wait(0.5)
+				_check(level.rig.meteor_mode and not level.rig.free_look, "Na meteorit sa nezdvihla puška alebo zostalo voľné rozhliadanie")
+				tested_meteor = true
+				await _shot("16_meteor_gun")
+				await _type(meteors[0].problem.solution())
+				await _key(KEY_ENTER)
+				await _wait(0.5)
+				level._select(target)
+				await _wait(0.6)
+			if level.rig.free_look:
+				_check(level.rig.camera.fov > 80.0, "Pri obvode sa nezmenilo FOV")
+			var hits := target.hits_left
+			for i in hits:  # obvod má viac príkladov (hits)
+				if level.target != target:
+					level._select(target)  # útočník mohol prebrať cieľ
+				await _type(target.problem.solution())
+				await _key(KEY_ENTER)
+				await _wait(0.5)
 			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
 			await _shot("16_repaired")
 			continue

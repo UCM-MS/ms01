@@ -2,12 +2,12 @@
 	"title": "Sčítanie 2: Trup lode",
 	"short_title": "Sčítanie 2 · Trup lode",
 	"result_title": "TRUP LODE OPRAVENÝ",
-	"par_time": 150,
-	"boot_line": "R-7 · trup lode · cieľ: opraviť spoje a káble",
+	"par_time": 200,
+	"boot_line": "R-7 · paluba na trupe lode · cieľ: opraviť tri obvody",
 	"intro": [
 		{
 			"title": "Sčítanie 2: Trup lode",
-			"text": "R-7 je vonku na trupe lode. Po náraze sú pokazené spoje, káble a vedenia. Pokazený diel iskrí: vypočítaj jeho príklad a opravíš ho.\n\nZ vesmíru letia meteority (meteorová pištoľ) a po trupe chodia opravárske roboty (kanón).\n\nZatiaľ: roboty = krátenie, meteority a diely = porovnávanie alebo krátenie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "R-7 kráča priamo po trupe kolonizačnej lode. Po náraze sú tri obvody pokazené. Každý obvod opravíš piatimi príkladmi; čas na ne nie je obmedzený a pri oprave sa môžeš rozhliadať myšou doľava, doprava aj hore.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -35,10 +35,10 @@
 	"wall_tiles": 1,
 	"kit": {
 		"floor": [
-			"Platform_DarkPlates",
+			"Platform_Metal",
+			"Platform_Metal2",
 			"Platform_3Plates",
-			"Platform_X",
-			"Platform_Metal2"
+			"Platform_X"
 		],
 		"ceiling": "Platform_DarkPlates",
 		"wall": [
@@ -50,150 +50,126 @@
 		"column": "Column_Hollow"
 	},
 	"rooms": {
-		"a": {
+		"h": {
 			"top": [
-				0.65,
-				0.75,
+				0.7,
+				0.8,
 				1.0
 			],
 			"bottom": [
-				0.25,
 				0.3,
-				0.45
+				0.35,
+				0.5
 			],
-			"open": true
-		},
-		"b": {
-			"top": [
-				0.65,
-				0.75,
-				1.0
-			],
-			"bottom": [
-				0.25,
-				0.3,
-				0.45
-			],
-			"open": true
-		},
-		"c": {
-			"top": [
-				0.65,
-				0.75,
-				1.0
-			],
-			"bottom": [
-				0.25,
-				0.3,
-				0.45
-			],
-			"open": true
-		},
-		"d": {
-			"top": [
-				0.65,
-				0.75,
-				1.0
-			],
-			"bottom": [
-				0.25,
-				0.3,
-				0.45
-			],
-			"open": true
-		},
-		"e": {
-			"top": [
-				0.65,
-				0.75,
-				1.0
-			],
-			"bottom": [
-				0.25,
-				0.3,
-				0.45
-			],
-			"open": true
+			"open": "ship"
 		}
 	},
 	"map": [
-		"##########################",
-		"#aaaaa####################",
-		"#aaaaabbbbbbbbbb##########",
-		"#aaaaa#########b##########",
-		"###############b##########",
-		"###############cccccc#####",
-		"###############cccccc#####",
-		"####################d#####",
-		"####################d#####",
-		"##################eeeee###",
-		"##################eeeee###",
-		"##########################"
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"########",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"##hhhhh#",
+		"########"
 	],
+	"ship": {
+		"model": "res://assets/models/fhloston/fhloston_starliner.glb",
+		"at": [
+			7.75,
+			32.0
+		],
+		"y": -50.5
+	},
 	"backdrop": [
 		{
 			"video": "res://assets/textures/space/rotating_black_hole.ogv",
 			"at": [
-				12.0,
-				-18.0
+				4.0,
+				-40.0
 			],
-			"y": 10.0,
+			"y": 30.0,
 			"size": [
-				112.0,
-				63.0
+				220.0,
+				124.0
 			]
 		},
 		{
 			"video": "res://assets/textures/space/colorful_galaxy.ogv",
 			"at": [
-				36.0,
-				4.0
+				-22.0,
+				30.0
 			],
-			"y": 8.0,
+			"y": 25.0,
 			"size": [
-				80.0,
-				45.0
-			],
-			"rot": -90
-		},
-		{
-			"video": "res://assets/textures/space/galaxy_wave.ogv",
-			"at": [
-				12.0,
-				26.0
-			],
-			"y": 4.0,
-			"size": [
-				96.0,
-				54.0
-			],
-			"rot": 180
-		},
-		{
-			"image": "res://assets/textures/space/nasa_cepheus.png",
-			"at": [
-				-14.0,
-				4.0
-			],
-			"y": 8.0,
-			"size": [
-				64.0,
-				36.0
+				160.0,
+				90.0
 			],
 			"rot": 90
 		},
 		{
-			"image": "res://assets/textures/space/nasa_black_hole_disk.png",
+			"image": "res://assets/textures/space/nasa_cepheus.png",
 			"at": [
-				30.0,
-				-14.0
+				36.0,
+				24.0
 			],
-			"y": 16.0,
+			"y": 25.0,
 			"size": [
-				48.0,
-				27.0
+				140.0,
+				79.0
 			],
-			"rot": -40
+			"rot": -90
+		},
+		{
+			"image": "res://assets/textures/space/nasa_hercules_a.png",
+			"at": [
+				4.0,
+				96.0
+			],
+			"y": 30.0,
+			"size": [
+				180.0,
+				101.0
+			],
+			"rot": 180
 		}
 	],
 	"enemies": {
@@ -255,273 +231,216 @@
 				0.3,
 				0.1
 			]
+		},
+		"obvod": {
+			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
+			"repair": true,
+			"height": 2.2,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
 		}
 	},
-	"props": [
-		{
-			"model": "res://assets/models/carrier/carrier.fbx",
-			"texture": "res://assets/models/carrier/carrier_Albedo_blue.png",
-			"emission": "res://assets/models/carrier/carrier_Emission.png",
-			"at": [
-				14.0,
-				6.0
-			],
-			"y": -11.0,
-			"rot": 90,
-			"scale": 6.0
-		}
-	],
 	"start": [
-		1.2,
-		2.5
+		4.25,
+		41.5
 	],
 	"stops": [
 		{
 			"path": [
 				[
-					3.0,
-					2.5
+					4.25,
+					38.6
 				]
 			],
 			"look": [
-				1.6,
-				1.4
+				3.2,
+				36.4
 			],
-			"say": "prechodová komora · pokazený spoj",
-			"waves": [
-				[
+			"say": "obvod 1 · pri prechodovej komore",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"free_look": true,
+				"fov": 95.0,
+				"repairs": [
 					{
-						"type": "spoj",
+						"type": "obvod",
 						"at": [
-							1.4,
-							1.4
-						]
+							3.2,
+							36.4
+						],
+						"hits": 5,
+						"say": "obvod 1 · 5 príkladov, rozhliadaj sa myšou"
 					}
 				],
-				[
+				"attackers": [
 					{
 						"type": "opravar",
 						"at": [
-							5.6,
-							2.5
+							4.25,
+							31.0
 						]
 					},
 					{
-						"type": "kabel",
+						"type": "meteorit",
 						"at": [
-							1.5,
-							3.4
+							-4.0,
+							34.0
 						],
-						"delay": 2.0
-					}
-				]
-			]
-		},
-		{
-			"go_say": "Operátorka: Káble pozdĺž trupu sú pretrhnuté. Pozor na meteority!",
-			"path": [
-				[
-					6.0,
-					2.5
-				],
-				[
-					10.5,
-					2.5
-				]
-			],
-			"look": [
-				10.5,
-				-3.0
-			],
-			"say": "kábelový žľab",
-			"waves": [
-				[
+						"y": 9.0
+					},
 					{
-						"type": "kabel",
+						"type": "meteorit",
 						"at": [
 							12.0,
-							2.2
-						]
-					},
-					{
-						"type": "meteorit",
-						"at": [
-							10.5,
-							-6.0
+							30.0
 						],
-						"delay": 2.0,
-						"y": 9.0
-					}
-				],
-				[
-					{
-						"type": "meteorit",
-						"at": [
-							8.5,
-							-6.0
-						],
-						"y": 8.0
-					},
-					{
-						"type": "opravar",
-						"at": [
-							15.5,
-							3.5
-						],
-						"delay": 2.0
-					}
-				],
-				[
-					{
-						"type": "vedenie",
-						"at": [
-							13.5,
-							2.6
-						]
-					},
-					{
-						"type": "meteorit",
-						"at": [
-							12.5,
-							-6.0
-						],
-						"delay": 3.0,
 						"y": 10.0
 					}
-				]
-			]
+				],
+				"win_say": "obvod opravený · prúd tečie"
+			}
 		},
 		{
-			"go_say": "Operátorka: Ďalej je rozvodňa. Roboty idú po trupe oproti tebe.",
+			"go_say": "Operátorka: Ďalší obvod je pri komíne. Kráčaj po palube.",
 			"path": [
 				[
-					15.5,
-					2.5
-				],
-				[
-					15.5,
-					5.5
-				],
-				[
-					17.0,
-					5.5
+					4.25,
+					30.4
 				]
 			],
 			"look": [
-				20.0,
-				5.5
+				5.3,
+				28.0
 			],
-			"say": "rozvodňa na trupe",
-			"waves": [
-				[
+			"say": "obvod 2 · pri komíne",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"free_look": true,
+				"fov": 95.0,
+				"repairs": [
+					{
+						"type": "obvod",
+						"at": [
+							5.3,
+							28.0
+						],
+						"hits": 5,
+						"say": "obvod 2 · 5 príkladov"
+					}
+				],
+				"attackers": [
 					{
 						"type": "opravar",
 						"at": [
-							20.5,
-							5.5
+							4.25,
+							22.0
 						]
 					},
 					{
-						"type": "spoj",
-						"at": [
-							19.5,
-							6.4
-						],
-						"delay": 2.0
-					}
-				],
-				[
-					{
-						"type": "meteorit",
-						"at": [
-							23.0,
-							0.0
-						],
-						"y": 9.0
-					},
-					{
 						"type": "opravar",
 						"at": [
-							20.5,
-							6.4
-						],
-						"delay": 2.0
+							3.4,
+							23.0
+						]
 					},
 					{
 						"type": "meteorit",
 						"at": [
-							24.0,
-							4.0
+							12.0,
+							24.0
 						],
-						"delay": 4.0,
-						"y": 8.0
+						"y": 10.0
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							-4.0,
+							22.0
+						],
+						"y": 12.0
 					}
-				]
-			]
+				],
+				"win_say": "obvod opravený · prúd tečie"
+			}
 		},
 		{
-			"go_say": "Operátorka: Posledné vedenie k reaktoru. Potom späť dnu.",
+			"go_say": "Operátorka: Posledný obvod k reaktoru. Roboty idú aj zozadu.",
 			"path": [
 				[
-					20.5,
-					5.5
-				],
-				[
-					20.5,
-					9.2
+					4.25,
+					21.4
 				]
 			],
 			"look": [
-				20.5,
-				13.0
+				3.2,
+				19.0
 			],
-			"say": "vedenie k reaktoru",
-			"waves": [
-				[
+			"say": "obvod 3 · vedenie k reaktoru",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"free_look": true,
+				"fov": 95.0,
+				"repairs": [
 					{
-						"type": "vedenie",
+						"type": "obvod",
 						"at": [
-							22.4,
-							10.4
-						]
-					},
-					{
-						"type": "meteorit",
-						"at": [
-							20.5,
-							16.0
+							3.2,
+							19.0
 						],
-						"delay": 2.0,
-						"y": 8.0
+						"hits": 5,
+						"say": "obvod 3 · posledných 5 príkladov"
 					}
 				],
-				[
+				"attackers": [
 					{
 						"type": "opravar",
 						"at": [
-							18.6,
-							10.4
+							4.25,
+							27.0
 						]
 					},
 					{
-						"type": "kabel",
+						"type": "opravar",
 						"at": [
-							19.0,
-							10.5
-						],
-						"delay": 1.0
+							4.6,
+							17.2
+						]
 					},
 					{
 						"type": "meteorit",
 						"at": [
-							22.0,
+							-4.0,
 							16.0
 						],
-						"delay": 3.0,
+						"y": 11.0
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							12.0,
+							18.0
+						],
 						"y": 9.0
 					}
-				]
-			]
+				],
+				"win_say": "obvod opravený · prúd tečie"
+			}
 		}
 	]
 }

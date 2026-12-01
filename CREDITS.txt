@@ -146,17 +146,18 @@ assets/models/repair_robot/Robot.fbx
   Animated Robot od Quaternius (https://quaternius.itch.io/lowpoly-robot). Licencia: CC0.
   Úpravy: žiadne. Opravársky robot, nepriateľ sekcie 3 (zástupný, kým nevyberieme robota z balíka 16 robotov).
 
-assets/models/sci_fi_guns/ (Gun_Revolver.gltf, .bin, T_Guns_Batch2_BaseColor.png)
-  Sci-Fi Essentials Kit (Standard) od Quaternius (https://quaternius.com). Licencia: CC0.
-  Úpravy: odstránené odkazy na normal a ORM mapy, textúra zmenšená z 2048x2048 na 256x256. Meteorová pištoľ.
+assets/models/plasma_rifle/plasma_rifle.glb
+  Plasma Rifle od Manny Ruiz (https://sketchfab.com/3d-models/plasma-rifle-bf439e8a1f8e41888d7e94592c352807).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Plazmová puška na meteority.
 
 assets/models/lowpoly_station/ (SM_Reactor_Core, SM_Fuse_Box, SM_Cable_Spool, SM_Power_Conduit)
   Low Poly Sci-Fi Station v1.0 od skozy59 (zdroj: DOPLNIŤ). Licencia: zakazuje šíriť surové súbory
   (v hre je použitie dovolené). Úpravy: žiadne. Centrálny reaktor a opravované diely v sekcii 3.
 
-assets/models/carrier/ (carrier.fbx, carrier_Albedo_blue.png, carrier_Emission.png)
-  Vesmírna loď carrier (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
-  Úpravy: textúry TGA prevedené na PNG a zmenšené na 512x512, ostatné mapy vynechané. Kolonizačná loď v sekcii 3.
+assets/models/fhloston/fhloston_starliner.glb
+  Fhloston Paradise Luxury Starliner od Inditrion Dradnon
+  (https://sketchfab.com/3d-models/fhloston-paradise-luxury-starliner-f4105369b4064747b0ecba93d5b120cb).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Kolonizačná loď, po ktorej trupe R-7 kráča v sekcii 3.
 
 audio/sfx/siren.wav
   SCIAlrm_Not A Drill (Wet) z balíka Glitch Noises od Vladislava Zharkova (https://vladislavzh.itch.io/glitch-noises).

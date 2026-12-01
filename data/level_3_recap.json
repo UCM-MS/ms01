@@ -7,7 +7,7 @@
 	"impact": [
 		"NÁRAZ! Do lode narazil meteorit.",
 		"Hlavné napájanie: chyba · loď ide na záložnom systéme.",
-		"Operátorka: R-7, v zbrojnici je meteorová pištoľ. Vezmi ju."
+		"Operátorka: R-7, v zbrojnici je plazmová puška. Vezmi ju."
 	],
 	"alarm": {
 		"sirens": [
@@ -35,7 +35,7 @@
 	"intro": [
 		{
 			"title": "Sčítanie 1: Náraz",
-			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo a húkajú sirény. Opravárske roboty blúdia po chodbách.\n\nV zbrojnici nájdeš novú zbraň: meteorovú pištoľ. Na meteority strieľaš pištoľou, na roboty kanónom; zbraň sa vymení sama podľa cieľa.\n\nZatiaľ: roboty = krátenie, meteority = porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo a húkajú sirény. Opravárske roboty blúdia po chodbách.\n\nV zbrojnici nájdeš novú zbraň: plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom; zbraň sa vymení sama podľa cieľa.\n\nZatiaľ: roboty = krátenie, meteority = porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -359,7 +359,7 @@
 					1.6,
 					4.6
 				],
-				"say": "meteorová pištoľ získaná · na meteority sa zdvihne sama"
+				"say": "plazmová puška získaná · na meteority sa zdvihne sama"
 			},
 			"waves": [
 				[
