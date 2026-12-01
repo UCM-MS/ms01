@@ -137,22 +137,26 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 - **Učivo:** sčítanie zlomkov. **Zatiaľ zástupné príklady:** roboty majú krátenie, meteority
   a opravované diely porovnávanie alebo krátenie (sčítanie príde neskôr).
 - **Nové:** **plazmová puška** – na meteority strieľa puška, na roboty kanón; zbraň sa
-  vymení sama podľa cieľa. **Opravársky robot** (Quaternius Animated Robot, zástupný model).
+  vymení sama podľa cieľa. **Opravársky robot** (Space Maintenance Robot).
   **Pokazené diely** (spoj, kábel, vedenie) iskria a správna odpoveď ich opraví namiesto výbuchu.
 - **1 · Náraz:** level začne otrasom: do lode narazil meteorit. Svieti len tmavé červené núdzové
   svetlo, točia sa majáky a ticho húka siréna, loď ide na záložnom systéme. R-7 si v zbrojnici
   vezme plazmovú pušku, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
   a platforma ho vyvezie k prechodovej komore.
-- **2 · Trup lode:** R-7 kráča priamo po trupe kolonizačnej lode (model Fhloston starliner),
-  okolo vesmír s čiernou dierou, galaxiou a obrázkami NASA. Opraví tri poistkové skrine
-  (zvonka popálené a premáčknuté, dvierka visia otvorené). Vnútri je 5 dielov: poistky, káble
-  alebo gombíky; každý príklad opraví jeden diel a kontrolka zozelenie. Čas nie je obmedzený,
-  záber sa priblíži na skriňu a po každej oprave sa na ňu vráti; myšou sa dá rozhliadať doľava,
-  doprava aj hore. Medzitým sa pomaly blížia roboty a meteority (Tab = zamerať útočníka). Na konci ho kamera obletí.
+- **2 · Trup lode:** R-7 kráča po chrbte kolonizačnej lode Erizon k jej obrovskému prstencu;
+  nad ním je hmlovina, čierna diera a dve planéty. Meteority prederavili trup:
+  v každej z troch dier sú 4 pretrhnuté káble a uniká z nej vzduch. Každý príklad spojí
+  jeden kábel (kontrolka zozelenie), po poslednom vzduch prestane unikať. Čas nie je obmedzený a do známky
+  sa nepočíta. Diery sú na trupe od začiatku levelu. Pri diere sa kamera nakloní priamo nad ňu
+  a zvrchu vidno prerušené káble (zelený, červený, modrý, čierny), bez zbrane, príklad je vedľa diery.
+  Keď príde robot alebo meteorit, kamera sa vzdiali a ukáže R-7 zhora s útočníkom; po jeho zničení
+  sa vráti nad dieru. Roboty a meteority sa blížia pomaly
+  (Tab = zamerať útočníka). Pri 2. a 3. diere je kontrolný bod.
+  Na konci ho kamera obletí.
 - **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore. R-7 opraví 6 dielov
   reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
-  pred reaktorom nabije batériu. Keď je reaktor opravený, tri kovové záplaty zacelia dieru
-  (animovaný koniec). **Časť kľúča 3/6.**
+  pred reaktorom nabije batériu. Diera nasáva vzduch: obláčiky a úlomky letia k nej. Keď je reaktor
+  opravený, dieru od stredu zacelí holografický štít zo šesťuholníkov (animovaný koniec). **Časť kľúča 3/6.**
 - **Cutscéna – Havária (plán):** oprava trvala dlho a loď medzitým stratila kurz. Padá na
   planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
 

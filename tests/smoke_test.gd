@@ -269,7 +269,7 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong and not target is BossPart and not target.is_repair() and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
+		if not tested_wrong and not target is BossPart and not target.is_repair() and level._boss == null and level._reactor.is_empty():  # pri diere útočník dôjde k R-7 počas testu pauzy  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
@@ -298,8 +298,16 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("16_meteor_gun")
 		if target.is_repair() and not tested_repair and not Settings.assist:
 			tested_repair = true
+			if level._stops[level._stop].has("circuit"):
+				var later := level._stops.slice(level._stop + 1).filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
+				_check(level._holes.size() == later, "Ďalšie diery v trupe nie sú na lodi od začiatku")
 			await _shot("16_repair")
-			for i in 80:  # pri obvode počkaj na útočníka (meteorit), ktorý ide po R-7
+			if level._reactor.get("top_view", false) and not level._alive.any(func(e: Enemy) -> bool: return not e.is_repair() and e.is_active()):
+				await _wait(1.5)
+				var over := level.rig.camera.global_position - target.global_position
+				_check(Vector2(over.x, over.z).length() < 1.0 and over.y > 2.0, "Pri spájaní káblov kamera nie je nad dierou")
+				await _shot("16_cables_top")
+			for i in 160:  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7
 				if level._reactor.is_empty() or level._alive.any(func(e: Enemy) -> bool: return e.is_meteor()):
 					break
 				await _wait(0.25)
@@ -307,7 +315,7 @@ func _play(level: TutorialLevel) -> void:
 			if not meteors.is_empty():  # Tab na meteorit: zdvihne sa plazmová puška
 				level._select(meteors[0])
 				await _wait(0.5)
-				_check(level.rig.meteor_mode and not level.rig.free_look, "Na meteorit sa nezdvihla puška alebo zostalo voľné rozhliadanie")
+				_check(level.rig.meteor_mode, "Na meteorit sa nezdvihla puška")
 				tested_meteor = true
 				await _shot("16_meteor_gun")
 				await _type(meteors[0].problem.solution())
@@ -315,8 +323,8 @@ func _play(level: TutorialLevel) -> void:
 				await _wait(0.5)
 				level._select(target)
 				await _wait(0.6)
-			if level.rig.free_look:
-				_check(level.rig.camera.fov < 60.0, "Pri obvode sa záber nepriblížil na skriňu")
+			if level._reactor.get("top_view", false):
+				_check(level._top_view and level.rig.camera.position.y > 2.0, "Pri oprave diery chýba pohľad zhora")
 			var hits := target.hits_left
 			for i in hits:  # obvod má viac príkladov (hits)
 				if level.target != target:
@@ -329,7 +337,7 @@ func _play(level: TutorialLevel) -> void:
 			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
 			await _shot("16_repaired")
 			continue
-		if target.height > 2.5 and not shot_heavy and not target is BossPart:
+		if target.height > 2.5 and not shot_heavy and not target is BossPart and not target.is_repair():
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0 					and not _other_close(level, target) and not level._finished:
 				await _wait(0.2)
 			shot_heavy = true
@@ -360,7 +368,7 @@ func _play(level: TutorialLevel) -> void:
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(level.outro != null and level.outro.camera.current, "Chýba animovaný koniec levelu")
-	_check(tested_ult, "UCM Blaster sa nenabil")
+	_check(tested_ult or OS.get_environment("ZK_CHECKPOINT") != "", "UCM Blaster sa nenabil")  # z kontrolného bodu ostáva málo cieľov
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
 		_check(tested_choice, "Rozcestie sa neotestovalo")
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
