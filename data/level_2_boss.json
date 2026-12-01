@@ -7,7 +7,7 @@
 	"intro": [
 		{
 			"title": "Boss 2: Strážca kryokomôr",
-			"text": "Hlavnú kryohalu stráži štvornohý bojový mech. Kým s ním bojuješ, z bočných šácht lezú pavúky. Odháňaj ich, inak ťa dobehnú.\n\nStrážca: A = ľavé delá, W = trup, D = pravé delá, S = najbližší pavúk. Keď strážca nabíja výboj, porovnaj červené zlomky včas a nabíjanie prerušíš. Inak výboj zasiahne a stratíš článok.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Hlavnú kryohalu stráži štvornohý bojový mech. Súboj má tri kolá a každé má dve časti.\n\n1. Z bočných šácht vylezú pavúky. Zlikviduj všetky, inak ťa dobehnú (S = najbližší pavúk).\n2. Strážca nabíja veľký výboj. Porovnaj červené zlomky včas a nabíjanie prerušíš: výboj mu utrhne ľavé alebo pravé delá, v poslednom kole zničí trup. Ak nestihneš, výboj zasiahne a stratíš článok.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					3,
@@ -444,7 +444,7 @@
 				8.5,
 				15
 			],
-			"say": "STRÁŽCA KRYOKOMÔR · A ľavé delá · W trup · D pravé delá · S pavúk",
+			"say": "STRÁŽCA KRYOKOMÔR · zlikviduj pavúky, potom preruš nabíjanie",
 			"waves": [],
 			"boss": {
 				"at": [
@@ -456,13 +456,14 @@
 				"kind": "compare",
 				"level": 2,
 				"parry_level": 1,
-				"attack_every": 9.0,
 				"charge": true,
+				"phases": true,
+				"charge_time": 0.8,
 				"spiders": {
 					"type": "pavuk",
-					"every": 7.0,
-					"max": 3,
-					"first": 16.0,
+					"count": 3,
+					"gap": 1.5,
+					"first": 4.0,
 					"at": [
 						[
 							4.2,
@@ -482,8 +483,9 @@
 						]
 					]
 				},
-				"attack_say": "strážca nabíja výboj! porovnaj zlomky a preruš ho",
-				"stop_say": "nabíjanie prerušené",
+				"wave_say": "pavúky zo šácht! zlikviduj všetky",
+				"attack_say": "strážca nabíja veľký výboj! porovnaj zlomky a preruš ho",
+				"stop_say": "nabíjanie prerušené · výboj zasiahol strážcu",
 				"hit_say": "výboj zasiahol! článok batérie stratený",
 				"win_say": "Operátorka: Strážca kryokomôr padol. Druhá časť kľúča je tvoja."
 			}
