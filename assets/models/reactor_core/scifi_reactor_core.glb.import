@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d3jbsq27jls6s"
-path="res://.godot/imported/SM_Fuse_Box.glb-c08b6ba5cbcd1908e0502c41340f1b97.scn"
+uid="uid://ddq70rgog7jq8"
+path="res://.godot/imported/scifi_reactor_core.glb-1dcaead8672be35403d99c1f311d3ae6.scn"
 
 [deps]
 
-source_file="res://assets/models/lowpoly_station/SM_Fuse_Box.glb"
-dest_files=["res://.godot/imported/SM_Fuse_Box.glb-c08b6ba5cbcd1908e0502c41340f1b97.scn"]
+source_file="res://assets/models/reactor_core/scifi_reactor_core.glb"
+dest_files=["res://.godot/imported/scifi_reactor_core.glb-1dcaead8672be35403d99c1f311d3ae6.scn"]
 
 [params]
 
