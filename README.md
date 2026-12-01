@@ -72,5 +72,5 @@ godot --path . res://tests/smoke_test.tscn
 ## Licencie
 
 Model UCM Blastera má licenciu CC BY 4.0, autora treba uviesť v hre aj pri odovzdaní.
-Všetky zdroje sú v [CREDITS.txt](CREDITS.txt). Model robota vygeneroval tím, pri ňom ešte treba
-doplniť názov použitého generátora.
+Všetky zdroje sú v [CREDITS.txt](CREDITS.txt). Robota tím nakreslil v Pixel Studio a na 3D model
+ho previedol nástrojom TRELLIS.
