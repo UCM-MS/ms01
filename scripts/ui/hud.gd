@@ -35,6 +35,9 @@ var _ult_ready := false
 var _message_tween: Tween
 var _sheet_frames: Dictionary = {}
 var _wheel := AnswerWheel.new()
+## Rozcestie: [tabuľa, bod v 3D] pre každú cestu a zameriavač v strede obrazovky.
+var _paths: Array = []
+var _crosshair: Label = null
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -451,7 +454,55 @@ func _toggle_pause() -> void:
 	_wheel.visible = Settings.assist and not paused and not _result_open
 	_answer_box.visible = _answer.enabled and not paused
 	if get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # pri rozhliadaní na rozcestí je myš zachytená
 		%ResumeButton.grab_focus()
+
+
+## Tabule ciest na rozcestí: `paths` = [{"point": Vector3, "title": String, "info": String}].
+func show_paths(paths: Array) -> void:
+	for path: Dictionary in paths:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.01, 0.01, 0.02, 0.88)
+		style.set_content_margin_all(10)
+		var board := PanelContainer.new()
+		board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		board.add_theme_stylebox_override("panel", style)
+		var text := Label.new()
+		text.text = "%s\n%s" % [path["title"], path["info"]]
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.add_theme_font_size_override("font_size", 18)
+		board.add_child(text)
+		_tags_layer.add_child(board)
+		_paths.append([board, path["point"]])
+	_crosshair = Label.new()
+	_crosshair.text = "+"
+	_crosshair.add_theme_font_size_override("font_size", 34)
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_crosshair)
+	highlight_path(-1)
+
+
+## Zvýrazní cestu pod zameriavačom (-1 = žiadna).
+func highlight_path(index: int) -> void:
+	for i in _paths.size():
+		var board: PanelContainer = _paths[i][0]
+		var on := i == index
+		var style := board.get_theme_stylebox("panel") as StyleBoxFlat
+		style.border_color = EnemyTag.TARGET if on else EnemyTag.IDLE
+		style.set_border_width_all(3 if on else 1)
+		board.get_child(0).add_theme_color_override("font_color", EnemyTag.TARGET if on else EnemyTag.IDLE.lightened(0.3))
+		board.modulate.a = 1.0 if on else 0.8
+	if _crosshair != null:
+		_crosshair.add_theme_color_override("font_color", EnemyTag.TARGET if index >= 0 else Color(1, 1, 1, 0.7))
+
+
+func hide_paths() -> void:
+	for path: Array in _paths:
+		path[0].queue_free()
+	_paths.clear()
+	if _crosshair != null:
+		_crosshair.queue_free()
+		_crosshair = null
 
 
 func _place_tags() -> void:
@@ -459,6 +510,12 @@ func _place_tags() -> void:
 		return
 	var view := camera.get_viewport().get_visible_rect().size
 	var to_hud := _root.size / view
+	for path: Array in _paths:
+		var board: PanelContainer = path[0]
+		board.visible = not camera.is_position_behind(path[1])
+		board.position = camera.unproject_position(path[1]) * to_hud - board.size / 2.0
+	if _crosshair != null:
+		_crosshair.position = (_root.size - _crosshair.size) / 2.0
 	for enemy: Enemy in _tags:
 		var tag: EnemyTag = _tags[enemy]
 		var head := enemy.head_position()
