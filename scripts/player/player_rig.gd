@@ -106,6 +106,15 @@ func aim_at(point: Vector3) -> void:
 	camera.rotation.x = _pitch
 
 
+## Plynule otoč pohľad na bod (po oprave dielu sa záber vráti na poistkovú skriňu).
+func turn_to(point: Vector3, time := 0.4) -> void:
+	var dir := point - camera.global_position
+	var yaw := _yaw + wrapf(atan2(-dir.x, -dir.z) - _yaw, -PI, PI)
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "_yaw", yaw, time)
+	tween.parallel().tween_property(self, "_pitch", atan2(dir.y, Vector2(dir.x, dir.z).length()), time)
+
+
 func fire_at(point: Vector3) -> void:
 	_kick = 1.0
 	_shake = maxf(_shake, 0.03)

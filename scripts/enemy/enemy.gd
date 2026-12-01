@@ -24,6 +24,8 @@ var show_hint := false
 var spawn_entry: Dictionary = {}
 ## Obvod: koľko príkladov ešte treba vyriešiť, kým je opravený.
 var hits_left := 1
+## Násobok rýchlosti zo zastávky (útočníci pri obvode idú pomaly).
+var speed_scale := 1.0
 var height := 1.7
 
 var _player: Node3D
@@ -37,6 +39,8 @@ var _tint := Color(1.0, 0.1, 0.65)
 var _config: Dictionary = {}
 ## Animácia vlastného modelu (napr. pavúk); null = hlavný robot s kývaním v kóde.
 var _anim: AnimationPlayer = null
+## Vnútorný model z configu (napr. poistková skriňa s dielmi na opravu).
+var _inner: Node3D = null
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -67,12 +71,14 @@ func _ready() -> void:
 	_light.omni_range = 5.0
 	_light.position = Vector3(0, height * 0.6, 1.3)
 	add_child(_light)
-	if is_repair():
-		_light.light_color = Color(1.0, 0.35, 0.15)
+	if is_repair():  # pokazený diel: slabý prekryv a teplé svetlo, aby boli vidieť diely aj popáleniny
+		_light.light_color = Color(1.0, 0.8, 0.6)
+		_light.light_energy = 1.4
 		_overlay.set_shader_parameter("tear", 0.0)
+		_overlay.set_shader_parameter("strength", 0.04)
 	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas (meteorit letí aj nahor/nadol)
 	var distance := (_eye() - global_position).length() - REACH if is_meteor() else _flat_distance() - REACH
-	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0))
+	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0)) * speed_scale
 	_face_player()
 	_materialize()
 
@@ -82,6 +88,7 @@ func _add_custom_model() -> void:
 	_model = Node3D.new()
 	add_child(_model)
 	var inner: Node3D = load(_config["model"]).instantiate()
+	_inner = inner
 	_model.add_child(inner)
 	inner.rotation_degrees.y = float(_config.get("turn", 0.0))
 	var skin: StandardMaterial3D = null
@@ -131,7 +138,7 @@ func head_position() -> Vector3:
 
 
 func body_position() -> Vector3:
-	return global_position + Vector3.UP * (height * 0.55)
+	return global_position + Vector3.UP * (height * (0.72 if is_repair() else 0.55))
 
 
 func is_active() -> bool:
@@ -207,9 +214,16 @@ func config() -> Dictionary:
 	return _config
 
 
+## Poistková skriňa: opraví sa ďalší diel (poistka, kábel alebo gombík).
+func _fix_part() -> void:
+	if _inner != null and _inner.has_method("fix_next"):
+		_inner.fix_next()
+
+
 ## Vyriešený jeden z príkladov obvodu: iskra, záblesk a nový príklad.
 func fix_step(new_problem: SimplifyProblem) -> void:
 	problem = new_problem
+	_fix_part()
 	_zap()
 	var tween := create_tween()
 	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.8, 0.0, 0.3)
@@ -217,11 +231,12 @@ func fix_step(new_problem: SimplifyProblem) -> void:
 
 ## Opravený diel: posledná iskra, poškodenie zmizne a svetlo sa zmení na zelené. Diel zostane stáť.
 func _repaired() -> void:
+	_fix_part()
 	_zap()
 	_overlay.set_shader_parameter("flash", 1.0)
 	var tween := create_tween()
 	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 1.0, 0.0, 0.4)
-	tween.parallel().tween_method(func(v: float) -> void: _overlay.set_shader_parameter("strength", v), 0.16, 0.0, 0.4)
+	tween.parallel().tween_method(func(v: float) -> void: _overlay.set_shader_parameter("strength", v), 0.04, 0.0, 0.4)
 	tween.parallel().tween_property(_light, "light_color", Color(0.3, 1.0, 0.5), 0.4)
 
 

@@ -653,6 +653,8 @@ func _reactor_attack() -> void:
 	var attacker: Dictionary = _reactor["attackers"][_rng.randi() % _reactor["attackers"].size()]
 	_pending += 1
 	_spawn(attacker)
+	if not _reactor.has("hole"):
+		hud.log_line("pozor · %s sa blíži · Tab = zameraj" % ("meteorit" if _data["enemies"][attacker["type"]].get("fly", false) else "robot"), Color(1.0, 0.45, 0.45))
 
 
 func _on_reactor_repaired() -> void:
@@ -706,6 +708,7 @@ func _spawn(entry: Dictionary) -> void:
 	enemy.setup(_problem(config, entry), config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
 	enemy.hits_left = int(entry.get("hits", 1))
+	enemy.speed_scale = float(entry.get("speed", 1.0))
 	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	enemies_root.add_child(enemy)
@@ -782,6 +785,8 @@ func _hit(enemy: Enemy, big := false) -> void:
 	hud.add_tag(enemy)
 	hud.set_target(target)
 	hud.log_line("obvod · ešte %d %s" % [enemy.hits_left, "príklad" if enemy.hits_left == 1 else "príklady"], Color(1.0, 0.85, 0.4))
+	if rig.free_look and target == enemy:
+		rig.turn_to(enemy.body_position())  # záber sa vráti na skriňu, aby bolo vidieť opravený diel
 
 
 ## Príklad podľa configu nepriateľa ("kind", "level"; zastávka môže "level" prepísať).
