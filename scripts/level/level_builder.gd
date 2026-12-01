@@ -51,6 +51,8 @@ var _door: Array[Node3D] = []
 var _albedo := ALBEDO
 var _glass := SurfaceTool.new()
 var _glass_count := 0
+## Loď, po ktorej trupe R-7 chodí ("ship"): trojuholníky jej meshov na hľadanie výšky trupu pod bodom.
+var _hull: Array = []
 
 
 func build(data: Dictionary) -> void:
@@ -63,6 +65,8 @@ func build(data: Dictionary) -> void:
 		var room: Dictionary = data["rooms"][id]
 		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
 		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles)), "open": room.get("open", false)}
+	if data.has("ship"):
+		_add_ship(data["ship"])
 	_build_geometry(data)
 	for prop: Dictionary in data.get("props", []):
 		_add_prop(prop)
@@ -205,7 +209,36 @@ func _add_prop(prop: Dictionary) -> void:
 
 
 func to_world(cell: Array, height := 0.0) -> Vector3:
-	return Vector3(float(cell[0]) * cell_size, height, float(cell[1]) * cell_size)
+	var point := Vector3(float(cell[0]) * cell_size, height, float(cell[1]) * cell_size)
+	if not _hull.is_empty():
+		point.y += hull_height(point)  # na lodi je "height" výška nad trupom
+	return point
+
+
+## Model lode ("model", "at" = bunka, "y", "rot", "scale"); mapa levelu leží nad jeho palubou.
+func _add_ship(config: Dictionary) -> void:
+	var ship: Node3D = load(config["model"]).instantiate()
+	ship.position = Vector3(float(config["at"][0]) * cell_size, float(config.get("y", 0.0)), float(config["at"][1]) * cell_size)
+	ship.rotation_degrees.y = config.get("rot", 0.0)
+	ship.scale = Vector3.ONE * float(config.get("scale", 1.0))
+	add_child(ship)
+	for mesh: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_hull.append([mesh.global_transform, mesh.mesh.generate_triangle_mesh(), mesh.global_transform * mesh.get_aabb()])
+
+
+## Výška najvyššieho miesta trupu pod bodom (0, ak tam loď nie je).
+func hull_height(point: Vector3) -> float:
+	var best := -INF
+	for part: Array in _hull:
+		var box: AABB = part[2]
+		if point.x < box.position.x or point.x > box.end.x or point.z < box.position.z or point.z > box.end.z:
+			continue
+		var inverse := (part[0] as Transform3D).affine_inverse()
+		var hit: Dictionary = (part[1] as TriangleMesh).intersect_ray(inverse * Vector3(point.x, box.end.y + 1.0, point.z), inverse.basis * Vector3.DOWN)
+		if not hit.is_empty():
+			best = maxf(best, ((part[0] as Transform3D) * (hit["position"] as Vector3)).y)
+	return best if best > -INF else 0.0
 
 
 ## Farba svetla miestnosti v danom bode (zafarbí svetlo nepriateľov).

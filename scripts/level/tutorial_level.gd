@@ -63,7 +63,12 @@ var outro: Outro = null
 var _reactor: Dictionary = {}
 var _repaired := 0
 var _reactor_timer: Timer = null
-## Sekcia 3: siréna po náraze meteoritu; meteorová pištoľ ležiaca na zemi, kým ju R-7 nezdvihne.
+## Opravy pri obvodoch: koľko príkladov je už vyriešených a koľko ich treba ("hits" na diel).
+var _fixes := 0
+var _fixes_total := 0
+var _circuits_done := 0
+var _base_fov := 74.0
+## Sekcia 3: siréna po náraze meteoritu; plazmová puška ležiaca na zemi, kým ju R-7 nezdvihne.
 var _siren: AudioStreamPlayer = null
 var _gun_pickup: Node3D = null
 
@@ -95,7 +100,7 @@ func _ready() -> void:
 	hud.ult_requested.connect(_fire_ult)
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void:
-		if _boss != null or not _reactor.is_empty():
+		if _boss != null or _reactor.get("checkpoint", false):
 			_resume[level_path] = _stop
 		Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
@@ -105,6 +110,7 @@ func _ready() -> void:
 	_update_objective()
 	hud.show_intro(_data["intro"])
 	Audio.music("level")
+	_base_fov = rig.camera.fov
 	if _data.has("alarm"):
 		_start_alarm(_data["alarm"])
 	for stop: Dictionary in _stops.slice(resume):
@@ -164,10 +170,10 @@ func _start_alarm(config: Dictionary) -> void:
 	_siren.play()
 
 
-## Meteorová pištoľ leží na zemi a pomaly sa točí, kým ju R-7 nezdvihne.
+## Plazmová puška leží na zemi a pomaly sa točí, kým ju R-7 nezdvihne.
 func _place_gun(config: Dictionary) -> void:
 	_gun_pickup = PlayerRig.METEOR_GUN.instantiate()
-	_gun_pickup.scale = Vector3.ONE * 1.6
+	_gun_pickup.scale = Vector3.ONE * 0.3
 	_gun_pickup.position = builder.to_world(config["at"], 1.0)
 	builder.add_child(_gun_pickup)
 	var light := OmniLight3D.new()
@@ -178,18 +184,18 @@ func _place_gun(config: Dictionary) -> void:
 	_gun_pickup.create_tween().set_loops().tween_property(_gun_pickup, "rotation:y", TAU, 3.0).from(0.0)
 
 
-## R-7 zdvihne pištoľ: priletí k nemu, zmizne a hráč dostane hlášku o novej zbrani.
+## R-7 zdvihne pušku: priletí k nemu, zmizne a hráč dostane hlášku o novej zbrani.
 func _pick_up_gun(config: Dictionary) -> void:
 	if _gun_pickup == null:
 		return
 	var tween := create_tween()
 	tween.tween_property(_gun_pickup, "global_position", rig.camera.global_position, 0.5).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(_gun_pickup, "scale", Vector3.ONE * 0.3, 0.5)
+	tween.parallel().tween_property(_gun_pickup, "scale", Vector3.ONE * 0.05, 0.5)
 	await tween.finished
 	_gun_pickup.queue_free()
 	_gun_pickup = null
 	Audio.sfx("ult_ready")
-	hud.log_line(config.get("say", "meteorová pištoľ získaná"), Color(1.0, 0.75, 0.3))
+	hud.log_line(config.get("say", "plazmová puška získaná"), Color(1.0, 0.75, 0.3))
 	rig.set_meteor_mode(true)
 	await get_tree().create_timer(1.2, false).timeout
 	rig.set_meteor_mode(false)
@@ -201,6 +207,8 @@ func _process(_delta: float) -> void:
 		return
 	if target != null and is_instance_valid(target) and target.is_active():
 		rig.look_point = target.body_position()
+	if rig.free_look:  # pri obvode sa R-7 voľne rozhliada myšou
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused or _finished else Input.MOUSE_MODE_CAPTURED
 
 
 func _exit_tree() -> void:
@@ -319,7 +327,7 @@ func _correct() -> void:
 	Audio.sfx("correct")
 	rig.fire_at(target.body_position())
 	hud.show_correct()
-	target.destroy()
+	_hit(target)
 	_set_ult_charge(_ult_charge + 1)
 	if _rng.randf() < 0.2:
 		hud.log_line(BINARY_LINES[_rng.randi() % BINARY_LINES.size()], Color(0.7, 0.7, 1.0))
@@ -377,7 +385,7 @@ func _fire_ult() -> void:
 	Audio.sfx("ult_blast")
 	stats.ult_kills += 1
 	if is_instance_valid(victim) and victim.is_active():
-		victim.destroy(true)
+		_hit(victim, true)
 	_set_ult_charge(0)
 	_ult_busy = false
 
@@ -426,8 +434,8 @@ func _on_arrived() -> void:
 	if stop.has("boss"):
 		_start_boss(stop["boss"])
 		return
-	if stop.has("reactor"):
-		_start_reactor(stop["reactor"])
+	if stop.has("reactor") or stop.has("circuit"):
+		_start_reactor(stop.get("reactor", stop.get("circuit")))
 		return
 	if stop.has("choice"):
 		_start_choice(stop["choice"])
@@ -601,12 +609,18 @@ func _on_boss_defeated() -> void:
 
 ## Oprava centrálneho reaktora: diely na reaktore sa opravujú jeden po druhom ("repairs" pozícií,
 ## "count" opráv), zatiaľ čo cez dieru v trupe chodia roboty a meteority ("attackers", každých "every" s).
+## Bez "hole" je to obvod na trupe: po oprave útoky prestanú a level pokračuje ďalšou zastávkou.
 func _start_reactor(config: Dictionary) -> void:
 	_reactor = config
 	_repaired = 0
-	hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
-	_cells = MAX_CELLS
-	hud.set_cells(_cells)
+	_fixes = 0
+	_fixes_total = 0
+	for spot: Dictionary in config["repairs"].slice(0, int(config["count"])):
+		_fixes_total += int(spot.get("hits", 1))
+	if config.get("checkpoint", false):
+		hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
+		_cells = MAX_CELLS
+		hud.set_cells(_cells)
 	_update_objective()
 	_next_repair()
 	_reactor_timer = Timer.new()
@@ -626,7 +640,7 @@ func _next_repair() -> void:
 	var spot: Dictionary = spots[_repaired % spots.size()]
 	hud.log_line(spot.get("say", "oprav poškodený diel reaktora"), Color(1.0, 0.85, 0.4))
 	_pending += 1
-	_spawn({"type": spot["type"], "at": spot["at"], "y": spot.get("y", 0.0)})
+	_spawn({"type": spot["type"], "at": spot["at"], "y": spot.get("y", 0.0), "hits": spot.get("hits", 1)})
 
 
 ## Robot alebo meteorit cez dieru, kým ich nie je naraz "max" (bez opravovaného dielu).
@@ -648,14 +662,24 @@ func _on_reactor_repaired() -> void:
 		Audio.sfx("voice")
 		get_tree().create_timer(1.0, false).timeout.connect(_next_repair)
 		return
-	# Reaktor opravený: útoky prestanú, zvyšní nepriatelia zmiznú a diera v trupe sa zacelí.
+	# Opravené: útoky prestanú a zvyšní nepriatelia zmiznú.
 	_reactor_timer.stop()
+	_reactor_timer.queue_free()
+	_reactor_timer = null
 	for enemy in _alive.duplicate():
 		enemy.glitch_away()
 		_forget(enemy)
 	if _reactor.has("win_say"):
 		hud.log_line(_reactor["win_say"])
 		Audio.sfx("voice")
+	if not _reactor.has("hole"):  # obvod: pohľad späť, ďalej po trupe
+		_reactor = {}
+		_circuits_done += 1
+		_set_free_look(false)
+		_update_objective()
+		get_tree().create_timer(1.0, false).timeout.connect(_next_wave)
+		return
+	# Reaktor: diera v trupe sa zacelí.
 	var hole: Dictionary = _reactor["hole"]
 	await _start_outro().seal(builder.to_world(hole["at"], float(hole.get("y", 4.0))), Vector2(hole["size"][0], hole["size"][1]), float(hole.get("rot", 0.0)))
 	_finish(true)
@@ -678,12 +702,10 @@ func _spawn(entry: Dictionary) -> void:
 	if _finished:
 		return
 	var config: Dictionary = _data["enemies"][entry["type"]]
-	var level: int = int(entry.get("level", config.get("level", 1))) + Settings.MATH_SHIFT[Settings.difficulty]
-	level = clampi(level, 0, SimplifyProblem.LEVELS.size() - 1)
-	var problem := CompareProblem.make(level, _rng) if config.get("kind") == "compare" else SimplifyProblem.generate(level, _rng)
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
-	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))
+	enemy.setup(_problem(config, entry), config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
+	enemy.hits_left = int(entry.get("hits", 1))
 	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	enemies_root.add_child(enemy)
@@ -746,11 +768,48 @@ func _cycle_target() -> void:
 	_select(_alive[(_alive.find(target) + 1) % _alive.size()])
 
 
+## Zásah odpoveďou alebo UCM Blasterom; obvod s viac príkladmi dostane ďalší príklad namiesto opravy.
+func _hit(enemy: Enemy, big := false) -> void:
+	if enemy.is_repair() and not _reactor.is_empty():
+		_fixes += 1
+		_update_objective()
+	if enemy.hits_left <= 1:
+		enemy.destroy(big)
+		return
+	enemy.hits_left -= 1
+	enemy.fix_step(_problem(enemy.config()))
+	hud.remove_tag(enemy)
+	hud.add_tag(enemy)
+	hud.set_target(target)
+	hud.log_line("obvod · ešte %d %s" % [enemy.hits_left, "príklad" if enemy.hits_left == 1 else "príklady"], Color(1.0, 0.85, 0.4))
+
+
+## Príklad podľa configu nepriateľa ("kind", "level"; zastávka môže "level" prepísať).
+func _problem(config: Dictionary, entry: Dictionary = {}) -> SimplifyProblem:
+	var level: int = int(entry.get("level", config.get("level", 1))) + Settings.MATH_SHIFT[Settings.difficulty]
+	level = clampi(level, 0, SimplifyProblem.LEVELS.size() - 1)
+	return CompareProblem.make(level, _rng) if config.get("kind") == "compare" else SimplifyProblem.generate(level, _rng)
+
+
 func _select(enemy: Enemy) -> void:
 	target = enemy
 	hud.set_target(enemy)
 	if enemy != null and outro == null:
-		rig.set_meteor_mode(enemy.is_meteor())  # na meteority meteorová pištoľ, na roboty kanón
+		rig.set_meteor_mode(enemy.is_meteor())  # na meteority plazmová puška, na roboty kanón
+		_set_free_look(enemy.is_repair() and _reactor.get("free_look", false))
+
+
+## Pri obvode: širší záber (FOV z configu) a voľné rozhliadanie myšou doľava, doprava aj hore.
+func _set_free_look(on: bool) -> void:
+	if on == rig.free_look:
+		return
+	if on:
+		rig.aim_at(target.body_position())
+	rig.free_look = on
+	rig.free_look_keys = not Settings.assist  # pri kolese odpovedí patria šípky kolesu
+	if not on:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	create_tween().tween_property(rig.camera, "fov", float(_reactor.get("fov", 90.0)) if on else _base_fov, 0.5)
 
 
 ## `small_only`: len obyčajní nepriatelia, bez častí strážcu (kláves S na pavúky).
@@ -772,7 +831,12 @@ func _update_objective() -> void:
 		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
 		return
 	if not _reactor.is_empty():
-		hud.set_objective("%s · reaktor opravený %d / %d" % [_data.get("short_title", ""), _repaired, int(_reactor["count"])])
+		var what := "reaktor" if _reactor.has("hole") else "obvod"
+		hud.set_objective("%s · %s: opravy %d / %d" % [_data.get("short_title", ""), what, _fixes, _fixes_total])
+		return
+	var circuits := _stops.filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
+	if circuits > 0:
+		hud.set_objective("%s · opravené obvody %d / %d" % [_data.get("short_title", ""), _circuits_done, circuits])
 		return
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 

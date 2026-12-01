@@ -22,6 +22,8 @@ const REACH := 2.2
 var problem: SimplifyProblem
 var show_hint := false
 var spawn_entry: Dictionary = {}
+## Obvod: koľko príkladov ešte treba vyriešiť, kým je opravený.
+var hits_left := 1
 var height := 1.7
 
 var _player: Node3D
@@ -199,6 +201,18 @@ func _explode(big: bool) -> void:
 	tween.tween_property(_model, "scale:y", 0.0, 0.18)
 	tween.parallel().tween_property(_light, "light_energy", 0.0, 0.18)
 	tween.tween_callback(queue_free)
+
+
+func config() -> Dictionary:
+	return _config
+
+
+## Vyriešený jeden z príkladov obvodu: iskra, záblesk a nový príklad.
+func fix_step(new_problem: SimplifyProblem) -> void:
+	problem = new_problem
+	_zap()
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.8, 0.0, 0.3)
 
 
 ## Opravený diel: posledná iskra, poškodenie zmizne a svetlo sa zmení na zelené. Diel zostane stáť.

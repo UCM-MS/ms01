@@ -40,6 +40,8 @@ func _kit_cell(x: int, y: int) -> void:
 	var levels: int = _rooms[id]["tiles"]
 	var height := levels * LEVEL_HEIGHT
 	var center := Vector3((x + 0.5) * cell_size, 0, (y + 0.5) * cell_size)
+	if str(_rooms[id]["open"]) == "ship":
+		return  # paluba lode: podlahu tvorí trup modelu lode
 	_piece(_pick(kit["floor"], x, y), center, 0.0, id)
 	if _rooms[id]["open"]:  # trup lode zvonka: len podlaha a nízky okraj, bez stropu a stien
 		for edge: Array in EDGES:

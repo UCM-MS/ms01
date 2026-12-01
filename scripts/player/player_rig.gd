@@ -16,9 +16,11 @@ const RIGHT_HOME := Vector3(0.3, -0.27, -0.52)
 const LEFT_HOME := Vector3(-0.36, -0.33, -0.66)
 const LEFT_HIDDEN := Vector3(-0.42, -0.95, -0.5)
 const LANCE := preload("res://assets/vfx/energy_beams_fx/01_cyan_lance/01_cyan_lance.tscn")
-## Meteorová pištoľ (sekcia 3): v pravej ruke namiesto kanóna, keď je cieľom meteorit.
-const METEOR_GUN: PackedScene = preload("res://assets/models/sci_fi_guns/Gun_Revolver.gltf")
+## Plazmová puška (sekcia 3): v pravej ruke namiesto kanóna, keď je cieľom meteorit.
+const METEOR_GUN: PackedScene = preload("res://assets/models/plasma_rifle/plasma_rifle.glb")
 const SWAP_DROP := Vector3(0, -0.6, 0.1)
+## Natočenie modelu pušky, aby hlaveň mierila do -Z ako kamera.
+const GUN_TURN := 0.0
 
 const MOUSE_SENSITIVITY := 0.0025
 const KEY_TURN := 1.8
@@ -27,6 +29,8 @@ var is_walking := false
 var look_point: Variant = null
 ## Voľné rozhliadanie myšou a šípkami (rozcestie); dráha a look_point sa vtedy neotáčajú.
 var free_look := false
+## Šípky otáčajú pohľad aj pri voľnom rozhliadaní (vypnuté, keď šípky patria kolesu odpovedí).
+var free_look_keys := true
 
 var _path: PackedVector3Array = []
 var _yaw := 0.0
@@ -36,7 +40,7 @@ var _last_step := 0
 var _shake := 0.0
 var _kick := 0.0
 var _ult_ready := false
-## Meteorová pištoľ zdvihnutá (na meteority); 0 = kanón, 1 = pištoľ.
+## Plazmová puška zdvihnutá (na meteority); 0 = kanón, 1 = puška.
 var meteor_mode := false
 var _swap := 0.0
 var meteor_arm := Node3D.new()
@@ -56,18 +60,18 @@ func _ready() -> void:
 	left_arm.position = LEFT_HIDDEN
 	left_arm.visible = false
 	var gun: Node3D = METEOR_GUN.instantiate()
-	gun.rotation_degrees.y = -90.0  # hlaveň modelu mieri na -X, kamera pozerá na -Z
-	gun.position = Vector3(-0.02, 0.08, 0.12)
-	gun.scale = Vector3.ONE * 0.75
+	gun.rotation_degrees.y = GUN_TURN
+	gun.position = Vector3(0.02, 0.04, -0.06)
+	gun.scale = Vector3.ONE * 0.16
 	meteor_arm.add_child(gun)
-	_meteor_muzzle.position = Vector3(0, 0.07, -0.25)
+	_meteor_muzzle.position = Vector3(0.02, 0.08, -0.34)
 	meteor_arm.add_child(_meteor_muzzle)
 	meteor_arm.rotation_degrees.y = 7.0
 	meteor_arm.visible = false
 	camera.add_child(meteor_arm)
 
 
-## Kanón alebo meteorová pištoľ: zbraň sa vymení spustením jednej a zdvihnutím druhej.
+## Kanón alebo plazmová puška: zbraň sa vymení spustením jednej a zdvihnutím druhej.
 func set_meteor_mode(on: bool) -> void:
 	if on == meteor_mode:
 		return
@@ -91,6 +95,15 @@ func face(point: Vector3) -> void:
 	var dir := point - camera.global_position
 	_yaw = atan2(-dir.x, -dir.z)
 	rotation.y = _yaw
+
+
+## Okamžite pozri na bod (začiatok voľného rozhliadania pri obvode).
+func aim_at(point: Vector3) -> void:
+	var dir := point - camera.global_position
+	_yaw = atan2(-dir.x, -dir.z)
+	_pitch = atan2(dir.y, Vector2(dir.x, dir.z).length())
+	rotation.y = _yaw
+	camera.rotation.x = _pitch
 
 
 func fire_at(point: Vector3) -> void:
@@ -178,8 +191,9 @@ func _input(event: InputEvent) -> void:
 
 func _aim(delta: float) -> void:
 	if free_look:
-		_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
-		_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
+		if free_look_keys:
+			_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
+			_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
 		rotation.y = _yaw
 		camera.rotation.x = _pitch
 		return
