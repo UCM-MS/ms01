@@ -46,6 +46,18 @@ func _ready() -> void:
 	for i in level._data["intro"].size():
 		await _key(KEY_ENTER)
 		await _wait(0.2)
+	if level._data.has("impact") and OS.get_environment("ZK_CHECKPOINT") == "":  # záber zvonka: meteorit narazí do lode
+		await _wait(1.5)
+		_check(not level.rig.camera.current, "Náraz sa neukázal zvonka")
+		await _shot("18_impact_ship")
+		await _wait(1.0)
+		await _shot("18_impact_meteor")
+		await _wait(1.3)
+		await _shot("18_impact_hit")
+		await _wait(1.3)
+		await _shot("18_impact_dark")
+		await _wait(3.0)
+		_check(level.rig.camera.current, "Po zábere nárazu sa kamera nevrátila do R-7")
 	await _wait(0.6)
 	await _shot("04_walk")
 	_check(not level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď je vidieť bez nepriateľa")
