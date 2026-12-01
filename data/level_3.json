@@ -7,7 +7,7 @@
 	"intro": [
 		{
 			"title": "Sčítanie 2: Trup lode",
-			"text": "R-7 kráča priamo po trupe kolonizačnej lode. Po náraze sú tri obvody pokazené. Každý obvod opravíš piatimi príkladmi; čas na ne nie je obmedzený a pri oprave sa môžeš rozhliadať myšou doľava, doprava aj hore.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "R-7 kráča priamo po trupe kolonizačnej lode. Po náraze sú tri obvody pokazené. V každej poistkovej skrini opravíš 5 dielov: poistky, káble alebo gombíky. Každý príklad opraví jeden diel a záber sa priblíži na skriňu. Čas nie je obmedzený a myšou sa môžeš rozhliadať doľava, doprava aj hore.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -233,9 +233,9 @@
 			]
 		},
 		"obvod": {
-			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
+			"model": "res://scenes/enemy/fuse_box.tscn",
 			"repair": true,
-			"height": 2.2,
+			"height": 2.1,
 			"level": 1,
 			"tint": [
 				1.0,
@@ -257,8 +257,8 @@
 				]
 			],
 			"look": [
-				3.2,
-				36.4
+				3.6,
+				37.9
 			],
 			"say": "obvod 1 · pri prechodovej komore",
 			"waves": [],
@@ -268,16 +268,16 @@
 				"first": 5.0,
 				"max": 2,
 				"free_look": true,
-				"fov": 95.0,
+				"fov": 40.0,
 				"repairs": [
 					{
 						"type": "obvod",
 						"at": [
-							3.2,
-							36.4
+							3.6,
+							37.9
 						],
 						"hits": 5,
-						"say": "obvod 1 · 5 príkladov, rozhliadaj sa myšou"
+						"say": "obvod 1 · každý príklad opraví poistku, kábel alebo gombík"
 					}
 				],
 				"attackers": [
@@ -286,7 +286,8 @@
 						"at": [
 							4.25,
 							31.0
-						]
+						],
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -294,7 +295,8 @@
 							-4.0,
 							34.0
 						],
-						"y": 9.0
+						"y": 9.0,
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -302,7 +304,8 @@
 							12.0,
 							30.0
 						],
-						"y": 10.0
+						"y": 10.0,
+						"speed": 0.6
 					}
 				],
 				"win_say": "obvod opravený · prúd tečie"
@@ -317,8 +320,8 @@
 				]
 			],
 			"look": [
-				5.3,
-				28.0
+				4.9,
+				29.6
 			],
 			"say": "obvod 2 · pri komíne",
 			"waves": [],
@@ -328,13 +331,13 @@
 				"first": 5.0,
 				"max": 2,
 				"free_look": true,
-				"fov": 95.0,
+				"fov": 40.0,
 				"repairs": [
 					{
 						"type": "obvod",
 						"at": [
-							5.3,
-							28.0
+							4.9,
+							29.6
 						],
 						"hits": 5,
 						"say": "obvod 2 · 5 príkladov"
@@ -346,14 +349,16 @@
 						"at": [
 							4.25,
 							22.0
-						]
+						],
+						"speed": 0.6
 					},
 					{
 						"type": "opravar",
 						"at": [
 							3.4,
 							23.0
-						]
+						],
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -361,7 +366,8 @@
 							12.0,
 							24.0
 						],
-						"y": 10.0
+						"y": 10.0,
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -369,7 +375,8 @@
 							-4.0,
 							22.0
 						],
-						"y": 12.0
+						"y": 12.0,
+						"speed": 0.6
 					}
 				],
 				"win_say": "obvod opravený · prúd tečie"
@@ -384,8 +391,8 @@
 				]
 			],
 			"look": [
-				3.2,
-				19.0
+				3.6,
+				20.6
 			],
 			"say": "obvod 3 · vedenie k reaktoru",
 			"waves": [],
@@ -395,13 +402,13 @@
 				"first": 5.0,
 				"max": 2,
 				"free_look": true,
-				"fov": 95.0,
+				"fov": 40.0,
 				"repairs": [
 					{
 						"type": "obvod",
 						"at": [
-							3.2,
-							19.0
+							3.6,
+							20.6
 						],
 						"hits": 5,
 						"say": "obvod 3 · posledných 5 príkladov"
@@ -413,14 +420,16 @@
 						"at": [
 							4.25,
 							27.0
-						]
+						],
+						"speed": 0.6
 					},
 					{
 						"type": "opravar",
 						"at": [
 							4.6,
 							17.2
-						]
+						],
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -428,7 +437,8 @@
 							-4.0,
 							16.0
 						],
-						"y": 11.0
+						"y": 11.0,
+						"speed": 0.6
 					},
 					{
 						"type": "meteorit",
@@ -436,7 +446,8 @@
 							12.0,
 							18.0
 						],
-						"y": 9.0
+						"y": 9.0,
+						"speed": 0.6
 					}
 				],
 				"win_say": "obvod opravený · prúd tečie"

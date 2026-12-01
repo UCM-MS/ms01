@@ -316,7 +316,7 @@ func _play(level: TutorialLevel) -> void:
 				level._select(target)
 				await _wait(0.6)
 			if level.rig.free_look:
-				_check(level.rig.camera.fov > 80.0, "Pri obvode sa nezmenilo FOV")
+				_check(level.rig.camera.fov < 60.0, "Pri obvode sa záber nepriblížil na skriňu")
 			var hits := target.hits_left
 			for i in hits:  # obvod má viac príkladov (hits)
 				if level.target != target:
@@ -324,6 +324,8 @@ func _play(level: TutorialLevel) -> void:
 				await _type(target.problem.solution())
 				await _key(KEY_ENTER)
 				await _wait(0.5)
+				if i == 2:
+					await _shot("16_box_fixing")  # skriňa s opravenými dielmi zblízka
 			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
 			await _shot("16_repaired")
 			continue

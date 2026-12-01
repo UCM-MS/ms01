@@ -144,10 +144,11 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   vezme plazmovú pušku, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
   a platforma ho vyvezie k prechodovej komore.
 - **2 · Trup lode:** R-7 kráča priamo po trupe kolonizačnej lode (model Fhloston starliner),
-  okolo vesmír s čiernou dierou, galaxiou a obrázkami NASA. Opraví tri obvody; každý má
-  5 príkladov bez časového limitu. Pri oprave sa záber rozšíri (FOV) a R-7 sa môže rozhliadať
-  myšou doľava, doprava aj hore. Medzitým po ňom idú roboty a letia meteority (Tab = prepnúť
-  na nepriateľa). Na konci ho kamera obletí.
+  okolo vesmír s čiernou dierou, galaxiou a obrázkami NASA. Opraví tri poistkové skrine
+  (zvonka popálené a premáčknuté, dvierka visia otvorené). Vnútri je 5 dielov: poistky, káble
+  alebo gombíky; každý príklad opraví jeden diel a kontrolka zozelenie. Čas nie je obmedzený,
+  záber sa priblíži na skriňu a po každej oprave sa na ňu vráti; myšou sa dá rozhliadať doľava,
+  doprava aj hore. Medzitým sa pomaly blížia roboty a meteority (Tab = zamerať útočníka). Na konci ho kamera obletí.
 - **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore. R-7 opraví 6 dielov
   reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
   pred reaktorom nabije batériu. Keď je reaktor opravený, tri kovové záplaty zacelia dieru
