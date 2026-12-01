@@ -947,8 +947,9 @@ func _update_top_view(delta: float) -> void:
 	hud.tag_beside = fixing
 	var goal := Vector3(0, PlayerRig.EYE_HEIGHT, 0)
 	var fov := _base_fov
-	if fixing:  # nad dierou, trochu bližšie k R-7, aby sa smer pohľadu nerozkýval
-		goal = rig.to_local(target.global_position) + Vector3(0, 3.2, 0.5)
+	if fixing:  # nad dierou, kúsok k R-7 pozdĺž káblov: R-7 sa otočí v ich smere a zhora sú zvislé
+		var along := Vector3(target.global_basis.z.x, 0.0, target.global_basis.z.z).normalized()  # +Z diery mieri k R-7
+		goal = rig.to_local(target.global_position + along * 0.5 + Vector3.UP * 3.2)
 		fov = 50.0
 		rig.look_point = target.global_position
 	elif _top_view:

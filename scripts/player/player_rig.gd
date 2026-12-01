@@ -8,6 +8,9 @@ signal arrived
 const EYE_HEIGHT := 1.6
 const WALK_SPEED := 4.0
 const TURN_SPEED := 5.0
+## Kanón v pravej ruke: SMG-1311 (Frostoise, CC BY 4.0), dĺžka v metroch.
+const CANNON_SCENE: PackedScene = preload("res://assets/models/smg_1311/smg_1311.glb")
+const CANNON_LENGTH := 0.62
 const BLASTER_SCENE: PackedScene = preload("res://assets/models/ucm_blaster_9000.glb")
 ## Uzly v GLB, ktoré nie sú súčasťou zbrane (kamery z pôvodnej scény)
 const BLASTER_KEEP := "Big Fucking gun_28"
@@ -245,22 +248,22 @@ func _flash_beam(mesh: MeshInstance3D, from: Vector3, to: Vector3, time: float) 
 ## Pravá ruka: kanón poskladaný z jednoduchých tvarov vo farbách hlavného robota
 ## (čierny kov, červené a azúrové svetlá).
 func _build_cannon() -> void:
-	var dark := _metal(Color(0.035, 0.035, 0.045))
-	var mid := _metal(Color(0.1, 0.1, 0.13))
-	var red := _glow(Color(1.0, 0.16, 0.24))
-	var cyan := _glow(Color(0.15, 0.9, 1.0))
-	# predlaktie
-	_part(right_arm, _box(Vector3(0.13, 0.14, 0.5)), dark, Vector3(0, 0, 0.12))
-	_part(right_arm, _box(Vector3(0.17, 0.07, 0.24)), mid, Vector3(0, 0.08, 0.04))
-	_part(right_arm, _box(Vector3(0.014, 0.035, 0.42)), red, Vector3(0.069, 0.0, 0.1))
-	_part(right_arm, _box(Vector3(0.014, 0.035, 0.42)), red, Vector3(-0.069, 0.0, 0.1))
-	_part(right_arm, _box(Vector3(0.06, 0.018, 0.12)), cyan, Vector3(0, 0.122, 0.02))
-	# hlaveň s chladiacimi prstencami
-	_part(right_arm, _cylinder(0.05, 0.068, 0.38), dark, Vector3(0, 0.0, -0.23), Vector3(90, 0, 0))
-	for i in 3:
-		_part(right_arm, _cylinder(0.062, 0.062, 0.022), red if i == 1 else mid, Vector3(0, 0.0, -0.16 - i * 0.07), Vector3(90, 0, 0))
-	_part(right_arm, _cylinder(0.042, 0.042, 0.014), cyan, Vector3(0, 0.0, -0.42), Vector3(90, 0, 0))
-	muzzle.position = Vector3(0, 0, -0.44)
+	var gun: Node3D = CANNON_SCENE.instantiate()
+	gun.rotation_degrees.y = 180.0  # hlaveň modelu mieri na +Z, kamera pozerá do -Z
+	for copy in gun.find_children("*_low_001", "", true, false):  # GLB má vedľa aj druhú kópiu zbrane
+		if is_instance_valid(copy):  # vnorené kópie zmizli už s rodičom
+			copy.free()
+	right_arm.add_child(gun)
+	var box := AABB()
+	var first := true
+	for mesh: MeshInstance3D in gun.find_children("*", "MeshInstance3D", true, false):
+		var bounds := (right_arm.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		box = bounds if first else box.merge(bounds)
+		first = false
+	var factor := CANNON_LENGTH / maxf(box.size.z, 0.001)
+	gun.scale = Vector3.ONE * factor
+	gun.position = -box.get_center() * factor + Vector3(0, 0, -0.08)
+	muzzle.position = Vector3(0, 0.03, (box.position.z - box.get_center().z) * factor - 0.1)
 	# Hlaveň mierne natočená k stredu obrazovky
 	right_arm.scale = Vector3.ONE * 0.8
 	right_arm.rotation_degrees.y = 7.0
@@ -277,43 +280,3 @@ func _build_blaster() -> void:
 	blaster.rotation_degrees = Vector3(4, 182, -8)
 	blaster.position = Vector3(0, -0.09, 0.1)
 	left_arm.add_child(blaster)
-
-
-func _part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3, rot := Vector3.ZERO) -> void:
-	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.material_override = material
-	part.position = pos
-	part.rotation_degrees = rot
-	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(part)
-
-
-func _box(size: Vector3) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return mesh
-
-
-func _cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = top
-	mesh.bottom_radius = bottom
-	mesh.height = height
-	mesh.radial_segments = 10
-	return mesh
-
-
-func _metal(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = 0.6
-	mat.roughness = 0.45
-	return mat
-
-
-func _glow(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = color
-	return mat
