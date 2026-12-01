@@ -150,6 +150,10 @@ assets/models/plasma_rifle/plasma_rifle.glb
   Plasma Rifle od Manny Ruiz (https://sketchfab.com/3d-models/plasma-rifle-bf439e8a1f8e41888d7e94592c352807).
   Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Plazmová puška na meteority.
 
+assets/models/smg_1311/smg_1311.glb
+  SMG-1311 od Frostoise (https://sketchfab.com/3d-models/smg-1311-a3500d22c2a842dfbc275df88835afec).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Kanón v pravej ruke R-7.
+
 assets/models/lowpoly_station/ (SM_Reactor_Core, SM_Fuse_Box, SM_Cable_Spool, SM_Power_Conduit)
   Low Poly Sci-Fi Station v1.0 od skozy59 (zdroj: DOPLNIŤ). Licencia: zakazuje šíriť surové súbory
   (v hre je použitie dovolené). Úpravy: žiadne. Centrálny reaktor a opravované diely v sekcii 3.

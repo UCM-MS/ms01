@@ -303,9 +303,11 @@ func _play(level: TutorialLevel) -> void:
 				_check(level._holes.size() == later, "Ďalšie diery v trupe nie sú na lodi od začiatku")
 			await _shot("16_repair")
 			if level._reactor.get("top_view", false) and not level._alive.any(func(e: Enemy) -> bool: return not e.is_repair() and e.is_active()):
-				await _wait(1.5)
+				await _wait(2.5)
 				var over := level.rig.camera.global_position - target.global_position
 				_check(Vector2(over.x, over.z).length() < 1.0 and over.y > 2.0, "Pri spájaní káblov kamera nie je nad dierou")
+				var along := Vector3(target.global_basis.z.x, 0.0, target.global_basis.z.z).normalized()
+				_check(level.rig.global_basis.z.normalized().dot(along) > 0.99, "Káble nie sú zhora zvislé")
 				await _shot("16_cables_top")
 			for i in 160:  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7
 				if level._reactor.is_empty() or level._alive.any(func(e: Enemy) -> bool: return e.is_meteor()):
