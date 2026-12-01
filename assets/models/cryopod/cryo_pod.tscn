@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/models/cryopod/cryo_pod.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/cryopod/cryopod.glb" id="2"]
+
+[node name="CryoPod" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Pivot" type="Node3D" parent="."]
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Pod" parent="Pivot" instance=ExtResource("2")]
+position = Vector3(-1.89, 0, -1.67)
+
+[node name="Sleeper" type="Node3D" parent="Pivot/Pod"]
+position = Vector3(1.6, 0.5, 1.67)
+rotation = Vector3(0, 0, -0.3665)

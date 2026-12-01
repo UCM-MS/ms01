@@ -1,0 +1,70 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/tutorial_level.gd" id="1_level"]
+[ext_resource type="Shader" path="res://assets/shaders/pixelate.gdshader" id="2_pixel"]
+[ext_resource type="Script" path="res://scripts/level/kit_builder.gd" id="3_builder"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Texture2D" path="res://assets/textures/space/starfield_4k.png" id="6_space"]
+
+[sub_resource type="ShaderMaterial" id="pixel_material"]
+shader = ExtResource("2_pixel")
+shader_parameter/color_levels = 18.0
+shader_parameter/dither_amount = 0.55
+shader_parameter/glitch = 0.0
+
+[sub_resource type="PanoramaSkyMaterial" id="space_material"]
+panorama = ExtResource("6_space")
+
+[sub_resource type="Sky" id="space_sky"]
+sky_material = SubResource("space_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("space_sky")
+reflected_light_source = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.03, 0.06, 0.1, 1)
+fog_density = 0.012
+fog_sky_affect = 0.0
+
+[node name="Level2" type="Node"]
+script = ExtResource("1_level")
+level_path = "res://data/level_2.json"
+
+[node name="GameView" type="SubViewportContainer" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+material = SubResource("pixel_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 3
+
+[node name="SubViewport" type="SubViewport" parent="GameView"]
+handle_input_locally = false
+size = Vector2i(426, 240)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="GameView/SubViewport"]
+environment = SubResource("environment")
+
+[node name="LevelBuilder" type="Node3D" parent="GameView/SubViewport"]
+unique_name_in_owner = true
+script = ExtResource("3_builder")
+
+[node name="PlayerRig" parent="GameView/SubViewport" instance=ExtResource("4_rig")]
+unique_name_in_owner = true
+
+[node name="Enemies" type="Node3D" parent="GameView/SubViewport"]
+unique_name_in_owner = true
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+unique_name_in_owner = true

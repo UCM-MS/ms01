@@ -34,5 +34,10 @@ func accuracy() -> float:
 	return float(correct) / total if total > 0 else 1.0
 
 
+## Čas, ktorý sa nepočíta (rozhliadanie na rozcestí).
+func skip(msec: int) -> void:
+	_start_msec += msec
+
+
 func seconds() -> float:
 	return (Time.get_ticks_msec() - _start_msec) / 1000.0

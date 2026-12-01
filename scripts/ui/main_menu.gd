@@ -1,11 +1,17 @@
 extends Control
 ## Hlavné menu: hlavný robot na podstavci (v rovnakom pixelovom štýle ako hra),
-## spustenie tutoriálu a nastavenia obtiažnosti a času na odpoveď.
+## vstup do základne, zoznam misií kampane a nastavenia obtiažnosti (čas, ťažkosť príkladov).
 
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
 const STORY := "res://scenes/ui/story.tscn"
+const MATH_NAMES := {
+	Settings.Difficulty.EASY: "ľahšie",
+	Settings.Difficulty.NORMAL: "bežné",
+	Settings.Difficulty.HARD: "ťažšie",
+}
 
 var _robot: Node3D
+var _missions := VBoxContainer.new()
 
 @onready var _stage: Node3D = %Stage
 @onready var _settings: PanelContainer = %SettingsPanel
@@ -22,9 +28,11 @@ func _ready() -> void:
 	Audio.music("menu")
 	_build_stage()
 	%PlayButton.pressed.connect(_on_play)
+	%CampaignButton.pressed.connect(_open_campaign)
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
+	%ResetButton.pressed.connect(_on_reset)
 	var group := ButtonGroup.new()
 	for level: int in _difficulty_buttons:
 		var button: Button = _difficulty_buttons[level]
@@ -36,6 +44,10 @@ func _ready() -> void:
 	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
 	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
+	_missions.visible = false
+	_missions.position = Vector2(60, 250)
+	_missions.add_theme_constant_override("separation", 8)
+	add_child(_missions)
 	%PlayButton.grab_focus()
 
 
@@ -48,11 +60,52 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _settings.visible:
 		_close_settings()
+	elif event.is_action_pressed("ui_cancel") and _missions.visible:
+		_close_campaign()
 
 
 func _on_play() -> void:
 	Audio.sfx("ui_select")
-	Settings.go_to(STORY)
+	# Nová hra začína príbehom a prológom, potom už rovno základňa.
+	Campaign.lesson = Campaign.FIRST_LESSON
+	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
+
+
+## Misie kampane rovno z menu; otvorí ich lekcia sekcie a výhra predchádzajúcej misie.
+func _open_campaign() -> void:
+	Audio.sfx("ui_move")
+	for child in _missions.get_children():
+		_missions.remove_child(child)
+		child.queue_free()
+	var grid := MissionGrid.new()
+	grid.picked.connect(func(i: int) -> void: Audio.sfx("ui_select"); Settings.go_to(Campaign.MISSIONS[i]["scene"]))
+	_missions.add_child(grid)
+	var back := Button.new()
+	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	back.text = "Späť"
+	back.custom_minimum_size = Vector2(170, 0)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(_close_campaign)
+	_missions.add_child(back)
+	_missions.visible = true
+	%Buttons.visible = false
+	if not Campaign.lessons_done.has(Campaign.FIRST_LESSON):
+		_missions.add_child(_hint("Misie sa otvoria po lekcii v základni."))
+	(grid.first_open() if grid.first_open() != null else back).grab_focus()
+
+
+func _hint(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", Color(0.6, 0.85, 0.95, 0.7))
+	return label
+
+
+func _close_campaign() -> void:
+	Audio.sfx("ui_move")
+	_missions.visible = false
+	%Buttons.visible = true
+	%CampaignButton.grab_focus()
 
 
 func _open_settings() -> void:
@@ -63,6 +116,7 @@ func _open_settings() -> void:
 	%MusicSlider.set_value_no_signal(Settings.music_volume)
 	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
 	%AssistToggle.set_pressed_no_signal(Settings.assist)
+	%ResetButton.text = "Vymazať postup"
 	_settings.visible = true
 	%Buttons.visible = false
 	_difficulty_buttons[Settings.difficulty].grab_focus()
@@ -74,6 +128,18 @@ func _close_settings() -> void:
 	_settings.visible = false
 	%Buttons.visible = true
 	%SettingsButton.grab_focus()
+
+
+## Prvé stlačenie sa pýta, druhé vymaže lekcie, misie, arkádu aj návod.
+func _on_reset() -> void:
+	if %ResetButton.text == "Vymazať postup":
+		%ResetButton.text = "Naozaj? Stlač znova"
+		Audio.sfx("ui_move")
+		return
+	Campaign.reset()
+	Campaign.save_progress()
+	%ResetButton.text = "Postup vymazaný"
+	Audio.sfx("ui_select")
 
 
 func _on_difficulty(level: Settings.Difficulty) -> void:
@@ -89,7 +155,9 @@ func _on_time_changed(value: float) -> void:
 
 
 func _update_time_label() -> void:
-	_time_label.text = "Robot k tebe dôjde za %d s" % roundi(Settings.approach_time)
+	_time_label.text = "Robot k tebe dôjde za %d s
+Príklady: %s · koleso odpovedí: %d možnosti" % [
+		roundi(Settings.approach_time), MATH_NAMES[Settings.difficulty], Settings.WHEEL_CHOICES[Settings.difficulty]]
 
 
 ## Podstavec s robotom. Svetlá majú farby robota: červená sprava, azúrová zľava.

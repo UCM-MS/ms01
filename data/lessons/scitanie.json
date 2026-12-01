@@ -1,0 +1,165 @@
+[
+	{
+		"title": "Rovnaký menovateľ",
+		"text": "Keď majú zlomky rovnaký menovateľ, sčítaš len čitateľov. Menovateľ ostáva, lebo veľkosť dielikov sa nemení.",
+		"bars": [
+			[
+				5,
+				1
+			],
+			[
+				5,
+				2,
+				"red"
+			],
+			[
+				5,
+				3
+			]
+		],
+		"items": [
+			[
+				1,
+				5,
+				"cyan"
+			],
+			"+",
+			[
+				2,
+				5,
+				"red"
+			],
+			"=",
+			[
+				3,
+				5
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 2/7 + 3/7?",
+		"question": {
+			"choices": [
+				"5/14",
+				"5/7",
+				"6/7",
+				"1/7"
+			],
+			"answer": 1,
+			"hint": "Sčítaj iba čitateľov: 2 + 3. Menovateľ 7 ostáva."
+		}
+	},
+	{
+		"title": "Rôzne menovatele",
+		"text": "Polovicu a tretinu nesčítaš hneď, dieliky majú inú veľkosť. Najprv oba zlomky rozšír na spoločný menovateľ, potom sčítaj čitateľov.",
+		"bars": [
+			[
+				6,
+				3
+			],
+			[
+				6,
+				2,
+				"red"
+			],
+			[
+				6,
+				5
+			]
+		],
+		"items": [
+			[
+				1,
+				2
+			],
+			"+",
+			[
+				1,
+				3
+			],
+			"=",
+			[
+				3,
+				6,
+				"cyan"
+			],
+			"+",
+			[
+				2,
+				6,
+				"red"
+			],
+			"=",
+			[
+				5,
+				6
+			]
+		]
+	},
+	{
+		"title": "Výsledok skráť",
+		"text": "1/4 + 1/4 = 2/4. To sa dá ešte krátiť dvomi, takže výsledok je 1/2.",
+		"bars": [
+			[
+				4,
+				2
+			],
+			[
+				2,
+				1,
+				"cyan"
+			]
+		],
+		"items": [
+			[
+				1,
+				4
+			],
+			"+",
+			[
+				1,
+				4
+			],
+			"=",
+			[
+				2,
+				4
+			],
+			"=",
+			[
+				1,
+				2,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 1/2 + 1/4?",
+		"question": {
+			"choices": [
+				"2/6",
+				"3/4",
+				"2/4",
+				"1/8"
+			],
+			"answer": 1,
+			"hint": "1/2 = 2/4. Potom sčítaj 2/4 + 1/4."
+		}
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 1/3 + 1/6? Výsledok skráť.",
+		"question": {
+			"choices": [
+				"2/9",
+				"3/6",
+				"1/2",
+				"2/6"
+			],
+			"answer": 2,
+			"hint": "1/3 = 2/6, spolu 3/6. To sa dá krátiť tromi."
+		}
+	}
+]

@@ -5,6 +5,7 @@ extends PanelContainer
 
 const TARGET := Color(0.16, 0.9, 1.0)
 const IDLE := Color(0.45, 0.48, 0.55)
+const PARRY := Color(1.0, 0.3, 0.25)
 
 var enemy: Enemy
 var is_target := false:
@@ -46,8 +47,15 @@ func _ready() -> void:
 	_restyle()
 
 
+## Časti bossa majú v nadpise životy a odraz odpočet.
+func _process(_delta: float) -> void:
+	if enemy is BossPart and is_instance_valid(enemy):
+		_title.text = (enemy as BossPart).label()
+
+
 func _restyle() -> void:
-	_style.border_color = TARGET if is_target else IDLE
+	var active := PARRY if enemy is BossPart and (enemy as BossPart).part == &"parry" else TARGET
+	_style.border_color = active if is_target else IDLE
 	_style.set_border_width_all(3 if is_target else 1)
-	_title.add_theme_color_override("font_color", TARGET if is_target else IDLE)
+	_title.add_theme_color_override("font_color", active if is_target else IDLE)
 	modulate.a = 1.0 if is_target else 0.75

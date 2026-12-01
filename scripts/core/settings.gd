@@ -1,6 +1,7 @@
 extends Node
 ## Nastavenia hráča (analýza, kap. 8): obtiažnosť určuje čas, za ktorý nepriateľ
-## dôjde k hráčovi, a hráč si ho môže upraviť aj ručne. Ukladá sa do user://.
+## dôjde k hráčovi (dá sa upraviť aj ručne), aké ťažké sú príklady a koľko možností
+## má koleso odpovedí. Ukladá sa do user://.
 
 enum Difficulty { EASY, NORMAL, HARD }
 
@@ -13,6 +14,18 @@ const DEFAULT_TIMES := {
 	Difficulty.EASY: 45.0,
 	Difficulty.NORMAL: 30.0,
 	Difficulty.HARD: 20.0,
+}
+## O koľko úrovní ťažšie príklady dostane nepriateľ oproti levelu.
+const MATH_SHIFT := {
+	Difficulty.EASY: -1,
+	Difficulty.NORMAL: 0,
+	Difficulty.HARD: 1,
+}
+## Počet možností na kolese odpovedí (asistencia).
+const WHEEL_CHOICES := {
+	Difficulty.EASY: 3,
+	Difficulty.NORMAL: 4,
+	Difficulty.HARD: 5,
 }
 const MIN_TIME := 10.0
 const MAX_TIME := 90.0

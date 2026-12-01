@@ -9,6 +9,8 @@ const EMISSION: Texture2D = preload("res://assets/textures/station_emission.png"
 const ATLAS := 4
 const UV_INSET := 0.6 / 256.0
 const PROPS_DIR := "res://assets/models/psx_industrial/"
+const GLASS: Texture2D = preload("res://assets/textures/window_glass.png")
+const BACKDROP: Shader = preload("res://assets/shaders/backdrop.gdshader")
 
 const FLOOR := 0
 const GRATE := 1
@@ -27,7 +29,7 @@ const BINARY := 13
 const BEAM := 14
 const WARNING := 15
 
-## Znak steny v mape -> dlaždice od podlahy nahor
+## Znak steny v mape -> dlaždice od podlahy nahor. "O" je veľké okno (žiadna stena).
 const WALLS := {
 	"#": [PANEL, BEAM],
 	"R": [RED_STRIP, BEAM],
@@ -45,18 +47,56 @@ var cell_size := 2.0
 var wall_tiles := 2
 var _map: PackedStringArray
 var _rooms: Dictionary = {}
+var _door: Array[Node3D] = []
+var _albedo := ALBEDO
+var _glass := SurfaceTool.new()
+var _glass_count := 0
 
 
 func build(data: Dictionary) -> void:
 	cell_size = data.get("cell_size", 2.0)
 	wall_tiles = int(data.get("wall_tiles", 2))
 	_map = PackedStringArray(data["map"])
+	if data.has("albedo"):
+		_albedo = load(data["albedo"])  # iný atlas s rovnakým rozložením dlaždíc
 	for id: String in data["rooms"]:
 		var room: Dictionary = data["rooms"][id]
-		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"])}
+		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
+		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles))}
+	_build_geometry(data)
+	for prop: Dictionary in data.get("props", []):
+		_add_prop(prop)
+	if data.has("elevator"):
+		_add_door(data["elevator"])
+	if data.has("backdrop"):
+		_add_backdrop(data["backdrop"])
 
+
+## Obrovské video za oknom: plocha ďaleko vonku otočená k lodi (+Z), video hrá v slučke.
+func _add_backdrop(config: Dictionary) -> void:
+	var player := VideoStreamPlayer.new()
+	player.stream = load(config["video"])
+	player.loop = true
+	player.autoplay = true
+	player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
+	add_child(player)
+	var material := ShaderMaterial.new()
+	material.shader = BACKDROP
+	material.set_shader_parameter("video", player.get_video_texture())
+	var quad := MeshInstance3D.new()
+	quad.mesh = QuadMesh.new()
+	quad.mesh.size = Vector2(config["size"][0], config["size"][1])
+	quad.material_override = material
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	quad.position = to_world(config["at"], config.get("y", 0.0))
+	add_child(quad)
+
+
+## Steny, podlahy a stropy z dlaždíc atlasu; KitBuilder ich nahrádza modulárnymi dielmi.
+func _build_geometry(_data: Dictionary) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_glass.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for y in _map.size():
 		for x in _map[y].length():
 			if _is_floor(x, y):
@@ -66,17 +106,78 @@ func build(data: Dictionary) -> void:
 	mesh.material_override = _material()
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
-	for prop: Dictionary in data.get("props", []):
-		_add_prop(prop)
+	if _glass_count > 0:
+		_add_glass()
+
+
+## Posuvné dvere výťahu: dve krídla na hrane bunky "door", ktoré sa rozídu do stien.
+## shortcut: dvere vedú len v smere osi X (vodorovne na mape); zvislé by potrebovali otočenie.
+func _add_door(lift: Dictionary) -> void:
+	var cell: Array = lift["door"]
+	var leaf_width := float(lift.get("width", 2)) * cell_size / 2.0
+	# Kúsok za hranou bunky, aby sa otvorené krídla schovali za stenu bez blikania.
+	var origin := to_world(cell) + Vector3(0, 0, 0.05)
+	var light := light_at(origin - Vector3(0, 0, 1.0))
+	for side in 2:
+		var leaf := Node3D.new()
+		add_child(leaf)
+		leaf.position = origin + Vector3(leaf_width * (side + 0.5), 0, 0)
+		leaf.set_meta("closed_x", leaf.position.x)
+		leaf.set_meta("open_x", leaf.position.x + leaf_width * (side * 2 - 1))
+		for level in wall_tiles:
+			var mesh := QuadMesh.new()
+			mesh.size = Vector2(leaf_width, cell_size)
+			var quad := MeshInstance3D.new()
+			quad.mesh = mesh
+			quad.material_override = _tile_material(DOOR if level == 0 else BEAM, light.lerp(Color.WHITE, 0.2 * level))
+			quad.position.y = (level + 0.5) * cell_size
+			leaf.add_child(quad)
+		_door.append(leaf)
+
+
+## Priesvitné sklo okien (znak "O"), rám zafarbený svetlom miestnosti cez farbu vrcholov.
+func _add_glass() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = GLASS
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _glass.commit()
+	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mesh)
+
+
+## Otvorí alebo zatvorí dvere výťahu; počkaj na `.finished` vráteného tweenu.
+func set_door_open(open: bool, time := 0.9) -> Tween:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	for leaf in _door:
+		tween.tween_property(leaf, "position:x", leaf.get_meta("open_x" if open else "closed_x"), time)
+	return tween
+
+
+func _tile_material(tile: int, color: Color) -> StandardMaterial3D:
+	var mat := _material()
+	mat.vertex_color_use_as_albedo = false
+	mat.albedo_color = color
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.uv1_scale = Vector3(1.0, 1.0, 1.0) / ATLAS
+	mat.uv1_offset = Vector3(tile % ATLAS, tile / ATLAS, 0) / ATLAS
+	return mat
 
 
 ## Rekvizita z PSX Industrial Props (pivot dole v strede, 1 jednotka = 1 m),
 ## zafarbená svetlom miestnosti, aby nesvietila bielo v tmavej miestnosti.
 func _add_prop(prop: Dictionary) -> void:
-	var node: Node3D = load(PROPS_DIR + prop["model"] + ".glb").instantiate()
-	add_child(node)
-	node.position = to_world(prop["at"])
+	var model: String = prop["model"]  # meno z PSX Industrial Props alebo celá cesta res://
+	var node: Node3D = load(model if model.begins_with("res://") else PROPS_DIR + model + ".glb").instantiate()
+	node.position = to_world(prop["at"], prop.get("y", 0.0))  # "y" = výška, napr. monitor na stole
 	node.rotation_degrees.y = prop.get("rot", 0.0)
+	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
+	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
 	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
@@ -84,6 +185,8 @@ func _add_prop(prop: Dictionary) -> void:
 			if base is StandardMaterial3D:
 				var mat := base.duplicate() as StandardMaterial3D
 				mat.albedo_color *= light
+				mat.metallic = 0.0  # bez odrazov by kovové diely MegaKitu boli čierne
+				mat.metallic_texture = null
 				mesh.set_surface_override_material(i, mat)
 
 
@@ -101,9 +204,17 @@ func light_at(point: Vector3) -> Color:
 	return (room["top"] as Color).lerp(room["bottom"], 0.5)
 
 
+## Je bod na podlahe (aj s okrajom `radius` na všetky strany)? Na voľný pohyb v základni.
+func is_open(point: Vector3, radius := 0.0) -> bool:
+	for offset: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		if not _is_floor(floori((point.x + offset.x * radius) / cell_size), floori((point.z + offset.y * radius) / cell_size)):
+			return false
+	return true
+
+
 func _material() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ALBEDO
+	mat.albedo_texture = _albedo
 	mat.vertex_color_use_as_albedo = true
 	mat.emission_enabled = true
 	mat.emission_texture = EMISSION
@@ -118,7 +229,8 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 	var room: Dictionary = _rooms[_char(x, y)]
 	var top: Color = room["top"]
 	var bottom: Color = room["bottom"]
-	var height := wall_tiles * cell_size
+	var tiles: int = room["tiles"]
+	var height := tiles * cell_size
 	var x0 := x * cell_size
 	var x1 := x0 + cell_size
 	var z0 := y * cell_size
@@ -136,23 +248,42 @@ func _add_cell(tool: SurfaceTool, x: int, y: int) -> void:
 	_quad(tool, ceiling_tile, [Vector3(x0, height, z1), Vector3(x1, height, z1), Vector3(x1, height, z0), Vector3(x0, height, z0)],
 		[ceiling, ceiling, ceiling, ceiling], Vector3.DOWN)
 
-	if not _is_floor(x, y - 1):
-		_wall(tool, x, y - 1, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3.BACK, top, bottom)
-	if not _is_floor(x, y + 1):
-		_wall(tool, x, y + 1, Vector3(x1, 0, z1), Vector3(x0, 0, z1), Vector3.FORWARD, top, bottom)
-	if not _is_floor(x - 1, y):
-		_wall(tool, x - 1, y, Vector3(x0, 0, z1), Vector3(x0, 0, z0), Vector3.RIGHT, top, bottom)
-	if not _is_floor(x + 1, y):
-		_wall(tool, x + 1, y, Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3.LEFT, top, bottom)
+	# Stena aj tam, kde susedná miestnosť má nižší strop (schod v strope nad vchodom).
+	if _tiles(x, y - 1) < tiles:
+		_wall(tool, x, y - 1, Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3.BACK, top, bottom, tiles)
+	if _tiles(x, y + 1) < tiles:
+		_wall(tool, x, y + 1, Vector3(x1, 0, z1), Vector3(x0, 0, z1), Vector3.FORWARD, top, bottom, tiles)
+	if _tiles(x - 1, y) < tiles:
+		_wall(tool, x - 1, y, Vector3(x0, 0, z1), Vector3(x0, 0, z0), Vector3.RIGHT, top, bottom, tiles)
+	if _tiles(x + 1, y) < tiles:
+		_wall(tool, x + 1, y, Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3.LEFT, top, bottom, tiles)
 
 
 ## `left` a `right` sú spodné rohy steny z pohľadu hráča v miestnosti.
-func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color) -> void:
-	var symbol := _char(wx, wy)
+## `tiles` = výška miestnosti v dlaždiciach; pri susednej podlahe sa stena kreslí až nad jej strop.
+func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, normal: Vector3, top: Color, bottom: Color, tiles_high: int) -> void:
+	var from := _tiles(wx, wy)
+	var symbol := "#" if from > 0 else _char(wx, wy)
+	var height := tiles_high * cell_size
+	if symbol == "O":
+		# Okno: namiesto steny tabule skla v ráme, cez ne vidno oblohu (vesmír) z Environment scény.
+		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for level in tiles_high:
+			var up0 := Vector3.UP * level * cell_size
+			var up1 := up0 + Vector3.UP * cell_size
+			var corners := [left + up1, right + up1, right + up0, left + up0]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				_glass.set_color(top.lerp(Color.WHITE, 0.5))
+				_glass.set_uv(uvs[i])
+				_glass.set_normal(normal)
+				_glass.add_vertex(corners[i])
+			_glass_count += 1
+		return
 	var tiles: Array = WALLS.get(symbol, WALLS["#"])
-	var height := wall_tiles * cell_size
-	for level in wall_tiles:
+	for level in range(from, tiles_high):
 		var tile: int = tiles[mini(level, tiles.size() - 1)]
+		if level >= tiles.size():
+			tile = BEAM if level % 2 else PANEL  # vysoká stena: striedanie, nie len samé nosníky
 		if symbol == "#" and level == 0 and _hash(wx, wy) % 3 == 0:
 			tile = VENT
 		var y0 := level * cell_size
@@ -192,6 +323,11 @@ func _char(x: int, y: int) -> String:
 	if y < 0 or y >= _map.size() or x < 0 or x >= _map[y].length():
 		return "#"
 	return _map[y][x]
+
+
+## Výška stropu bunky v dlaždiciach; 0 = stena.
+func _tiles(x: int, y: int) -> int:
+	return _rooms[_char(x, y)]["tiles"] if _is_floor(x, y) else 0
 
 
 func _is_floor(x: int, y: int) -> bool:

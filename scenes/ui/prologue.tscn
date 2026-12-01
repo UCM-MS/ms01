@@ -67,7 +67,7 @@ autowrap_mode = 3
 
 [node name="Wheel" type="Control" parent="Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 134)
+custom_minimum_size = Vector2(260, 260)
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("3_wheel")

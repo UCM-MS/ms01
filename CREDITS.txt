@@ -15,20 +15,121 @@ assets/models/robot.glb
 assets/models/psx_industrial/*.glb
   PSX Industrial Props Vol. 1 od BigFatCaracal (https://bigfatcaracal.itch.io)
   Licencia: CC0 1.0 (voľné dielo)
-  Úpravy: žiadne; použitých 6 z 32 modelov (police, sudy, debny, paleta, kufrík, zábrany).
+  Úpravy: žiadne; použitých 13 z 32 modelov (police, sudy, debny, paleta, kufrík, zábrany,
+  serverový stojan, stôl, CRT monitor, skrinka, počítač, kartotéka, skladacia stolička).
   V leveli ich zafarbí svetlo miestnosti.
+
+assets/textures/homebase_albedo.png
+  Atlas základne. Podlaha, mriežka, výstražná podlaha, strop, steny a káblový panel sú
+  zmenšené základné farby (base color) z Industrial Cyberpunk 3D Tilepack od Slippers
+  (URL: DOPLNIŤ, balík neobsahuje odkaz), dielov marked_metal_walkway, grated_power_floor,
+  concrete_ceiling_tiles, reinforced_metal_wall, cable_panel a riveted_electricity_panel.
+  Licencia: CC0 1.0 (voľné dielo)
+  Úpravy: zmenšené na 64x64 px, upravený jas, vložené do atlasu stanice
+  (tools/make_homebase_atlas.py). Ostatné dlaždice sú z vlastného atlasu stanice.
+
+assets/models/mech_type3/mech_type3.glb
+  Mech Type 3 (autor, URL a licencia: DOPLNIŤ, model bol v priečinku bez licencie).
+  Úpravy: žiadne; strážca hangára (boss sekcie 1). Ruky skrýva a pri útoku dvíha skript cez kosti.
+
+assets/ui/prank/sunburst.png, crit-hit.png, impact-frame.png, firework-burst.png
+  Efekty holy/sunburst, impacts/crit-hit, impacts/impact-frame a explosions/firework-burst z pixelfx
+  (https://github.com/patch-gg/pixelfx), Copyright (c) 2026 Patch. Licencia: MIT.
+  Úpravy: vyrenderované ako listy snímok (tools/render.mjs --sheet); animácia hodnotenia P.
 
 assets/fonts/NotoSans.ttf
   Noto Sans, Google Fonts. Licencia: SIL OFL 1.1 (assets/fonts/OFL-NotoSans.txt)
 
-assets/ui/intro.png, assets/ui/story/*.png
+assets/ui/intro.png
   Efekty (slash-wipe, impact-frame, hologram, nuke, scanner, emp-blast, energy-core,
   respawn-beam, warp-in) z pixelfx (https://github.com/patch-gg/pixelfx),
   Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
 
-assets/ui/story/earth_blast.png, assets/ui/story/earth_spread.png
-  Zem: sprite sheet z Pixel Planets (Deep-Fold, https://deep-fold.itch.io/pixel-planet-generator),
-  licencia MIT. Výbuchy a šírenie AI dokreslené skriptom.
+assets/ui/story/stars_far.png, nebula.png, dust.png, stars_near.png
+  Pixel Space Backgrounds (Free Sample), scéna 01_deep_blue_void, vrstvy 1, 2, 3 a 5 v 320x180, REEBOO Labs.
+  Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie).
+  Úpravy: premenované; paralaxa vesmíru v príbehu.
 
-assets/textures, assets/ui (okrem intro.png a story/), audio
+assets/ui/story/planet_spin.png
+  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x).
+  Licencia: použitie v hrách áno, redistribúcia samotných súborov nie. Úpravy: premenované; nová planéta v príbehu.
+
+assets/ui/story/ship.png
+  Transtellar (voxelová loď, MagicaVoxel; autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: model vyrenderovaný do pixelového obrázka 150x80; kolonizačná loď v príbehu.
+
+assets/ui/story/pod.png
+  ScifiProps, Chamber (kryokomora) od 3dmodelscc0. Licencia: CC0.
+  Úpravy: model vyrenderovaný do pixelového obrázka 48x72 bez textúr skla.
+
+assets/ui/story/r7.png, r7_big.png
+  Vyrenderované z assets/models/robot.glb (pozri vyššie). Úpravy: pixelové obrázky R-7 pre príbeh.
+
+assets/vfx/pixelfx/zap_hit.png
+  Efekt lightning/zap-hit z pixelfx (https://github.com/patch-gg/pixelfx), Copyright (c) 2026 Patch,
+  Copyright (c) 2026 Hugo Duprez (Sprite Fusion). Licencia: MIT.
+  Úpravy: vyrenderovaný ako list snímok (tools/render.mjs --sheet); výboje na robotovi pred výbuchom.
+
+assets/vfx/energy_beams_fx/01_cyan_lance/
+  energy_beams_fx, efekt 01_cyan_lance. Licencia: MIT, Copyright (c) 2026.
+  Úpravy: bez preview.png; výstrel R-7 a UCM Blastera (scripts/player/player_rig.gd).
+
+assets/textures/space/ringed_gas_giant.png, starfield_4k.png
+  space_spheremaps, ringed_gas_giant_planet a plain_starfield_1 (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: ringed_gas_giant zmenšené z 8192x4096 na 2048x1024 a zosvetlené (gama), obloha za oknom lode;
+  starfield_4k zmenšené na 4096x2048, hviezdna obloha za vyhliadkovou galériou kryopaluby.
+
+assets/textures/space/black_hole.ogv
+  Video čiernej diery black-hole.3840x2160.mp4 (autor, URL a licencia: DOPLNIŤ).
+  Úpravy: prevedené z 3840x2160 HEVC 60 fps na Theora 1024x576 30 fps bez zvuku;
+  hrá v slučke za sklom kryopaluby (scripts/level/level_builder.gd, assets/shaders/backdrop.gdshader).
+
+assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audio/sfx/arcade_over.wav
+  Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Loď player_arrow a pozadia space_base, stars_far, stars_near sú v arkáde;
+  zvuky powerup_collect, player_hurt a game_over sú premenované na arcade_ok, arcade_hurt, arcade_over.
+
+assets/BinbunVFX_Vol2/ExplosionFX/ (effects/air, effects/nuke, script/, shader/), assets/BinbunVFX_Vol2/shared/script/
+  Stylized Explosion FX Free (ExplosionFXFree), BinbunVFX (Binbun3D). Licencia: CC0 1.0
+  (assets/BinbunVFX_Vol2/ExplosionFX/license.txt). Úpravy: scény prevedené z formátu Godot 4.6 na 4.5
+  (libraries v AnimationPlayer, bez UID); výbuchy strážcu po porážke.
+
+audio/sfx/explosion_boss.wav
+  Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Zvuk veľkého výbuchu strážcu.
+
+audio/sfx/explosion_large_01.wav, explosion_large_02.wav, explosion_medium_01.wav, explosion_medium_02.wav,
+audio/sfx/explosion_small_01.wav, explosion_debris.wav
+  Toolbox SFX (137 Free Game Sound Effects) od Arcade UI Forge (https://arcadeuiforge.itch.io)
+  Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
+  Úpravy: žiadne. Zvuky výbuchov strážcu.
+
+assets/models/cyber_bots/bot_spider_scout.glb, bot_spider_scout_64.png
+  Tactical Cyber-Bots (64x64 Pixel Edition), Free Starter Pack od V2KID (URL: DOPLNIŤ, balík neobsahuje odkaz).
+  Licencia: "Permitted for commercial & personal games" (použitie v hrách áno, redistribúciu balík nerieši).
+  Úpravy: žiadne; skin tactical_slate. Pavúčí robot Spider Scout (animácie Idle, Walk, Attack, Death).
+
+assets/models/iso_mech/SK_ISO_Mech.fbx, T_Mech_Base_Color.png, T_Mech_Emissive.png, iso_mech_anims.res
+  Retro Underwater Assets (Freebies), štvornohý mech SK_ISO_Mech s animáciou A_ISO_Mech_Idle_01
+  (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: textúry zmenšené z 2048x2048 na 1024 (farba) a 512 (svietenie); animácia pokoja uložená ako
+  AnimationLibrary s cestami k vlastnej kostre; LOD1 skryté. Strážca kryokomôr (boss sekcie 2).
+
+assets/models/megakit/
+  Modular SciFi MegaKit (Standard) od Quaternius (https://quaternius.com). Licencia: CC0.
+  Úpravy: iba použité diely (podlahy, steny, horné pásy, stĺpy, dvere, rekvizity, nálepka 2), textúry zmenšené
+  z 2048x2048 na 512x512 a uložené vedľa .gltf. Steny a podlahy sekcie 2 (scripts/level/kit_builder.gd).
+
+assets/models/cryopod/cryopod.glb
+  Cryopod od epilogueronin (https://sketchfab.com/3d-models/cryopod-b24a4d1c4d93489ba5ced1a45d5cfa12).
+  Licencia: CC BY 4.0. Úpravy: žiadne v súbore; v hre priehľadnosť s predprechodom hĺbky a kolonista vnútri
+  (assets/models/cryopod/cryo_pod.tscn).
+
+assets/models/colonists/ (Character_30, Character_06, Character_29_Female, Character_Female_05)
+  Characters PSX 1.2, verzie No-Rig (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: žiadne; textúra 512x512 priradená v kóde. Spiaci kolonisti v kryokomorách.
+
+assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.

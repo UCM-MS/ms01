@@ -1,0 +1,52 @@
+{
+	"title": "Základňa R-7",
+	"albedo": "res://assets/textures/homebase_albedo.png",
+	"cell_size": 2.0,
+	"wall_tiles": 2,
+	"rooms": {
+		"h": {"top": [0.7, 0.9, 1.0], "bottom": [0.26, 0.3, 0.44]},
+		"e": {"top": [1.0, 0.35, 0.4], "bottom": [0.28, 0.06, 0.1]},
+		"a": {"top": [0.3, 0.9, 1.0], "bottom": [0.06, 0.22, 0.3]},
+		"b": {"top": [0.45, 1.0, 0.55], "bottom": [0.08, 0.26, 0.14]},
+		"c": {"top": [1.0, 0.7, 0.3], "bottom": [0.3, 0.16, 0.06]},
+		"d": {"top": [1.0, 0.35, 0.8], "bottom": [0.26, 0.06, 0.22]},
+		"f": {"top": [0.5, 0.55, 1.0], "bottom": [0.1, 0.1, 0.32]},
+		"g": {"top": [1.0, 0.5, 0.25], "bottom": [0.3, 0.1, 0.06]}
+	},
+	"map": ["################", "######DDDD######", "#####CeeeeC#####", "##RMR#eeee#RMR##", "#SaaaChhhhCbbbS#", "#VaaahhhhhhbbbV#", "#SaaaMhhhhMbbbS#", "##RBR#hhhh#RBR##", "#ScccChhhhCdddS#", "#VccchhhhhhdddV#", "#ScccPhhhhPdddS#", "##RBR#hhhh#RBR##", "#SfffMhhhhMgggS#", "#VfffhhhhhhgggV#", "#SfffChhhhCgggS#", "##RMR#hhhh#RMR##", "#####ChhhhC#####", "#####WhhhhW#####", "######MMMM######", "################"],
+	"start": [8.0, 17.3],
+	"stations": [
+		{"at": [8.0, 2.45], "rot": 0, "mission": true, "name": "KAMPAŇ", "info": "výťah k misiám"},
+		{"at": [2.45, 13.5], "rot": 90, "lesson": "res://data/prologue.json", "name": "ZÁKLADY", "info": "čo je zlomok, krátenie", "topic": "zaklady"},
+		{"at": [3.5, 12.45], "rot": 0, "practice": "zaklady", "needs": "res://data/prologue.json", "name": "PRAX", "info": "generátor príkladov · krátenie"},
+		{"at": [3.5, 14.55], "rot": 180, "arcade": "zaklady", "needs": "res://data/prologue.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · krátenie"},
+		{"at": [13.55, 13.5], "rot": -90, "lesson": "res://data/lessons/porovnavanie.json", "name": "POROVNÁVANIE", "info": "rozširovanie a porovnávanie", "topic": "porovnavanie"},
+		{"at": [12.5, 12.45], "rot": 0, "practice": "porovnavanie", "needs": "res://data/lessons/porovnavanie.json", "name": "PRAX", "info": "generátor príkladov · porovnávanie"},
+		{"at": [12.5, 14.55], "rot": 180, "arcade": "porovnavanie", "needs": "res://data/lessons/porovnavanie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · porovnávanie"},
+		{"at": [2.45, 9.5], "rot": 90, "lesson": "res://data/lessons/scitanie.json", "name": "SČÍTANIE", "info": "sčítanie zlomkov", "topic": "scitanie"},
+		{"at": [3.5, 8.45], "rot": 0, "practice": "scitanie", "needs": "res://data/lessons/scitanie.json", "name": "PRAX", "info": "generátor príkladov · sčítanie"},
+		{"at": [3.5, 10.55], "rot": 180, "arcade": "scitanie", "needs": "res://data/lessons/scitanie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · sčítanie"},
+		{"at": [13.55, 9.5], "rot": -90, "lesson": "res://data/lessons/odcitanie.json", "name": "ODČÍTANIE", "info": "odčítanie zlomkov", "topic": "odcitanie"},
+		{"at": [12.5, 8.45], "rot": 0, "practice": "odcitanie", "needs": "res://data/lessons/odcitanie.json", "name": "PRAX", "info": "generátor príkladov · odčítanie"},
+		{"at": [12.5, 10.55], "rot": 180, "arcade": "odcitanie", "needs": "res://data/lessons/odcitanie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · odčítanie"},
+		{"at": [2.45, 5.5], "rot": 90, "lesson": "res://data/lessons/nasobenie.json", "name": "NÁSOBENIE", "info": "násobenie zlomkov", "topic": "nasobenie"},
+		{"at": [3.5, 4.45], "rot": 0, "practice": "nasobenie", "needs": "res://data/lessons/nasobenie.json", "name": "PRAX", "info": "generátor príkladov · násobenie"},
+		{"at": [3.5, 6.55], "rot": 180, "arcade": "nasobenie", "needs": "res://data/lessons/nasobenie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · násobenie"},
+		{"at": [13.55, 5.5], "rot": -90, "lesson": "res://data/lessons/delenie.json", "name": "DELENIE", "info": "delenie zlomkov", "topic": "delenie"},
+		{"at": [12.5, 4.45], "rot": 0, "practice": "delenie", "needs": "res://data/lessons/delenie.json", "name": "PRAX", "info": "generátor príkladov · delenie"},
+		{"at": [12.5, 6.55], "rot": 180, "arcade": "delenie", "needs": "res://data/lessons/delenie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · delenie"}
+	],
+	"props": [
+		{"model": "server_rack", "at": [6.3, 2.3], "rot": 0, "r": 0.5},
+		{"model": "server_rack", "at": [9.7, 2.3], "rot": 0, "r": 0.5},
+		{"model": "filing_cabinet", "at": [6.3, 16.3], "rot": 90},
+		{"model": "metal_locker", "at": [9.7, 16.4], "rot": -90},
+		{"model": "metal_locker", "at": [9.7, 16.9], "rot": -90, "secret": true},
+		{"model": "oil_barrel_rust", "at": [6.3, 7.4]},
+		{"model": "oil_barrel_rust", "at": [6.55, 7.7]},
+		{"model": "wooden_crate", "at": [9.6, 7.5], "rot": 12},
+		{"model": "toolbox_red", "at": [6.4, 11.5], "rot": 30},
+		{"model": "metal_shelf", "at": [9.75, 11.5], "rot": -90, "r": 0.7},
+		{"model": "folding_chair", "at": [6.4, 15.4], "rot": 70}
+	]
+}

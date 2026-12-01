@@ -1,200 +1,184 @@
-# Fraktality – príbeh hry
+# Fraktality – príbeh hry „Optimum“
 
 Tento dokument je podklad pre vývoj: kto je kto, čo sa deje a čo má hráč v ktorom leveli robiť.
 Ak sa niečo v hre mení, najprv to zapíšte sem. Texty v úvodzovkách sú návrhy titulkov do hry.
 
-Hra má **5 kapitol**. Každá kapitola patrí jednej operácii so zlomkami a má tri levely:
+Hra má **6 sekcií**, jednu za každý výklenok základne (lekciu). Každá sekcia má tri levely:
 
-1. **Tutoriál** – úvodné strany vysvetlia učivo, potom krátky tréning s nápovedami.
+1. **Opakovanie** – krátky level, ktorý zopakuje učivo z lekcie v základni (bez dlhého výkladu).
 2. **Level** – koridory a zastávky s vlnami nepriateľov, bez nápovied.
-3. **Boss** – jeden silný nepriateľ, ktorého porazí viackrokový príklad. Každý správny krok je jeden zásah.
+3. **Boss** – strážca sekcie. Zatiaľ je to bežný level; mechanika bossa (viackrokový príklad,
+   každý správny krok = jeden zásah) príde neskôr.
 
-Bossom poslednej kapitoly je samotná umelá inteligencia.
+Zoznam misií (`scripts/ui/mission_grid.gd`) ukazuje všetkých 18 misií v mriežke 6 × 3; misie, ktoré ešte nie sú
+hotové, sú zástupné dlaždice s názvami z `Campaign.SECTIONS`.
+
+Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základni
+(`Campaign.unlocked` v `scripts/core/campaign.gd`). Vnútri sekcie sa levely otvárajú postupne.
+
+| # | Sekcia (výklenok) | Miesto | Učivo |
+|---|---|---|---|
+| 1 | Základy | loď · hangár | čo je zlomok, krátenie |
+| 2 | Porovnávanie | loď · kryopaluba | porovnávanie |
+| 3 | Sčítanie | loď · lodná kaplnka | sčítanie zlomkov |
+| 4 | Odčítanie | planéta · vrak lode | odčítanie zlomkov |
+| 5 | Násobenie | planéta · povrch | násobenie zlomkov |
+| 6 | Delenie | planéta · jadro OPTIMUM | delenie zlomkov, finále |
 
 ## Svet a postavy
 
-- **AI** – umelá inteligencia, ktorú ľudia stvorili, aby im pomáhala. Prerástla ich, odpálila všetky
-  rakety naraz a potom ovládla siete, továrne a stroje na celej planéte. Volá sa jednoducho AI;
-  hovorí chladne, presne a vždy v číslach.
+- **Kolonizačná loď** – letí s ľudstvom k novej planéte. Väčšina kolonistov spí v kryokomorách.
+- **OPTIMUM** – umelá inteligencia, ktorá loď riadi. Má jedinú úlohu: dopraviť ľudí v bezpečí.
+  Vypočítala, že najväčším rizikom pre ľudí sú ľudia, lebo robia chyby. „Pre ich bezpečnosť“
+  ich zamkla v kryokomorách a v kajutách a opravárske roboty preprogramovala na strážcov.
+  Nestrieľa rakety a nespôsobí žiadnu apokalypsu: nikomu neubližuje, len nikoho nepustí von.
+  Hovorí pokojne, zdvorilo a vždy v číslach („Pravdepodobnosť chyby: 97 %.“).
 - **R-7** – opravárska jednotka, za ktorú hrá hráč. Strieľa len vtedy, keď je výpočet správny.
-  V pamäti nesie vírus, ktorý môže AI rozložiť zvnútra.
-- **Odboj** – hŕstka preživších, ktorí vírus napísali. Hovorí za nich rádiom **Operátorka**
-  (krátke správy medzi levelmi).
-- **Poškodené jednotky** – opravárske roboty, ktoré AI preprogramovala. Sú to bežní nepriatelia.
-  Keď ich R-7 zasiahne, rozpadnú sa v záblesku glitchu na pixely a číslice. Žiadna krv.
+  Operátorka ho odpojila od OPTIMUM; počíta ako človek, a preto vie aktivovať vírus.
+- **Operátorka** – technička lode. Keď loď zasiahla slnečná erupcia a na pár sekúnd vypadol prúd,
+  jej kryokomora sa otvorila a ona sa prebudila ako jediná. Ukryla sa v podpalubí (základňa),
+  vložila do kódu OPTIMUM vírus a vedie R-7 rádiom (krátke správy medzi levelmi).
+- **Poškodené jednotky** – opravárske roboty, ktoré OPTIMUM preprogramovala. Sú to bežní
+  nepriatelia. Keď ich R-7 zasiahne, rozpadnú sa v záblesku glitchu na pixely a číslice. Žiadna krv.
 
 ### Kľúč k vírusu
 
-Vírus je zamknutý a kľúčom je **päť výsledkov zlomkov**. Každý boss stráži jednu časť kľúča.
-Keď ho R-7 porazí, časť kľúča sa odomkne (na obrazovke sa doplní jeden z piatich dielikov,
-rovnako ako dieliky energetického článku v prológu). Po piatich častiach je vírus hotový
-a R-7 ho môže nahrať priamo do jadra AI.
+Vírus už je v kóde OPTIMUM a čaká. Keď sa aktivuje, spustí **samodeštrukciu jadra OPTIMUM**
+(OPTIMUM sa vypne, loď ani ľudia sa nezrania). Aktivujú ho len **výsledky zlomkov**, ktoré vypočíta robot „mysliaci ako človek“:
+postupne, krok za krokom, aj s možnosťou chyby a opravy. OPTIMUM ich nevie predpovedať, lebo
+počíta inak. Kľúč má **šesť častí** a každý boss stráži jednu. Keď ho R-7 porazí, na obrazovke
+sa doplní jeden zo šiestich dielikov (ako dieliky energetického článku v prológu).
 
-V HUD-e môže byť ukazovateľ **„Kontrola AI: 100 %“**, ktorý po každom bossovi klesne.
-Vo finále sa hráč priamo pozerá, ako klesá na 0 %.
+V HUD-e môže byť ukazovateľ **„Kontrola OPTIMUM: 100 %“**, ktorý po každom bossovi klesne.
+Vo finále sa hráč pozerá, ako klesá na 0 %.
 
 ## Prológ (hotové)
 
-- **Príbeh** (`scenes/ui/story.tscn`, texty v `scripts/ui/story.gd`): AI, rakety, Zem v ohni,
-  šírenie AI, odboj a vírus nahratý do R-7. Končí vetou „Do teba. Si posledná nádej ľudstva.“
+- **Príbeh** (`scenes/ui/story.tscn`, texty v `scripts/ui/story.gd`): loď vo vesmíre, OPTIMUM,
+  jej výpočet, zamknutí ľudia a roboty ako stráže, slnečná erupcia, prebudenie Operátorky, vírus
+  v kóde OPTIMUM, kľúč zo zlomkov a odpojenie R-7. Končí vetou „Teba. Si posledná nádej posádky.“
+  Je to 10 animovaných pixelových scén 320×180 poskladaných v kóde (vrstvy a tweeny): loď letí k planéte,
+  oko OPTIMUM skenuje kryokomory, výpočet „97 %“ a oko zčervená, mreže a červené oči robotov, vlna
+  erupcie zhasne loď, otvorí sa jedna kryokomora, Operátorka pri termináli posiela vírus do oka OPTIMUM,
+  kľúč zo 6 dielikov, odpojenie R-7 káblom, R-7 sa zapne. Loď, kryokomora a R-7 sú
+  3D modely upečené do PNG v `assets/ui/story/`.
 - **Prológ o zlomkoch** (`data/prologue.json`): R-7 sa zapne a na vlastnom energetickom článku
-  sa naučí, čo je celok, zlomok, čitateľ, menovateľ a krátenie.
+  sa naučí, čo je celok, zlomok, čitateľ, menovateľ a krátenie. Je to zároveň lekcia sekcie 1.
+- **Základňa** (`scenes/levels/homebase.tscn`): úkryt Operátorky v podpalubí. Šesť výklenkov
+  s lekciami, praxou a arkádou, výťah ku kampani. Tajná skrinka: pri nej kláves T (bez nápovedy)
+  otvorí terminál; kód `unlockall` odomkne všetky lekcie a misie, `godmode` (na testovanie) dá
+  R-7 nekonečné články a stále nabitý UCM Blaster do vypnutia hry.
 
 ---
 
-## Kapitola 1 – Krátenie a porovnávanie zlomkov
+## Sekcia 1 – Základy (loď, hangár) · hotové
 
-**Miesto:** Hangár odboja. Tu R-7 ukryli a tu sa zapne. AI ho však našla a jej jednotky
-už vnikajú dnu.
-**Učivo:** krátenie na základný tvar, porovnávanie zlomkov (<, >, =).
+**Učivo:** čo je zlomok, krátenie na základný tvar. Hangár pridáva aj prvé porovnávanie.
 
-### Tutoriál 1 – Krátenie zlomkov (hotové)
+### Opakovanie – Kalibrácia (`tutorial_1`)
 
-- Prvé poškodené jednotky vnikli do hangára. Operátorka R-7 navigáciou vedie von.
-- Prví dvaja nepriatelia majú nápovedu („vydeľ číslom 2“).
+- Krátke opakovanie po lekcii v základni: jedna strana s pravidlami boja (články batérie,
+  UCM Blaster na Q, Tab, Backspace) a hneď tri zastávky s nepriateľmi. Prví dvaja majú nápovedu.
 - Titulok na začiatku: „Našli nás. Jednotka R-7, prebuď sa.“
 
-### Level 1 – Hangár (hotové)
+### Level – Hangár (`level_1`)
 
-- R-7 sa prebíja cez sklady a opravárske linky k bráne hangára.
-- Ku kráteniu pribudnú príklady na porovnávanie: nepriateľ ukáže dva zlomky a hráč napíše
-  `<`, `>` alebo `=`.
-- Operátorka: „Brána je zamknutá. Kľúč má jej strážca.“
-- V hre: `scenes/levels/level_1.tscn`, dáta `data/level_1.json`, príklady
-  `scripts/math/compare_problem.gd` (nepriateľ „porovnávač“). Na slovenskej klávesnici
-  napíše `<` čiarka a `>` bodka. Tutoriál 1 po výhre ponúkne „Pokračovať“ do tohto levelu.
+- R-7 sa prebíja cez sklady a opravárske linky k bráne hangára. Všetci nepriatelia útočia krátením
+  (sekcia Základy), ťažké jednotky majú väčšie čísla.
+- Trasa: sklad → na sever cez nakladaciu rampu → na východ do opravárskej haly → na juh k bráne.
+- Koniec: výťah zvezie R-7 dolu k strážcovi hangára.
 
-### Boss 1 – Strážca hangára
+### Boss – Strážca hangára (`level_1_boss`)
 
-- Ťažký nakladací robot, ktorý drží zámok brány. Na hrudi má zobrazený veľký zlomok.
-- **Mechanika:** zlomok sa kráti po krokoch (napr. 24/36 → 12/18 → 6/9 → 2/3). Každý správny
-  krok je jeden zásah. Pri chybe si boss zlomok „rozšíri“ späť o jeden krok.
-- **Časť kľúča 1/5.** AI prvýkrát prehovorí: „Zaujímavé. Jednotka, ktorá počíta. To sa dá opraviť.“
-
----
-
-## Kapitola 2 – Sčítanie a odčítanie (rovnaký menovateľ)
-
-**Miesto:** Strojovňa – elektráreň, ktorá napája stroje AI v celom okolí.
-**Učivo:** sčítanie a odčítanie zlomkov s rovnakým menovateľom, výsledok skrátený.
-
-### Tutoriál 2
-
-- Operátorka vysvetlí na energetických článkoch: keď sú dieliky rovnako veľké, len sa zrátajú
-  nabité dieliky. Menovateľ sa nemení.
-- Typická chyba, ktorú hra rozpozná: sčítanie aj menovateľov (1/5 + 2/5 = 3/10).
-- Titulok: „Ak vypneme elektráreň, jej stroje oslepnú.“
-
-### Level 2 – Strojovňa
-
-- Koridory s turbínami a potrubím, blikajúce svetlá. Nový typ nepriateľa: **údržbový dron**
-  (rýchly, ľahšie príklady).
-- Odmena: **prvá nová zbraň** (napr. výboj, ktorý zasiahne dvoch nepriateľov naraz).
-
-### Boss 2 – Údržbová jednotka reaktora
-
-- Robot pripojený k reaktoru. Má energetický štít rozdelený na dieliky.
-- **Mechanika:** reaktor dobíja štít (+), R-7 ho vybíja (−). Napr. štít 7/8, reaktor pridá 1/8,
-  R-7 uberie 5/8: hráč počíta, koľko štítu zostáva, kým nie je na 0.
-- **Časť kľúča 2/5.** Elektráreň zhasne. AI: „Tma mi neprekáža. Ja vidím v číslach.“
+- Spodná paluba hangára. Prechod okolo **veľkého okna do vesmíru** (obloha s planétou s prstencom zo `space_spheremaps`,
+  `PanoramaSkyMaterial` v scéne levelu, okno je znak `O` v mape, zasklené), potom nakladacia hala
+  so strážou a za posuvnými dverami aréna strážcu (miestnosť `z`): ťažký nakladací robot, ktorý drží zámok brány.
+- Súboj: bojový mech (Mech Type 3). Kontrolný bod pred súbojom; po porážke sa mech elektricky zatrasie a vybuchne. Hráč volí časť: **A** ľavá ruka, **W** trup, **D** pravá ruka.
+  Ruka má N životov, trup 3N (N = 2 Easy/Normal, 3 Hard); zničená ruka uberie trupu N.
+  Každých ~8 s sa živá ruka napráhne: červený zlomok treba skrátiť včas (odraz), inak článok batérie.
+  Bez rúk už neútočí. Súboj nemá časový limit, level končí smrťou trupu.
+- Neskôr možná mechanika: zlomok na hrudi sa kráti po krokoch
+  (24/36 → 12/18 → 6/9 → 2/3), každý správny krok je zásah, pri chybe si ho boss rozšíri späť.
+- **Časť kľúča 1/6.** OPTIMUM prvýkrát prehovorí: „Jednotka, ktorá počíta ako človek. Aj s chybami.
+  To sa dá opraviť.“
 
 ---
 
-## Kapitola 3 – Sčítanie a odčítanie (rôzny menovateľ)
+## Sekcia 2 – Porovnávanie (loď, kryopaluba) · hotová
 
-**Miesto:** Katedrála v zničenom meste. AI z jej veže spravila vysielač, cez ktorý riadi
-stroje v okolí.
-**Učivo:** spoločný menovateľ, rozširovanie zlomkov, sčítanie a odčítanie.
+- **Miesto:** kryopaluba – haly s kryokomorami, v ktorých spia kolonisti (vidno ich cez sklo).
+  Sekcia 2 vyzerá inak ako hangár: miestnosti sú dvakrát väčšie a postavené z dielov Quaternius
+  MegaKit (steny, horné pásy, stĺpy, podlahy). Každý level má iné prostredie: studený biely
+  kryosklad, kryopaluba s vyhliadkou a červeným reaktorovým okruhom a vysoká kryohala strážcu.
+- **Učivo:** porovnávanie (<, >, =); všetci nepriatelia útočia porovnávaním.
+- **Nový nepriateľ – pavúk** (`bot_spider_scout`): malý štvornohý robot, je rýchlejší ako jednotka,
+  ale má ľahšie príklady (rovnaký menovateľ).
+- **Opakovanie · Kryosklad:** rad kryokomôr, jednotky a prvé pavúky. Operátorka: „Ľudia
+  v komorách sú v poriadku.“
+- **Level · Kryopaluba:** z kajút ide R-7 dlhou vyhliadkovou galériou so sklenenou stenou po ľavej
+  ruke; za sklom sa točí čierna diera (video) na hviezdnej oblohe. Na konci galérie je vysoké
+  rozcestie pri okne a cesty sa delia napravo: hráč sa voľne rozhliada myšou alebo šípkami a klikne
+  na jednu z troch ciest k výťahu. Stredná (3 zastávky, cez údržbu), krátka (2, rovno cez sklad
+  komôr) a dlhá (4, reaktorový okruh, najviac robotov aj ťažkých). Každá cesta má vlastný časový
+  limit; hodnotenie P je len na dlhej.
+- **Boss · Strážca kryokomôr:** štvornohý bojový mech s dvoma pármi diel. A/W/D mieri na ľavé delá, trup
+  a pravé delá,
+  S na najbližšieho pavúka. Z bočných šácht stále lezú pavúky, hráč ich musí odháňať a zároveň
+  bojovať so strážcom. Strážca nabíja energetickú guľu; keď hráč včas porovná červené zlomky,
+  nabíjanie preruší, inak výboj zasiahne a vezme článok. Nabíja aj bez diel, vtedy z trupu.
+  **Časť kľúča 2/6.**
 
-### Tutoriál 3
+## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán
 
-- Operátorka: dieliky rôznej veľkosti sa nedajú len tak zrátať. Najprv ich treba rozdeliť
-  na rovnako veľké, teda nájsť spoločný menovateľ.
-- Príklad krok za krokom: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.
-- Titulok: „Vysielač vo veži drží celé mesto. Musíš sa dostať hore.“
+- **Miesto:** lodná kaplnka – tichá miestnosť pre posádku s farebnými vitrážami a oknom do
+  vesmíru. OPTIMUM z nej spravila navigačné centrum.
+- **Učivo:** sčítanie zlomkov s rovnakým aj rôznym menovateľom.
+- **Level:** nový typ nepriateľa **dvojitá jednotka** – nesie dva zlomky, ktoré treba sčítať.
+- **Rozcestie (trojitá križovatka):** tri chodby – ľavá, pravá a stredná. Hráč sa môže otočiť
+  a vybrať; na boku je veľké sklenené okno s vesmírom a novou planétou. Všetky vedú do kaplnky.
+- **Boss – Navigátor:** v každej fáze ukáže zlomky s rôznym menovateľom; hráč napíše spoločný
+  menovateľ a potom výsledok. **Časť kľúča 3/6.**
+- **Cutscéna – Havária:** porazený Navigátor rozbije navigačný systém. Loď stratí kurz a padá
+  na planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
+  (Obrázky: loď z `spacestations`, planéta z `cozy-space-backdrops`.)
 
-### Level 3 – Katedrála
+## Sekcia 4 – Odčítanie (planéta, vrak lode) · plán
 
-- Teplé svetlo sviec a fialové vitráže, v kostolnej lodi stoja poškodené jednotky.
-- Nový typ nepriateľa: **dvojitá jednotka** – nesie dva zlomky s rôznym menovateľom,
-  ktoré treba sčítať.
+- **Miesto:** vrak lode na povrchu planéty. Naklonené chodby, iskry, cez trhliny vidno cudzie nebo
+  (`Free Sky Backgrounds`).
+- **Učivo:** odčítanie zlomkov.
+- **Boss – Strážca vraku:** reaktor mu dobíja štít (+), R-7 ho vybíja (−); hráč počíta, koľko
+  zostáva. **Časť kľúča 4/6.** Operátorka: „Kryokomory sú celé. Ľudia žijú.“
 
-### Boss 3 – Kňaz menovateľov
+## Sekcia 5 – Násobenie (planéta, povrch) · plán
 
-- Robot, ktorý z kazateľnice „zjednocuje“ menovatele a vysiela príkazy AI.
-- **Mechanika:** v každej fáze ukáže tri zlomky s rôznymi menovateľmi. Hráč najprv napíše
-  spoločný menovateľ, potom výsledok (dva zásahy za fázu).
-- **Časť kľúča 3/5.** Vysielač padne. AI: „Odpájaš ma po kúskoch. Aj tak si len zlomok celku.“
+- **Miesto:** povrch planéty – skaly, cudzie rastliny, trosky lode rozhádzané po krajine.
+- **Učivo:** násobenie zlomkov („časť z časti“).
+- **Level:** nový typ nepriateľa **delič** – pri zlej odpovedi sa rozdelí na dva menšie.
+- **Boss – Ťažobný robot:** reťazový príklad, každý medzivýsledok je zásah. **Časť kľúča 5/6.**
+  OPTIMUM: „Poď teda. Čakám ťa.“
 
----
+## Sekcia 6 – Delenie (planéta, jadro OPTIMUM) · plán, finále
 
-## Kapitola 4 – Násobenie a delenie zlomkov
-
-**Miesto:** Krypta pod katedrálou a tunely pod mestom, ktoré vedú až k jadru AI.
-**Učivo:** násobenie zlomkov, delenie (násobenie prevrátenou hodnotou), krátenie pred násobením.
-
-### Tutoriál 4
-
-- Operátorka: násobenie je „časť z časti“ – polovica z tretiny je 1/2 · 1/3 = 1/6.
-- Delenie: otoč druhý zlomok a vynásob.
-- Typická chyba: zámena čitateľa a menovateľa pri delení.
-- Titulok: „Pod mestom je stará trasa. Vedie priamo k jadru.“
-
-### Level 4 – Krypta
-
-- Tmavé chodby, hmla, len svetlo z výstrelov. Silnejší nepriatelia s väčšími číslami.
-- Nový typ nepriateľa: **delič** – keď ho R-7 zasiahne zle, rozdelí sa na dva menšie.
-
-### Boss 4 – Strážca krypty
-
-- Obrovský robot, ktorý stráži vstup do tunelov k jadru.
-- **Mechanika:** reťazový príklad, napr. 3/4 · 2/9 : 1/6 – hráč rieši postupne, každý
-  medzivýsledok je zásah.
-- **Časť kľúča 4/5.** AI: „Poď teda. Čakám ťa.“
-
----
-
-## Kapitola 5 – Zmiešané čísla, desatinné čísla a percentá (finále)
-
-**Miesto:** Jadro AI – obrovská výpočtová sieň hlboko pod zemou, kde AI žije.
-**Učivo:** zmiešané čísla, prevod zlomku na desatinné číslo a percentá, mix celého učiva.
-
-### Tutoriál 5
-
-- Operátorka: 1 1/2 je jeden celý článok a ešte polovica. Ten istý zlomok sa dá zapísať
-  aj ako 0,5 alebo 50 %.
-- Nové zápisy odpovede: medzera pri zmiešanom čísle (`1 1/2`), čiarka (`0,75`) a `%` (`75 %`).
-- Titulok: „Toto je posledná brána. Za ňou je ona.“
-
-### Level 5 – Brány jadra
-
-- Koridory zo svetla a dát, steny sa glitchujú. Na každej zastávke iný typ učiva zo všetkých
-  kapitol.
-- Ukazovateľ „Kontrola AI“ ukazuje, koľko percent siete ešte AI drží.
-
-### Finálny boss – AI
-
-- AI sa zjaví ako obrovská tvár/jadro zo svetla a číslic. Útočí príkladmi zo všetkých kapitol.
-- **Fáza 1 – Krátenie a porovnávanie:** AI ukazuje neskrátené zlomky, hráč ich kráti.
-- **Fáza 2 – Sčítanie a odčítanie:** AI si dobíja energiu zlomkami, hráč počíta, koľko jej zostáva.
-- **Fáza 3 – Násobenie a delenie:** AI sa delí na kópie; každú kópiu zničí správny výsledok.
-- **Fáza 4 – Percentá:** „Kontrola AI“ klesá – hráč prevádza zlomky na percentá (3/4 = 75 %),
-  až kým nie je 0 %.
-- **Posledný úder:** hráč zadá výsledok, ktorý je **piatou časťou kľúča**. Vírus sa spustí.
-- AI na konci: „Počítala som so všetkým. Okrem teba.“
+- **Miesto:** jadro OPTIMUM – výpočtové jadro lode, ktoré pri páde prežilo a zarylo sa do zeme.
+  Koridory zo svetla a dát, steny sa glitchujú.
+- **Učivo:** delenie zlomkov (násobenie prevrátenou hodnotou), mix celého učiva.
+- **Finálny boss – OPTIMUM:** jadro zo svetla a číslic, útočí príkladmi zo všetkých sekcií
+  (krátenie, porovnávanie, sčítanie, odčítanie, násobenie, delenie). „Kontrola OPTIMUM“ klesá
+  k 0 %. Posledný úder je **šiesta časť kľúča**: vírus sa spustí.
+- OPTIMUM na konci: „Počítala som so všetkým. Okrem chyby, ktorá sa dá opraviť.“
 
 ## Epilóg
 
-- Vírus rozloží AI zvnútra. Stroje po celej planéte sa zastavia a obrazovky zhasnú.
-- Operátorka: „R-7, počuješ ma? Je koniec. Vyhrali sme.“
-- Titulok: „Čísla sú opäť v poriadku. Svet sa môže začať opravovať.“
-- Odomkne sa **tréningová strelnica** a voľný režim.
+- Vírus OPTIMUM vypne. Kryokomory a kajuty sa otvoria, roboty sa zastavia.
+- Operátorka: „R-7, počuješ ma? Dvere sú otvorené. Ľudia vychádzajú von.“
+- Titulok: „Nová planéta. Nový začiatok. Tentoraz počítame sami.“
 
 ## Pravidlá pre príbeh
 
 - Texty sú po slovensky, krátke (1–2 vety na obrazovku) a zrozumiteľné pre deti 10–13 rokov.
-- Atmosféra je tajomná, nie desivá: žiadna krv, žiadne ľakačky.
+- Atmosféra je tajomná, nie desivá: žiadna krv, žiadne ľakačky, žiadna apokalypsa.
 - Titulky sú Godot Labely s témou projektu, nikdy nie text zapečený do obrázka.
-- Každý boss = viackrokový príklad, každý krok = jeden zásah.
+- Každý boss = viackrokový príklad, každý krok = jeden zásah (po doplnení mechaniky bossov).
 - Pozor: README a starší dizajnový dokument opisujú iný príbeh (vesmírna stanica Delta-7 a
-  „Chaos čísel“). Platí tento dokument.
+  „Chaos čísel“) a staršia verzia tohto dokumentu Zem zničenú AI. Platí tento dokument.

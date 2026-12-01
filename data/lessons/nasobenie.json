@@ -1,0 +1,143 @@
+[
+	{
+		"title": "Čitateľ krát čitateľ",
+		"text": "Zlomky násobíš priamo: čitateľ krát čitateľ, menovateľ krát menovateľ. Spoločný menovateľ netreba.",
+		"items": [
+			[
+				2,
+				3
+			],
+			"·",
+			[
+				4,
+				5
+			],
+			"=",
+			[
+				"2 · 4",
+				"3 · 5",
+				"cyan"
+			],
+			"=",
+			[
+				8,
+				15,
+				"red"
+			]
+		]
+	},
+	{
+		"title": "Čo to znamená",
+		"text": "1/2 · 1/2 je polovica z polovice. Z celku ostane štvrtina.",
+		"bars": [
+			[
+				2,
+				1
+			],
+			[
+				4,
+				1,
+				"cyan"
+			]
+		],
+		"items": [
+			[
+				1,
+				2
+			],
+			"·",
+			[
+				1,
+				2
+			],
+			"=",
+			[
+				1,
+				4,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 2/3 · 1/5?",
+		"question": {
+			"choices": [
+				"2/15",
+				"3/8",
+				"2/5",
+				"3/15"
+			],
+			"answer": 0,
+			"hint": "Čitatelia: 2 · 1. Menovatele: 3 · 5."
+		}
+	},
+	{
+		"title": "Celé číslo krát zlomok",
+		"text": "Celé číslo je zlomok s menovateľom 1. Napríklad 3 · 2/7 = 3/1 · 2/7 = 6/7.",
+		"items": [
+			"3",
+			"·",
+			[
+				2,
+				7
+			],
+			"=",
+			[
+				3,
+				1
+			],
+			"·",
+			[
+				2,
+				7
+			],
+			"=",
+			[
+				6,
+				7,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skracuj",
+		"text": "2/3 · 3/4 = 6/12. Výsledok vždy skráť: 6/12 = 1/2. Trojky sa dajú skrátiť aj hneď na začiatku.",
+		"items": [
+			[
+				2,
+				3
+			],
+			"·",
+			[
+				3,
+				4
+			],
+			"=",
+			[
+				6,
+				12
+			],
+			"=",
+			[
+				1,
+				2,
+				"cyan"
+			]
+		]
+	},
+	{
+		"title": "Skús to",
+		"text": "Koľko je 3/4 · 2/3? Výsledok skráť.",
+		"question": {
+			"choices": [
+				"6/12",
+				"1/2",
+				"5/7",
+				"2/3"
+			],
+			"answer": 1,
+			"hint": "3 · 2 = 6 a 4 · 3 = 12. 6/12 sa dá krátiť šiestimi."
+		}
+	}
+]

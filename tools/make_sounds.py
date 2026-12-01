@@ -132,6 +132,16 @@ def main():
 
     save("menu", ambient(12.0, 55.0), MUSIC)
     save("level", ambient(12.0, 41.2), MUSIC)
+
+    # Koniec levelu: dvere, výťah a hodnotenie (na konci, aby sa nezmenili staršie zvuky).
+    hiss = noise(0.7) * envelope(int(0.7 * RATE), power=1.4) * 0.35
+    clank = pad(sweep(0.18, 160, 50, "square") * envelope(int(0.18 * RATE), power=1.5), 0.6)[:hiss.size]
+    save("door", bitcrush(hiss + np.roll(clank, int(0.5 * RATE)), 6, 2))
+    n = int(2.6 * RATE)
+    rumble = sweep(2.6, 46, 38, "saw") * 0.6 + noise(2.6) * 0.18
+    save("lift", bitcrush(rumble * np.minimum(1, np.minimum(np.linspace(0, 6, n), np.linspace(4, 0, n))), 5, 3))
+    save("tick", beeps([1250], 0.03))
+    save("rank", echo(bitcrush(sweep(0.45, 260, 50, "square") * envelope(int(0.45 * RATE), power=0.9) + noise(0.45) * envelope(int(0.45 * RATE), power=3) * 0.5, 5, 2), 0.1, 0.4, 2))
     print("Zvuky vygenerované.")
 
 

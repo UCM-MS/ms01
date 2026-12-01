@@ -59,7 +59,7 @@ offset_bottom = 230.0
 theme_override_fonts/font = ExtResource("4_regular")
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.6, 0.85, 0.95, 1)
-text = "Opravárska jednotka R-7 · prepočítaj jadro stanice"
+text = "Opravárska jednotka R-7 · prepočítaj OPTIMUM"
 
 [node name="Buttons" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -74,13 +74,13 @@ theme_override_constants/separation = 12
 [node name="PlayButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tutoriál 1: Krátenie"
+text = "Základňa"
 alignment = 0
 
-[node name="Tutorial2" type="Button" parent="Buttons"]
+[node name="CampaignButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
 layout_mode = 2
-disabled = true
-text = "Tutoriál 2: Sčítanie a odčítanie"
+text = "Kampaň"
 alignment = 0
 
 [node name="SettingsButton" type="Button" parent="Buttons"]
@@ -101,13 +101,13 @@ visible = false
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 0
 offset_left = 60.0
-offset_top = 236.0
+offset_top = 232.0
 offset_right = 580.0
 offset_bottom = 680.0
 
 [node name="Box" type="VBoxContainer" parent="SettingsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
 [node name="Title" type="Label" parent="SettingsPanel/Box"]
 layout_mode = 2
@@ -143,7 +143,7 @@ text = "Hard"
 [node name="TimeLabel" type="Label" parent="SettingsPanel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 
 [node name="TimeSlider" type="HSlider" parent="SettingsPanel/Box"]
 unique_name_in_owner = true
@@ -182,7 +182,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Asistencia · výber z možností"
 
-[node name="SettingsBack" type="Button" parent="SettingsPanel/Box"]
+[node name="Footer" type="HBoxContainer" parent="SettingsPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResetButton" type="Button" parent="SettingsPanel/Box/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Vymazať postup"
+
+[node name="SettingsBack" type="Button" parent="SettingsPanel/Box/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
 text = "Uložiť a späť"

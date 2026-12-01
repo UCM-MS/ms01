@@ -1,0 +1,1363 @@
+{
+	"title": "Level 2: Kryopaluba",
+	"short_title": "Level 2 · Kryopaluba",
+	"result_title": "KRYOPALUBA PREJDENÁ",
+	"par_time": 140,
+	"boot_line": "R-7 · kryopaluba · cieľ: výťah k strážcovi",
+	"exit_say": "Operátorka: Výťah ťa zvezie k strážcovi kryokomôr.",
+	"intro": [
+		{
+			"title": "Level 2: Kryopaluba",
+			"text": "Paluba s kryokomorami a vyhliadkovou galériou. Za oknom je čierna diera. Na konci galérie sa cesta delí na tri cesty k výťahu: krátka, stredná a dlhá. Dlhšia cesta má viac robotov. Hodnotenie P získaš len na najťažšej ceste.\n\nNa rozcestí sa rozhliadaj myšou alebo šípkami a klikni na cestu.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"items": [
+				[
+					2,
+					3
+				],
+				"<",
+				[
+					3,
+					4
+				],
+				"  ",
+				[
+					1,
+					2
+				],
+				"=",
+				[
+					2,
+					4
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Metal",
+			"Platform_Metal2",
+			"Platform_3Plates",
+			"Platform_X"
+		],
+		"ceiling": "Platform_Metal",
+		"wall": [
+			"WallAstra_Straight_Flat",
+			"WallAstra_Straight",
+			"WallBand_Straight"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Simple"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.6,
+				0.85,
+				1.0
+			],
+			"bottom": [
+				0.25,
+				0.35,
+				0.5
+			],
+			"kit": {
+				"floor": [
+					"Platform_Simple",
+					"Platform_Simple2",
+					"Platform_CenterPlate",
+					"Platform_Squares"
+				],
+				"top": "TopSimple_Straight"
+			}
+		},
+		"o": {
+			"top": [
+				0.55,
+				0.6,
+				1.0
+			],
+			"bottom": [
+				0.16,
+				0.18,
+				0.42
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_CenterPlate"
+				],
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided"
+				],
+				"top": "TopPlastic_Straight",
+				"column": "Column_Hollow"
+			}
+		},
+		"j": {
+			"top": [
+				0.75,
+				0.65,
+				1.0
+			],
+			"bottom": [
+				0.2,
+				0.16,
+				0.42
+			],
+			"wall_tiles": 3,
+			"kit": {
+				"floor": [
+					"Platform_CenterPlate",
+					"Platform_DarkPlates"
+				],
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided"
+				],
+				"top": "TopPlastic_Straight",
+				"column": "Column_Hollow"
+			}
+		},
+		"e": {
+			"top": [
+				0.55,
+				1.0,
+				0.8
+			],
+			"bottom": [
+				0.15,
+				0.4,
+				0.3
+			]
+		},
+		"m": {
+			"top": [
+				1.0,
+				0.85,
+				0.5
+			],
+			"bottom": [
+				0.4,
+				0.3,
+				0.15
+			]
+		},
+		"n": {
+			"top": [
+				1.0,
+				0.7,
+				0.45
+			],
+			"bottom": [
+				0.4,
+				0.22,
+				0.12
+			],
+			"kit": {
+				"top": "TopAstra_Straight"
+			}
+		},
+		"h": {
+			"top": [
+				1.0,
+				0.45,
+				0.45
+			],
+			"bottom": [
+				0.4,
+				0.12,
+				0.15
+			],
+			"kit": {
+				"wall": [
+					"WallBand_Straight",
+					"WallBand_Straight_Broken"
+				],
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_Metal2",
+					"Platform_X"
+				]
+			}
+		},
+		"g": {
+			"top": [
+				0.95,
+				0.45,
+				0.9
+			],
+			"bottom": [
+				0.35,
+				0.12,
+				0.32
+			],
+			"kit": {
+				"wall": [
+					"WallBand_Straight_Broken",
+					"WallAstra_Straight"
+				],
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_Metal2",
+					"Platform_X"
+				]
+			}
+		},
+		"f": {
+			"top": [
+				0.7,
+				0.9,
+				1.0
+			],
+			"bottom": [
+				0.25,
+				0.35,
+				0.5
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"floor": [
+					"Platform_Simple",
+					"Platform_Simple2",
+					"Platform_CenterPlate",
+					"Platform_Squares"
+				],
+				"top": "TopPlastic_Straight"
+			}
+		},
+		"v": {
+			"top": [
+				1.0,
+				0.92,
+				0.65
+			],
+			"bottom": [
+				0.45,
+				0.4,
+				0.25
+			]
+		}
+	},
+	"map": [
+		"##################################",
+		"###OOOOOOOOOOOOOOOOOOOO###########",
+		"###ooooooooooooooojjjjj###########",
+		"###ooooooooooooooojjjjj#####hhhhh#",
+		"###a##############jjjjj#####hhhhh#",
+		"###a##############m#e#h#####hhhhh#",
+		"#aaaaa###mmmmmmmmmm#e#hhhhhhhhhhh#",
+		"#aaaaa###mmmmm######e#######hhhhh#",
+		"#aaaaa###mmmmm######e#######hhhhh#",
+		"#aaaaa###mmmmm####eeeee#####hhhhh#",
+		"#aaaaa###mmmmm####eeeee#######h###",
+		"###########m######eeeee#######h###",
+		"###########m######eeeee#######h###",
+		"###########m########e#####ggggggg#",
+		"#########nnnnnn#####e#####ggggggg#",
+		"#########nnnnnn#####e#####ggggggg#",
+		"#########nnnnnn##fffffff##ggggggg#",
+		"#########nnnnnnnnfffffffggggggggg#",
+		"#################fffffff##ggggggg#",
+		"#################fffffff##########",
+		"#################fffffff##########",
+		"###################vv#############",
+		"###################vv#############",
+		"##################################"
+	],
+	"backdrop": {
+		"video": "res://assets/textures/space/black_hole.ogv",
+		"at": [
+			20.0,
+			-16.0
+		],
+		"y": 10.0,
+		"size": [
+			112.0,
+			63.0
+		]
+	},
+	"enemies": {
+		"jednotka": {
+			"height": 2.1,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.1,
+				0.65
+			]
+		},
+		"tazka": {
+			"height": 3.0,
+			"level": 2,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.45,
+				0.1
+			]
+		},
+		"pavuk": {
+			"model": "res://assets/models/cyber_bots/bot_spider_scout.glb",
+			"texture": "res://assets/models/cyber_bots/bot_spider_scout_64.png",
+			"height": 1.0,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.8,
+			"tint": [
+				0.45,
+				1.0,
+				0.3
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				7.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				8.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				9.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				5.65,
+				7.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				5.65,
+				8.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				5.65,
+				9.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				4,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				6,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				8,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				10,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				12,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				14,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				16,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				18,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				20,
+				2.15
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Floor.gltf",
+			"at": [
+				5.5,
+				3.85
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Floor.gltf",
+			"at": [
+				9.5,
+				3.85
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Floor.gltf",
+			"at": [
+				13.5,
+				3.85
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Computer.gltf",
+			"at": [
+				18.6,
+				2.4
+			],
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Computer.gltf",
+			"at": [
+				22.4,
+				2.4
+			],
+			"rot": -30
+		},
+		{
+			"model": "res://assets/models/megakit/Decal_2.gltf",
+			"at": [
+				20.5,
+				3.5
+			],
+			"rot": 0,
+			"y": 0.02,
+			"scale": 2.0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				18.35,
+				9.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				18.35,
+				10.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				18.35,
+				11.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				22.65,
+				9.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				22.65,
+				10.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				22.65,
+				11.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.6,
+				6.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				10.6,
+				6.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				11.6,
+				6.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				9.5,
+				10.4
+			],
+			"rot": 15
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"at": [
+				13.4,
+				10.5
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate4.gltf",
+			"at": [
+				9.5,
+				17.5
+			],
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				14.4,
+				14.5
+			],
+			"rot": -20
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Vent_Big.gltf",
+			"at": [
+				9.5,
+				14.5
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				32.65,
+				4.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				32.65,
+				5.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				32.65,
+				7.4
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				32.65,
+				8.4
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				29.5,
+				3.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				31.5,
+				3.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Vent_Big.gltf",
+			"at": [
+				32.4,
+				13.6
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate4.gltf",
+			"at": [
+				26.5,
+				13.5
+			],
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"at": [
+				32.5,
+				18.5
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				17.35,
+				19.4
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				17.35,
+				20.4
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				23.65,
+				19.4
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				23.65,
+				20.4
+			],
+			"rot": -90
+		}
+	],
+	"start": [
+		3.5,
+		10.7
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					3.5,
+					9.6
+				]
+			],
+			"look": [
+				3.5,
+				6.5
+			],
+			"say": "kajuty posádky · stráž pri komorách",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							2.6,
+							6.5
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							4.4,
+							6.5
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							3.5,
+							6.3
+						]
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Vyhliadková galéria je na sever. Nezľakni sa, čo uvidíš za oknom.",
+			"path": [
+				[
+					3.5,
+					5.0
+				],
+				[
+					3.5,
+					2.9
+				],
+				[
+					8.5,
+					2.9
+				]
+			],
+			"look": [
+				17.5,
+				2.9
+			],
+			"say": "vyhliadková galéria",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							15.5,
+							2.6
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							16.5,
+							3.5
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "tazka",
+						"at": [
+							16.5,
+							2.9
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							14.5,
+							3.5
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Čierna diera. Na konci galérie sa cesta delí na tri.",
+			"path": [
+				[
+					16.0,
+					2.9
+				],
+				[
+					20.5,
+					3.4
+				]
+			],
+			"look": [
+				22.0,
+				-8.0
+			],
+			"say": "rozcestie pri okne",
+			"choice_say": "rozcestie · otoč sa doprava, myšou vyber cestu a klikni",
+			"choice": [
+				{
+					"title": "STREDNÁ CESTA",
+					"tier": "medium",
+					"sign": [
+						18.5,
+						5.3
+					],
+					"par_time": 140,
+					"say": "Operátorka: Stredná cesta cez údržbu komôr.",
+					"stops": [
+						{
+							"path": [
+								[
+									18.5,
+									4.4
+								],
+								[
+									18.5,
+									6.5
+								],
+								[
+									13.5,
+									6.5
+								]
+							],
+							"look": [
+								10.5,
+								8.5
+							],
+							"say": "údržba komôr",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											10.0,
+											8.0
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											11.0,
+											9.6
+										],
+										"delay": 3.0
+									}
+								],
+								[
+									{
+										"type": "tazka",
+										"at": [
+											11.0,
+											8.6
+										]
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									11.5,
+									8.0
+								],
+								[
+									11.5,
+									14.4
+								]
+							],
+							"look": [
+								11.5,
+								16.5
+							],
+							"say": "rozvodňa chladenia",
+							"waves": [
+								[
+									{
+										"type": "pavuk",
+										"at": [
+											10.0,
+											16.4
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											13.4,
+											16.5
+										],
+										"delay": 2.0
+									}
+								],
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											11.5,
+											16.6
+										]
+									},
+									{
+										"type": "jednotka",
+										"at": [
+											12.5,
+											15.6
+										],
+										"delay": 3.0
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									11.5,
+									15.5
+								],
+								[
+									13.0,
+									17.5
+								],
+								[
+									17.8,
+									17.5
+								]
+							],
+							"look": [
+								20,
+								19.8
+							],
+							"say": "kryopaluba · výťah k strážcovi",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											19.0,
+											20.3
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											22.5,
+											20.2
+										],
+										"delay": 3.0
+									}
+								],
+								[
+									{
+										"type": "tazka",
+										"at": [
+											20.5,
+											20.3
+										]
+									},
+									{
+										"type": "jednotka",
+										"at": [
+											21.5,
+											19.2
+										],
+										"delay": 3.0
+									}
+								]
+							]
+						}
+					]
+				},
+				{
+					"title": "KRÁTKA CESTA",
+					"tier": "easy",
+					"sign": [
+						20.5,
+						5.3
+					],
+					"par_time": 100,
+					"say": "Operátorka: Krátka cesta cez sklad komôr. Rýchlo k výťahu.",
+					"stops": [
+						{
+							"path": [
+								[
+									20.5,
+									5.5
+								],
+								[
+									20.5,
+									8.8
+								]
+							],
+							"look": [
+								20.5,
+								11.5
+							],
+							"say": "sklad komôr",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											19.4,
+											11.8
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											21.6,
+											11.6
+										],
+										"delay": 3.0
+									}
+								],
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											20.5,
+											12.4
+										]
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									20.5,
+									13.0
+								],
+								[
+									20.5,
+									16.6
+								]
+							],
+							"look": [
+								20,
+								19.8
+							],
+							"say": "kryopaluba · výťah k strážcovi",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											18.6,
+											20.2
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											22.4,
+											20.2
+										],
+										"delay": 3.0
+									}
+								],
+								[
+									{
+										"type": "tazka",
+										"at": [
+											20.5,
+											20.3
+										]
+									}
+								]
+							]
+						}
+					]
+				},
+				{
+					"title": "DLHÁ CESTA",
+					"tier": "hard",
+					"sign": [
+						22.5,
+						5.3
+					],
+					"par_time": 195,
+					"say": "Operátorka: Dlhá cesta cez reaktorový okruh. Veľa robotov, ale zvládneš to.",
+					"stops": [
+						{
+							"path": [
+								[
+									22.5,
+									4.4
+								],
+								[
+									22.5,
+									6.5
+								],
+								[
+									28.6,
+									6.5
+								]
+							],
+							"look": [
+								31.0,
+								6.0
+							],
+							"say": "chladiaci okruh",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											31.4,
+											4.2
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											31.4,
+											8.6
+										],
+										"delay": 2.0
+									}
+								],
+								[
+									{
+										"type": "tazka",
+										"at": [
+											31.2,
+											6.0
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											30.4,
+											4.2
+										],
+										"delay": 3.0
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									30.5,
+									7.6
+								]
+							],
+							"look": [
+								30.5,
+								3.5
+							],
+							"say": "chladiaci okruh · zadný vchod",
+							"waves": [
+								[
+									{
+										"type": "pavuk",
+										"at": [
+											28.6,
+											4.0
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											31.8,
+											4.3
+										],
+										"delay": 1.5
+									}
+								],
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											30.5,
+											3.6
+										]
+									},
+									{
+										"type": "tazka",
+										"at": [
+											28.8,
+											4.6
+										],
+										"delay": 3.0
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									30.5,
+									9.5
+								],
+								[
+									30.5,
+									13.8
+								]
+							],
+							"look": [
+								29.0,
+								17.0
+							],
+							"say": "reaktorová komora",
+							"waves": [
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											27.0,
+											17.6
+										]
+									},
+									{
+										"type": "jednotka",
+										"at": [
+											31.4,
+											17.0
+										],
+										"delay": 2.0
+									}
+								],
+								[
+									{
+										"type": "tazka",
+										"at": [
+											29.0,
+											17.6
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											27.0,
+											15.6
+										],
+										"delay": 2.0
+									}
+								]
+							]
+						},
+						{
+							"path": [
+								[
+									30.5,
+									15.0
+								],
+								[
+									26.5,
+									17.5
+								],
+								[
+									22.2,
+									17.5
+								]
+							],
+							"look": [
+								20,
+								19.8
+							],
+							"say": "kryopaluba · výťah k strážcovi",
+							"waves": [
+								[
+									{
+										"type": "tazka",
+										"at": [
+											18.6,
+											20.2
+										]
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											20.5,
+											20.4
+										],
+										"delay": 2.0
+									}
+								],
+								[
+									{
+										"type": "jednotka",
+										"at": [
+											17.8,
+											16.6
+										]
+									},
+									{
+										"type": "tazka",
+										"at": [
+											19.6,
+											20.2
+										],
+										"delay": 3.0
+									},
+									{
+										"type": "pavuk",
+										"at": [
+											18.2,
+											18.8
+										],
+										"delay": 4.0
+									}
+								]
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"exit": [
+		[
+			20.0,
+			20.0
+		]
+	],
+	"elevator": {
+		"door": [
+			19,
+			21
+		],
+		"width": 2,
+		"inside": [
+			20.0,
+			22.0
+		],
+		"look": [
+			20,
+			18
+		],
+		"say": "výťah · klesá k strážcovi kryokomôr"
+	}
+}

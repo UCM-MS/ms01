@@ -10,6 +10,7 @@ const LEVELS := {
 	0: [2, 4, 2, 2],
 	1: [2, 6, 2, 4],
 	2: [4, 10, 3, 6],
+	3: [6, 12, 4, 6],
 }
 
 var question: Fraction
@@ -93,8 +94,9 @@ func hint() -> String:
 
 # Rozhranie, ktoré CompareProblem prepisuje: koleso odpovedí, rámček nad nepriateľom, chyby.
 
-func options() -> Array:
-	return choices()
+## `count` je počet možností na kolese (3–5 podľa obtiažnosti).
+func options(count := 4) -> Array:
+	return choices(null, count)
 
 
 func solution() -> String:

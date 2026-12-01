@@ -266,12 +266,44 @@ def make_icon():
     img.resize((128, 128), Image.NEAREST).save(os.path.join(ROOT, "icon.png"))
 
 
+def frame(w, h):
+    """Rámik panelu na 9-slice: tmavá výplň s riadkami, tenký okraj a azúrové rohy.
+    Kreslí sa malý a zväčší 3x bez vyhladenia, aby sedel k pixelovému obrazu."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((1, 1, w - 2, h - 1), fill=(5, 7, 11, 238))
+    for y in range(3, h - 1, 2):
+        d.line((2, y, w - 3, y), fill=(10, 16, 22, 238))
+    d.rectangle((1, 1, w - 2, h - 1), outline=CYAN + (90,))
+    k = 6
+    for x0, y0, dx, dy in ((0, 0, 1, 1), (w - 1, 0, -1, 1), (0, h - 1, 1, -1), (w - 1, h - 1, -1, -1)):
+        d.line((x0, y0, x0 + dx * k, y0), fill=CYAN + (255,))
+        d.line((x0, y0, x0, y0 + dy * k), fill=CYAN + (255,))
+    return img.resize((w * 3, h * 3), Image.NEAREST)
+
+
+def terminal(w, h):
+    """Pole na odpoveď ako ikona terminálu: čierna plocha v hrubom bielom rámčeku.
+    9-slice okraje: 3 px na každej strane pred zväčšením."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, w - 1, h - 1), fill=WHITE + (255,))
+    d.rectangle((3, 3, w - 4, h - 4), fill=(8, 8, 10, 250))
+    return img.resize((w * 3, h * 3), Image.NEAREST)
+
+
+def make_frames():
+    frame(24, 24).save(os.path.join(UI, "frame_panel.png"))
+    terminal(24, 24).save(os.path.join(UI, "frame_answer.png"))
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(UI, exist_ok=True)
     make_atlas()
     make_logo()
     make_icon()
+    make_frames()
     print("Textúry vygenerované.")
 
 

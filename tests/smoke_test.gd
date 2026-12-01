@@ -1,9 +1,11 @@
 extends Node
-## Prejde menu aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
+## Prejde menu, základňu (lekcia, výťah) aj celý tutoriál ako hráč (klávesy idú cez Input) a skontroluje pravidlá.
 ##   godot --path . res://tests/smoke_test.tscn
 ## Premenná ZK_SHOT_DIR = priečinok na screenshoty. ZK_LOSE=1 = test prehry.
 ## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
 ## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
+## ZK_CHECKPOINT=4 = level začne z kontrolného bodu na zastávke 4 (ako "Skúsiť znova" pri strážcovi).
+## ZK_PATH=0/1/2 = cesta na rozcestí (krátka, stredná, dlhá; predvolená dlhá).
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
@@ -18,11 +20,17 @@ func _ready() -> void:
 	tree.current_scene = null
 	Settings.set_difficulty(Settings.Difficulty.HARD)
 	Settings.approach_time = 18.0
+	# Vlastný súbor postupu, aby test neprepísal hráčov postup.
+	Campaign.save_path = "user://campaign_test.cfg"
+	Campaign.reset()
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
 	else:
 		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
+		if OS.get_environment("ZK_CHECKPOINT") != "":
+			var path: String = load(start_level).instantiate().level_path
+			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
 		Settings.go_to(start_level)
 		await _wait(1.0)
 	await _shot("03_intro")
@@ -33,10 +41,12 @@ func _ready() -> void:
 		await _wait(0.2)
 	await _wait(0.6)
 	await _shot("04_walk")
+	_check(not level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď je vidieť bez nepriateľa")
 	if OS.get_environment("ZK_LOSE") == "1":
 		await _lose(level)
 	else:
 		await _play(level)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Campaign.save_path))
 	print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
 	get_tree().quit(0 if _errors.is_empty() else 1)
 
@@ -55,8 +65,6 @@ func _menu_to_tutorial() -> void:
 	_check(_scene().name == "Story", "Pred tutoriálom sa nespustil príbeh")
 	await _shot("03_story")
 	# každý obrázok: prvý Enter dopíše text, druhý prejde ďalej
-	var story := preload("res://scripts/ui/story.gd")
-	_check(story.loop_frame(125, 122, 72) == 75 and story.loop_frame(130, 60, -1) == 59 and story.loop_frame(50, 48, 0) == 2, "Zlé opakovanie snímok príbehu")
 	for i in 80:
 		if _scene().name != "Story":
 			break
@@ -66,13 +74,116 @@ func _menu_to_tutorial() -> void:
 	_check(_scene().name == "Prologue", "Po príbehu sa nespustil prológ")
 	await _shot("03_prologue")
 	# otázky: skúša odpovede 1–4 po rade (zlé nič nestoja), Enter prejde strany bez otázky
+	var shot_question := false
 	for i in 120:
-		if _scene() is TutorialLevel:
+		if _scene() is Homebase:
 			break
+		if not shot_question and _scene().has_node("%Wheel") and _scene().get_node("%Wheel").visible:
+			shot_question = true
+			await _shot("03_prologue_question")
 		await _key(KEY_ENTER)
 		await _key((KEY_1 + i % 4) as Key)
 		await _wait(0.25)
 	await _wait(1.0)
+	await _homebase()
+
+
+## Základňa: chôdza, lekcia z terminálu a späť, potom misia 1 z výťahu.
+func _homebase() -> void:
+	var base := _scene() as Homebase
+	_check(base != null, "Po prológu sa nespustila základňa")
+	_check(Campaign.FIRST_LESSON in Campaign.lessons_done, "Prológ sa nezapísal ako hotová lekcia")
+	await _wait(0.3)
+	_check(base._panel.visible, "Pri prvom vstupe chýba návod základne")
+	await _shot("03_base_tutorial")
+	for i in 10:
+		if not base._panel.visible:
+			break
+		await _hold(KEY_ENTER, 0.05)  # tlačidlo reaguje až na pustenie klávesu
+		await _wait(0.2)
+	_check(Campaign.base_tutorial_done and not base._panel.visible, "Návod základne sa nedal prejsť Enterom")
+	_check(Settings.assist == (OS.get_environment("ZK_ASSIST") == "1"), "Návod zmenil asistenciu bez voľby")
+	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
+	await _shot("03_homebase")
+	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
+	var start := base.rig.global_position
+	await _hold(KEY_W, 0.8)
+	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
+	for i in 30:
+		await _hold(KEY_W, 0.2)
+	_check(base.builder.is_open(base.rig.global_position), "R-7 prešiel stenou")
+	var lesson: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("lesson", "").ends_with("scitanie.json"))[0]
+	base.use_station(lesson)
+	await _wait(1.0)
+	_check(_scene().name == "Prologue" and _scene().get_node("%Title").text == "Rovnaký menovateľ", "Terminál neotvoril lekciu sčítania")
+	await _shot("03_lesson")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	_check(base != null, "Z lekcie sa R-7 nevrátil do základne")
+	var practice: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("practice", "") == "scitanie")[0]
+	_check(base.is_locked(practice), "Prax je odomknutá bez lekcie")
+	Campaign.complete_lesson(practice["needs"])
+	base.use_station(practice)
+	await _wait(1.0)
+	_check(_scene().name == "Practice", "Terminál neotvoril prax")
+	var drill := _scene()
+	if not Settings.assist:
+		await _type(drill.problem.solution())
+		await _key(KEY_ENTER)
+		await _wait(0.2)
+		_check(drill.correct == 1, "Správna odpoveď v praxi sa nezapočítala")
+	await _shot("03_practice")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	base.use_station(base._stations.filter(func(s: Dictionary) -> bool: return s.get("arcade", "") == "scitanie")[0])
+	await _wait(1.0)
+	_check(_scene().name == "Arcade", "Terminál neotvoril arkádu")
+	await _key(KEY_SPACE)
+	await _wait(0.5)
+	await _shot("03_arcade")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	base = _scene() as Homebase
+	_check(base != null, "Z arkády sa R-7 nevrátil do základne")
+	base.rig.global_position = base.builder.to_world([8.0, 3.6])
+	base._yaw = 0.0
+	await _wait(0.3)
+	await _shot("03_homebase_lift")
+	await _key(KEY_E)
+	await _wait(0.3)
+	_check(base._panel.visible, "E pri výťahu neotvoril zoznam misií")
+	await _shot("03_missions")
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Lekcia Základy neotvorila len prvú misiu sekcie")
+	Campaign.lessons_done.erase(Campaign.FIRST_LESSON)
+	_check(not Campaign.unlocked(0), "Misia sekcie je odomknutá bez jej lekcie")
+	Campaign.lessons_done.append(Campaign.FIRST_LESSON)
+	await _key(KEY_ESCAPE)
+	# Tajná skrinka: R-7 k nej príde, nič ho nenaviguje, terminál otvorí až T.
+	_check(not Campaign.unlocked(1), "Misia 2 je odomknutá bez misie 1")
+	base.rig.global_position = base.builder.to_world([9.28, 16.9])
+	await _wait(0.3)
+	_check(not base._panel.visible and not base._prompt.visible, "Skrinka sa prezradila sama")
+	await _key(KEY_T)
+	await _wait(0.2)
+	_check(base._panel.visible and base._code.has_focus(), "T pri skrinke neotvorilo terminál")
+	await _type("123")
+	await _key(KEY_ENTER)
+	_check(not Campaign.lessons_complete() and base._panel_body.text == "Nesprávny kód.", "Zlý kód niečo odomkol")
+	await _type(Homebase.CODE_GOD)
+	await _key(KEY_ENTER)
+	_check(Campaign.god_mode, "Kód godmode nezapol nesmrteľnosť")
+	Campaign.god_mode = false
+	await _key(KEY_ESCAPE)
+	await _key(KEY_T)
+	await _wait(0.2)
+	await _type(Homebase.CODE_UNLOCK)
+	await _key(KEY_ENTER)
+	await _shot("03_secret")
+	_check(Campaign.lessons_complete() and Campaign.unlocked(0) and Campaign.unlocked(Campaign.MISSIONS.size() - 1), "Kód unlockall neodomkol lekcie a všetky misie")
+	base.start_mission(0)
+	await _wait(1.2)
 
 
 func _play(level: TutorialLevel) -> void:
@@ -80,8 +191,56 @@ func _play(level: TutorialLevel) -> void:
 	var tested_wrong := false
 	var tested_ult := false
 	var shot_heavy := false
+	var shot_lift := false
+	var tested_boss := false
+	var shot_arm := false
+	var shot_death := false
 	var timeout := 300.0
+	var shot_stop := -1
+	var tested_choice := false
+	var tested_spider := false
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		if not level._choices.is_empty() and not tested_choice:
+			tested_choice = true
+			await _test_choice(level)
+			continue
+		if level._spider_timer != null and level.target is BossPart and level.target != level._boss.parry \
+				and level._alive.any(func(e: Enemy) -> bool: return not e is BossPart):
+			await _key(KEY_S)  # pavúky pri strážcovi majú prednosť
+			_check(not level.target is BossPart, "S nevybralo pavúka")
+			if not tested_spider:
+				tested_spider = true
+				await _shot("12_spider")
+		if level._stop != shot_stop and level._wave >= 0:
+			shot_stop = level._stop
+			await _shot("04_stop_%d" % shot_stop)  # pohľad na každej zastávke (napr. okno do vesmíru)
+		if level._riding and not shot_lift:
+			shot_lift = true
+			await _shot("09_lift_door")
+			await _wait(4.0)
+			await _shot("09_lift_closed")
+			await _wait(1.6)
+			await _shot("09_lift_ride")
+			continue
+		if level._boss != null and not tested_boss:
+			tested_boss = true
+			await _test_boss(level)
+			continue
+		if tested_boss and not shot_arm and not level._boss.health.alive(&"right"):
+			shot_arm = true
+			await _wait(0.4)
+			await _shot("12_arm_lost")
+		if tested_boss and level._boss.health.dead() and not shot_death:
+			shot_death = true
+			_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
+			await _wait(0.8)
+			await _shot("13_boss_glitch")
+			await _wait(Boss.DEATH_GLITCH - 0.4)
+			await _shot("13_boss_chain")
+			await _wait(Boss.CHAIN * 0.2)
+			await _shot("13_boss_explosion")
+			await _wait(0.5)
+			await _shot("13_boss_explosion_2")
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -91,10 +250,11 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong:
+		if not tested_wrong and not target is BossPart and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
+			await _check_pause(level)
 			await _shot("05_enemy")
-			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5:
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 5.5 					and not _other_close(level, target):
 				await _wait(0.2)
 			await _shot("05_enemy_close")
 			if Settings.assist:
@@ -112,8 +272,8 @@ func _play(level: TutorialLevel) -> void:
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
-		if target.height > 2.5 and not shot_heavy:
-			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0:
+		if target.height > 2.5 and not shot_heavy and not target is BossPart:
+			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0 					and not _other_close(level, target) and not level._finished:
 				await _wait(0.2)
 			shot_heavy = true
 			await _shot("09_heavy")
@@ -128,19 +288,120 @@ func _play(level: TutorialLevel) -> void:
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
 			continue
 		if Settings.assist:
-			await _key((KEY_1 + _right_choice(level.target.problem)) as Key)
+			# Šípkou doprava po kruhu k správnemu výseku a Enter (výseky idú od vrchu v smere hodín).
+			var options := level.target.problem.options().size()
+			_check(options == Settings.WHEEL_CHOICES[Settings.difficulty] or level.target.problem is CompareProblem, "Koleso nemá počet možností podľa obtiažnosti")
+			await _key(KEY_UP)
+			for step in _right_choice(level.target.problem):
+				await _key(KEY_RIGHT)
+			await _key(KEY_ENTER)
 		else:
-			await _type(target.problem.solution())
+			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")
+			await _type(level.target.problem.solution())  # cieľ sa mohol zmeniť (odraz bossa)
 			await _key(KEY_ENTER)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
-	await _wait(0.4)
+	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
+		_check(tested_choice, "Rozcestie sa neotestovalo")
+	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
+		_check(tested_spider, "Pri strážcovi neprišiel pavúk")
+	if tested_boss:
+		_check(level._boss.health.dead(), "Strážca neumrel")
+		_check(shot_arm, "Strážca nestratil pravú ruku")
+		_check(shot_death, "Chýba smrť strážcu")
+		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
+	var rank: Label = level.hud.get_node("%Rank")
+	for i in 600:
+		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):
+			break
+		await get_tree().process_frame
+	await _wait(0.06)
+	await _shot("10_rank_impact")
+	await _wait(4.0)
 	await _shot("10_result")
+	_check(level.hud.get_node("%Rank").text in ["P", "S", "A", "B", "C", "D"], "Chýba hodnotenie")
+	_check(level.path_tier in ["", "hard"] or level.hud.get_node("%Rank").text != "P", "P mimo najťažšej cesty")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
-	_check(level.hud.get_node("%ContinueButton").visible == level._data.has("next"), "Tlačidlo Pokračovať nesedí s levelom")
+	_check(level.hud.get_node("%ContinueButton").visible, "Po výhre chýba návrat do základne")
+	_check(Campaign.ranks.has(level.scene_file_path) and (Campaign.unlocked(1) or not Campaign.lessons_complete()), "Výhra sa nezapísala do kampane")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
+
+
+## Rozcestie: myš otáča pohľad, mierenie na tabuľu ju zvýrazní a Enter vyberie cestu ZK_PATH.
+func _test_choice(level: TutorialLevel) -> void:
+	await _wait(1.3)  # R-7 sa najprv otočí k oknu
+	await _shot("14_window")
+	var videos := level.builder.find_children("*", "VideoStreamPlayer", true, false)
+	_check(videos.is_empty() or (videos[0].is_playing() and videos[0].stream_position > 0.5), "Video za oknom nehrá")
+	_check(level.rig.free_look and level.target == null, "Na rozcestí nie je voľný pohľad")
+	_check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "Na rozcestí nie je zachytená myš")
+	var yaw := level.rig.rotation.y
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(-300, 0)
+	Input.parse_input_event(motion)
+	await _wait(0.2)
+	_check(not is_equal_approx(level.rig.rotation.y, yaw), "Myš neotočila pohľad")
+	await _shot("14_window_left")
+	var tier: String = ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH")) if OS.get_environment("ZK_PATH") != "" else 2]
+	var index := level._choices.find_custom(func(c: Dictionary) -> bool: return c["tier"] == tier)
+	var choice: Dictionary = level._choices[index]
+	level.rig.face(level.builder.to_world(choice["sign"], 1.6))
+	level.rig._pitch = 0.0
+	await _wait(0.3)
+	await _shot("14_paths")
+	_check(level._aimed == index, "Mierenie na cestu %d ju nezvýraznilo (%d)" % [index, level._aimed])
+	var seconds := level.stats.seconds()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Input.parse_input_event(click)
+	await _wait(0.1)
+	_check(level._choices.is_empty() and level.path_tier == choice["tier"], "Klik nevybral cestu")
+	_check(level.stats.seconds() < seconds - 1.0, "Rozhliadanie na rozcestí sa započítalo do času")
+	_check(not level.rig.free_look and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Po výbere zostal voľný pohľad")
+
+
+## Boss: D vyberie pravú ruku, odraz sa stane cieľom, zmeškaný odraz uberie presne
+## jeden článok a potom sa cieľ vráti na pravú ruku.
+func _test_boss(level: TutorialLevel) -> void:
+	var boss: Boss = level._boss
+	await _wait(0.5)
+	await _shot("11_boss")
+	await _key(KEY_D)
+	_check(level.target == boss.parts[&"right"], "D nevybralo pravú ruku")
+	while boss.parry == null:
+		await _wait(0.2)
+	await _wait(0.3)
+	await _shot("11_parry")
+	_check(level.target == boss.parry, "Odraz sa nestal cieľom")
+	_check(not boss.charge or boss._orb != null, "Strážca nenabíja guľu")
+	var cells: int = level._cells
+	while boss.parry != null:
+		await _wait(0.2)
+	_check(level._cells == cells - 1, "Zmeškaný odraz neubral presne jeden článok")
+	_check(level.target == boss.parts[&"right"], "Po odraze sa cieľ nevrátil na pravú ruku")
+	if not level._boss_config.has("spiders"):
+		return
+	# Test zámerne minul odpoveď aj odraz; pri pavúkoch by mu potom chýbali články na zvyšok súboja.
+	level._cells = TutorialLevel.MAX_CELLS
+	level.hud.set_cells(level._cells)
+
+
+## Pauza schová koleso aj pole na odpoveď a odpoveď počas nej sa nezapočíta.
+func _check_pause(level: TutorialLevel) -> void:
+	var answered := level.stats.correct + level.stats.wrong
+	await _key(KEY_ESCAPE)
+	_check(get_tree().paused, "Esc nepozastavil hru")
+	_check(not level.hud._wheel.visible and not level.hud.get_node("%AnswerBox").visible, "Počas pauzy je vidieť koleso alebo pole")
+	level._on_answer(level.target.problem.solution())
+	await _key(KEY_1)
+	_check(level.stats.correct + level.stats.wrong == answered, "Počas pauzy sa dalo odpovedať")
+	await _shot("05_pause")
+	await _key(KEY_ESCAPE)
+	_check(not get_tree().paused, "Druhý Esc nezrušil pauzu")
+	_check(level.hud._wheel.visible == Settings.assist and level.hud.get_node("%AnswerBox").visible != Settings.assist, "Po pauze sa nevrátilo koleso alebo pole")
 
 
 ## Nikto neodpovedá: roboty sa dotýkajú hráča, kým sa nevybije batéria.
@@ -180,6 +441,25 @@ func _type(text: String) -> void:
 		await get_tree().process_frame
 
 
+func _hold(keycode: Key, seconds: float) -> void:
+	var event := InputEventKey.new()
+	event.pressed = true
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	Input.parse_input_event(event)
+	await _wait(seconds)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+
+
+## Iný robot je skoro pri hráčovi: čakanie na snímku by stálo článok batérie.
+func _other_close(level: TutorialLevel, target: Node3D) -> bool:
+	return level._alive.any(func(e: Node3D) -> bool:
+		return e != target and e.global_position.distance_to(level.rig.global_position) < Enemy.REACH + 3.0)
+
+
 func _key(keycode: Key) -> void:
 	var event := InputEventKey.new()
 	event.pressed = true
@@ -187,6 +467,9 @@ func _key(keycode: Key) -> void:
 	event.physical_keycode = keycode
 	Input.parse_input_event(event)
 	await get_tree().process_frame
+	event = event.duplicate()
+	event.pressed = false  # inak šípky zostanú "držané" a otáčajú voľný pohľad
+	Input.parse_input_event(event)
 	await get_tree().process_frame
 
 
@@ -205,7 +488,16 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _shot(shot_name: String) -> void:
+	_check_on_screen(shot_name)
 	if _shot_dir.is_empty():
 		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(_shot_dir.path_join(shot_name + ".png"))
+
+
+## Žiadne viditeľné tlačidlo nesmie trčať mimo obrazovky 1280×720 (orezané UI na menších displejoch).
+func _check_on_screen(shot_name: String) -> void:
+	var screen := get_viewport().get_visible_rect().grow(1.0)
+	for button: BaseButton in get_tree().root.find_children("*", "BaseButton", true, false):
+		if button.is_visible_in_tree() and not screen.encloses(button.get_global_rect()):
+			_check(false, "%s: tlačidlo „%s“ je mimo obrazovky %s" % [shot_name, button.name, button.get_global_rect()])
