@@ -9,7 +9,7 @@ const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
-## Zatiaľ sekcie 1 (Základy) a 2 (Porovnávanie); ďalšie sú naplánované v PRIBEH.md.
+## Zatiaľ sekcie 1 (Základy), 2 (Porovnávanie) a 3 (Sčítanie, zatiaľ s príkladmi na krátenie a porovnávanie); ďalšie sú naplánované v PRIBEH.md.
 const MISSIONS := [
 	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Základy 1 · Kalibrácia", "topic": "opakovanie krátenia", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
@@ -17,12 +17,15 @@ const MISSIONS := [
 	{"scene": "res://scenes/levels/level_2_recap.tscn", "title": "Porovnávanie 1 · Kryosklad", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
 	{"scene": "res://scenes/levels/level_2.tscn", "title": "Porovnávanie 2 · Kryopaluba", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
 	{"scene": "res://scenes/levels/level_2_boss.tscn", "title": "Porovnávanie 3 · Strážca kryokomôr", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_3_recap.tscn", "title": "Sčítanie 1 · Náraz", "topic": "sčítanie", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_3.tscn", "title": "Sčítanie 2 · Trup lode", "topic": "sčítanie", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_3_boss.tscn", "title": "Sčítanie 3 · Centrálny reaktor", "topic": "sčítanie", "lesson": "res://data/lessons/scitanie.json"},
 ]
 ## Mapa kampane: všetkých 6 sekcií podľa PRIBEH.md. Misie bez scény v MISSIONS sú zatiaľ zástupné dlaždice.
 const SECTIONS := [
 	{"name": "Základy", "titles": ["Kalibrácia", "Hangár", "Strážca hangára"]},
 	{"name": "Porovnávanie", "titles": ["Kryosklad", "Kryopaluba", "Strážca kryokomôr"]},
-	{"name": "Sčítanie", "titles": ["Opakovanie", "Lodná kaplnka", "Navigátor"]},
+	{"name": "Sčítanie", "titles": ["Náraz", "Trup lode", "Centrálny reaktor"]},
 	{"name": "Odčítanie", "titles": ["Opakovanie", "Vrak lode", "Strážca vraku"]},
 	{"name": "Násobenie", "titles": ["Opakovanie", "Povrch planéty", "Ťažobný robot"]},
 	{"name": "Delenie", "titles": ["Opakovanie", "Jadro OPTIMUM", "OPTIMUM"]},

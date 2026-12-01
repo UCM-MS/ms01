@@ -65,8 +65,11 @@ func _ready() -> void:
 	_light.omni_range = 5.0
 	_light.position = Vector3(0, height * 0.6, 1.3)
 	add_child(_light)
-	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas
-	var distance := _flat_distance() - REACH
+	if is_repair():
+		_light.light_color = Color(1.0, 0.35, 0.15)
+		_overlay.set_shader_parameter("tear", 0.0)
+	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas (meteorit letí aj nahor/nadol)
+	var distance := (_eye() - global_position).length() - REACH if is_meteor() else _flat_distance() - REACH
 	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0))
 	_face_player()
 	_materialize()
@@ -94,7 +97,10 @@ func _add_custom_model() -> void:
 		first = false
 	var factor := height / maxf(box.size.y, 0.001)
 	inner.scale = Vector3.ONE * factor
-	inner.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
+	# Meteorit sa točí okolo stredu, ostatné modely stoja nohami na zemi.
+	inner.position = -Vector3(box.get_center().x, box.get_center().y if is_meteor() else box.position.y, box.get_center().z) * factor
+	if is_meteor():
+		_model.position.y = height * 0.5
 	var players := inner.find_children("*", "AnimationPlayer", true, false)
 	var walk: String = _config.get("walk", "Walk")
 	if not players.is_empty() and (players[0] as AnimationPlayer).has_animation(walk):
@@ -102,6 +108,20 @@ func _add_custom_model() -> void:
 		_anim.get_animation(walk).loop_mode = Animation.LOOP_LINEAR
 		_anim.speed_scale = float(_config.get("speed", 1.0))
 		_anim.play(walk)
+
+
+## Meteorit ("fly"): letí cez dieru v trupe priamo na hlavu R-7, zostrelí ho len nová zbraň.
+func is_meteor() -> bool:
+	return _config.get("fly", false)
+
+
+## Pokazený diel lode ("repair"): stojí, iskrí a správna odpoveď ho opraví namiesto výbuchu.
+func is_repair() -> bool:
+	return _config.get("repair", false)
+
+
+func _eye() -> Vector3:
+	return _player.global_position + Vector3.UP * PlayerRig.EYE_HEIGHT
 
 
 func head_position() -> Vector3:
@@ -122,6 +142,9 @@ func destroy(big := false) -> void:
 		return
 	_state = State.GONE
 	destroyed.emit(self)
+	if is_repair():
+		_repaired()
+		return
 	# Najprv ho prepáli elektrina: zášklby, blikanie a výboje po tele, potom výbuch.
 	Audio.sfx("bzzt", randf_range(0.9, 1.15))
 	var home := _model.position
@@ -178,6 +201,16 @@ func _explode(big: bool) -> void:
 	tween.tween_callback(queue_free)
 
 
+## Opravený diel: posledná iskra, poškodenie zmizne a svetlo sa zmení na zelené. Diel zostane stáť.
+func _repaired() -> void:
+	_zap()
+	_overlay.set_shader_parameter("flash", 1.0)
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 1.0, 0.0, 0.4)
+	tween.parallel().tween_method(func(v: float) -> void: _overlay.set_shader_parameter("strength", v), 0.16, 0.0, 0.4)
+	tween.parallel().tween_property(_light, "light_color", Color(0.3, 1.0, 0.5), 0.4)
+
+
 ## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.
 func glitch_away() -> void:
 	_state = State.GONE
@@ -193,9 +226,23 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _state != State.WALK:
 		return
+	if is_repair():
+		if fmod(_time, 1.3) < delta:  # pokazený diel iskrí
+			_zap()
+			Audio.sfx("spark", randf_range(0.8, 1.2))
+		return
 	if Settings.student:  # študentský režim: robot stojí, kým hráč neodpovie
 		if _anim != null:
 			_anim.pause()
+		return
+	if is_meteor():
+		var to_eye := _eye() - global_position
+		_model.rotate(Vector3(1, 0.6, 0.2).normalized(), delta * 1.5)
+		if to_eye.length() <= REACH:
+			_state = State.GONE
+			touched.emit(self)
+			return
+		global_position += to_eye.normalized() * _speed * delta
 		return
 	var to_player := _player.global_position - global_position
 	to_player.y = 0.0

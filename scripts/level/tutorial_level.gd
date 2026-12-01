@@ -57,6 +57,15 @@ var path_tier := ""
 var _par_time := 60.0
 ## Pavúky počas súboja so strážcom (config "spiders").
 var _spider_timer: Timer = null
+## Animovaný koniec levelu (kamera zvonka); null, kým sa nezačne.
+var outro: Outro = null
+## Oprava reaktora (sekcia 3): config zastávky "reactor", počet opravených dielov a časovač útokov cez dieru.
+var _reactor: Dictionary = {}
+var _repaired := 0
+var _reactor_timer: Timer = null
+## Sekcia 3: siréna po náraze meteoritu; meteorová pištoľ ležiaca na zemi, kým ju R-7 nezdvihne.
+var _siren: AudioStreamPlayer = null
+var _gun_pickup: Node3D = null
 
 @onready var view: SubViewportContainer = %GameView
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -86,7 +95,7 @@ func _ready() -> void:
 	hud.ult_requested.connect(_fire_ult)
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void:
-		if _boss != null:
+		if _boss != null or not _reactor.is_empty():
 			_resume[level_path] = _stop
 		Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
@@ -96,14 +105,94 @@ func _ready() -> void:
 	_update_objective()
 	hud.show_intro(_data["intro"])
 	Audio.music("level")
+	if _data.has("alarm"):
+		_start_alarm(_data["alarm"])
+	for stop: Dictionary in _stops.slice(resume):
+		if stop.has("pickup"):
+			_place_gun(stop["pickup"])
 
 
 func _begin() -> void:
 	stats.start()
 	if Campaign.god_mode:
 		_set_ult_charge(ULT_STREAK)
+	if _data.has("impact"):
+		await _impact(_data["impact"])
 	hud.log_line(_data.get("boot_line", "systém spustený"))
 	_next_stop()
+
+
+# ---------------------------------------------------------------- Sekcia 3: náraz, siréna, zbraň
+
+## Náraz meteoritu na začiatku levelu: otras, výbuch, glitch obrazu a hlášky lode.
+func _impact(lines: Array) -> void:
+	Audio.sfx("explosion_large_01")
+	_glitch_screen()
+	var tween := create_tween()
+	tween.tween_method(rig.rumble, 0.4, 0.05, 1.6)
+	for line: String in lines:
+		hud.log_line(line, Color(1.0, 0.4, 0.35))
+		await get_tree().create_timer(1.0, false).timeout
+
+
+## Červené otáčajúce sa majáky a tichá siréna v slučke (loď ide na záložnom systéme).
+func _start_alarm(config: Dictionary) -> void:
+	for cell: Array in config.get("sirens", []):
+		var lamp := MeshInstance3D.new()
+		lamp.mesh = SphereMesh.new()
+		lamp.mesh.radius = 0.18
+		lamp.mesh.height = 0.36
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = Color(1.0, 0.1, 0.05)
+		lamp.material_override = glow
+		lamp.position = builder.to_world(cell, float(config.get("y", 3.6)))
+		builder.add_child(lamp)
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.12, 0.08)
+		light.omni_range = builder.cell_size * 2.5
+		lamp.add_child(light)
+		var pulse := light.create_tween().set_loops()
+		pulse.tween_property(light, "light_energy", 3.0, 0.6).from(0.2).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(light, "light_energy", 0.2, 0.6).set_trans(Tween.TRANS_SINE)
+	_siren = AudioStreamPlayer.new()
+	_siren.stream = load("res://audio/sfx/siren.wav")
+	_siren.bus = &"Efekty"
+	_siren.volume_db = float(config.get("volume_db", -8.0))
+	_siren.finished.connect(_siren.play)
+	add_child(_siren)
+	_siren.play()
+
+
+## Meteorová pištoľ leží na zemi a pomaly sa točí, kým ju R-7 nezdvihne.
+func _place_gun(config: Dictionary) -> void:
+	_gun_pickup = PlayerRig.METEOR_GUN.instantiate()
+	_gun_pickup.scale = Vector3.ONE * 1.6
+	_gun_pickup.position = builder.to_world(config["at"], 1.0)
+	builder.add_child(_gun_pickup)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.65, 0.25)
+	light.light_energy = 2.0
+	light.omni_range = 3.0
+	_gun_pickup.add_child(light)
+	_gun_pickup.create_tween().set_loops().tween_property(_gun_pickup, "rotation:y", TAU, 3.0).from(0.0)
+
+
+## R-7 zdvihne pištoľ: priletí k nemu, zmizne a hráč dostane hlášku o novej zbrani.
+func _pick_up_gun(config: Dictionary) -> void:
+	if _gun_pickup == null:
+		return
+	var tween := create_tween()
+	tween.tween_property(_gun_pickup, "global_position", rig.camera.global_position, 0.5).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(_gun_pickup, "scale", Vector3.ONE * 0.3, 0.5)
+	await tween.finished
+	_gun_pickup.queue_free()
+	_gun_pickup = null
+	Audio.sfx("ult_ready")
+	hud.log_line(config.get("say", "meteorová pištoľ získaná"), Color(1.0, 0.75, 0.3))
+	rig.set_meteor_mode(true)
+	await get_tree().create_timer(1.2, false).timeout
+	rig.set_meteor_mode(false)
 
 
 func _process(_delta: float) -> void:
@@ -300,7 +389,7 @@ func _next_stop() -> void:
 	_wave = -1
 	if _stop >= _stops.size():
 		if not _data.has("exit"):
-			_finish(true)
+			_victory()
 			return
 		_leaving = true
 		if _data.has("exit_say"):
@@ -322,7 +411,7 @@ func _on_arrived() -> void:
 		if _data.has("elevator"):
 			_ride_elevator()
 		else:
-			_finish(true)
+			_victory()
 		return
 	var stop: Dictionary = _stops[_stop]
 	rig.look_point = builder.to_world(stop["look"], 1.4)
@@ -332,8 +421,13 @@ func _on_arrived() -> void:
 	if stop.get("open_door", false):
 		Audio.sfx("door", 0.85)
 		builder.set_door_open(false)  # dvere sa za hráčom zavrú
+	if stop.has("pickup"):
+		await _pick_up_gun(stop["pickup"])
 	if stop.has("boss"):
 		_start_boss(stop["boss"])
+		return
+	if stop.has("reactor"):
+		_start_reactor(stop["reactor"])
 		return
 	if stop.has("choice"):
 		_start_choice(stop["choice"])
@@ -358,6 +452,8 @@ func _start_boss(config: Dictionary) -> void:
 	_boss.parry_started.connect(_on_parry_started)
 	_boss.parry_ended.connect(_on_parry_ended)
 	_boss.defeated.connect(_on_boss_defeated)
+	_boss.dying.connect(func() -> void:
+		_start_outro().boss_death(_boss, Boss.DEATH_GLITCH + Boss.CHAIN * 0.2 + Boss.DEATH_AFTER + 1.2))
 	for part: BossPart in _boss.parts.values():
 		if not _boss.phased:  # vo fázach sú časti len ukazovateľ životov, cieľom sú pavúky a nabíjanie
 			_alive.append(part)
@@ -501,6 +597,70 @@ func _on_boss_defeated() -> void:
 	_finish(true)
 
 
+# ---------------------------------------------------------------- Reaktor (boss sekcie 3)
+
+## Oprava centrálneho reaktora: diely na reaktore sa opravujú jeden po druhom ("repairs" pozícií,
+## "count" opráv), zatiaľ čo cez dieru v trupe chodia roboty a meteority ("attackers", každých "every" s).
+func _start_reactor(config: Dictionary) -> void:
+	_reactor = config
+	_repaired = 0
+	hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
+	_cells = MAX_CELLS
+	hud.set_cells(_cells)
+	_update_objective()
+	_next_repair()
+	_reactor_timer = Timer.new()
+	_reactor_timer.wait_time = float(config.get("every", 7.0)) * (0.75 if Settings.difficulty == Settings.Difficulty.HARD else 1.0)
+	_reactor_timer.timeout.connect(_reactor_attack)
+	add_child(_reactor_timer)
+	get_tree().create_timer(float(config.get("first", 4.0)), false).timeout.connect(func() -> void:
+		if _reactor_timer != null and not _finished:
+			_reactor_attack()
+			_reactor_timer.start())
+
+
+func _next_repair() -> void:
+	if _finished:
+		return
+	var spots: Array = _reactor["repairs"]
+	var spot: Dictionary = spots[_repaired % spots.size()]
+	hud.log_line(spot.get("say", "oprav poškodený diel reaktora"), Color(1.0, 0.85, 0.4))
+	_pending += 1
+	_spawn({"type": spot["type"], "at": spot["at"], "y": spot.get("y", 0.0)})
+
+
+## Robot alebo meteorit cez dieru, kým ich nie je naraz "max" (bez opravovaného dielu).
+func _reactor_attack() -> void:
+	if _finished or _reactor.is_empty():
+		return
+	var count := _alive.filter(func(e: Enemy) -> bool: return not e.is_repair()).size()
+	if count >= int(_reactor.get("max", 3)):
+		return
+	var attacker: Dictionary = _reactor["attackers"][_rng.randi() % _reactor["attackers"].size()]
+	_pending += 1
+	_spawn(attacker)
+
+
+func _on_reactor_repaired() -> void:
+	_repaired += 1
+	_update_objective()
+	if _repaired < int(_reactor["count"]):
+		Audio.sfx("voice")
+		get_tree().create_timer(1.0, false).timeout.connect(_next_repair)
+		return
+	# Reaktor opravený: útoky prestanú, zvyšní nepriatelia zmiznú a diera v trupe sa zacelí.
+	_reactor_timer.stop()
+	for enemy in _alive.duplicate():
+		enemy.glitch_away()
+		_forget(enemy)
+	if _reactor.has("win_say"):
+		hud.log_line(_reactor["win_say"])
+		Audio.sfx("voice")
+	var hole: Dictionary = _reactor["hole"]
+	await _start_outro().seal(builder.to_world(hole["at"], float(hole.get("y", 4.0))), Vector2(hole["size"][0], hole["size"][1]), float(hole.get("rot", 0.0)))
+	_finish(true)
+
+
 func _next_wave() -> void:
 	_wave += 1
 	var waves: Array = _stops[_stop].get("waves", [])
@@ -524,8 +684,8 @@ func _spawn(entry: Dictionary) -> void:
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(problem, config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
-	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze.
-	enemy.position = builder.to_world(entry["at"])
+	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
+	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
@@ -544,6 +704,8 @@ func _on_enemy_destroyed(enemy: Enemy) -> void:
 	_update_objective()
 	_check_wave_done()
 	_check_spiders_done()
+	if enemy.is_repair() and not _reactor.is_empty() and not _finished:
+		_on_reactor_repaired()
 
 
 ## Dotyk: článok batérie dole, nepriateľ zmizne a namiesto neho príde nový s iným príkladom.
@@ -557,7 +719,7 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	_set_ult_charge(0)
 	hud.log_line("kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
 	_lose_cell()
-	if _finished or _boss != null:  # pri strážcovi posiela pavúky časovač alebo ďalšia vlna
+	if _finished or _boss != null or not _reactor.is_empty():  # pri strážcovi a reaktore posiela nepriateľov časovač
 		_check_spiders_done()
 		return
 	_pending += 1
@@ -574,7 +736,7 @@ func _forget(enemy: Enemy) -> void:
 
 
 func _check_wave_done() -> void:
-	if _alive.is_empty() and _pending == 0 and not _finished and _boss == null:
+	if _alive.is_empty() and _pending == 0 and not _finished and _boss == null and _reactor.is_empty():
 		_next_wave()
 
 
@@ -587,6 +749,8 @@ func _cycle_target() -> void:
 func _select(enemy: Enemy) -> void:
 	target = enemy
 	hud.set_target(enemy)
+	if enemy != null and outro == null:
+		rig.set_meteor_mode(enemy.is_meteor())  # na meteority meteorová pištoľ, na roboty kanón
 
 
 ## `small_only`: len obyčajní nepriatelia, bez častí strážcu (kláves S na pavúky).
@@ -607,6 +771,9 @@ func _update_objective() -> void:
 	if _boss != null:
 		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
 		return
+	if not _reactor.is_empty():
+		hud.set_objective("%s · reaktor opravený %d / %d" % [_data.get("short_title", ""), _repaired, int(_reactor["count"])])
+		return
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 
 
@@ -617,6 +784,10 @@ func _ride_elevator() -> void:
 		return  # `arrived` po vojdení do výťahu sem príde znova
 	_riding = true
 	var lift: Dictionary = _data["elevator"]
+	var inside := builder.to_world(lift["inside"])
+	var door := builder.to_world(lift["door"]) + Vector3(float(lift.get("width", 2)) * builder.cell_size / 2.0, 0, 0)
+	var walk := rig.global_position.distance_to(inside) / PlayerRig.WALK_SPEED
+	_start_outro().elevator(door, inside, 0.9 + walk + 0.8 + 0.9 + LIFT_TIME)
 	Audio.sfx("door")
 	await builder.set_door_open(true).finished
 	rig.walk_path(_cells_to_points([lift["inside"]]))
@@ -634,9 +805,27 @@ func _ride_elevator() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fade)
 	var tween := create_tween()
-	tween.tween_method(rig.rumble, 0.1, 0.03, LIFT_TIME)
+	tween.tween_method(outro.rumble, 0.1, 0.03, LIFT_TIME)
 	tween.parallel().tween_property(fade, "color:a", 1.0, LIFT_TIME * 0.6).set_delay(LIFT_TIME * 0.4)
 	await tween.finished
+	_finish(true)
+
+
+## Kamera vyjde z hlavy R-7 a ukáže ho zvonka (záber vyberie volajúci).
+func _start_outro() -> Outro:
+	if outro == null:
+		hud.set_target(null)
+		outro = Outro.new()
+		outro.setup(rig, builder)
+		rig.get_parent().add_child(outro)
+	return outro
+
+
+## Level bez výťahu a strážcu: víťazný oblet okolo R-7, potom hodnotenie.
+func _victory() -> void:
+	if _finished or outro != null:
+		return
+	await _start_outro().victory()
 	_finish(true)
 
 
@@ -656,6 +845,10 @@ func _finish(won: bool) -> void:
 		enemy.set_process(false)
 	if _boss != null:
 		_boss.process_mode = Node.PROCESS_MODE_DISABLED  # po konci už neútočí (časovač aj odraz)
+	if _reactor_timer != null:
+		_reactor_timer.stop()
+	if _siren != null:
+		_siren.stop()
 	Audio.stop_music()
 	Audio.sfx("win" if won else "lose")
 	var seconds := int(stats.seconds())

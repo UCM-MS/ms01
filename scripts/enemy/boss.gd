@@ -10,6 +10,8 @@ signal part_changed(part: BossPart)
 signal part_destroyed(part: BossPart)
 signal parry_started(part: BossPart)
 signal parry_ended(part: BossPart, success: bool)
+## Začiatok smrti (zášklby a výbuchy); `defeated` príde až po nej.
+signal dying
 signal defeated
 
 const EXPLOSION := preload("res://scripts/fx/explosion.gd")
@@ -222,6 +224,7 @@ func _die() -> void:
 	if parry != null:
 		_end_parry(true)
 	_timer.stop()
+	dying.emit()
 	for part: BossPart in parts.values():
 		part.finish()
 		part_destroyed.emit(part)  # štítky zmiznú hneď, nie až po výbuchu

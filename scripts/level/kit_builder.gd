@@ -41,15 +41,20 @@ func _kit_cell(x: int, y: int) -> void:
 	var height := levels * LEVEL_HEIGHT
 	var center := Vector3((x + 0.5) * cell_size, 0, (y + 0.5) * cell_size)
 	_piece(_pick(kit["floor"], x, y), center, 0.0, id)
+	if _rooms[id]["open"]:  # trup lode zvonka: len podlaha a nízky okraj, bez stropu a stien
+		for edge: Array in EDGES:
+			if not _is_floor(x + edge[0].x, y + edge[0].y):
+				_piece("BottomMetal_Straight", center, edge[1], id)
+		return
 	var ceiling := _piece(_pick(kit.get("ceiling", kit["floor"]), x + 3, y + 5), center + Vector3.UP * height, 0.0, id + "^")
 	ceiling.rotation.x = PI
 	var walls: Array[bool] = []
 	for edge: Array in EDGES:
 		var next: Vector2i = Vector2i(x, y) + edge[0]
 		var from := _tiles(next.x, next.y)  # nižší sused: stena len nad jeho stropom
-		walls.append(from == 0 and _char(next.x, next.y) != "O")
-		if from >= levels:
-			continue
+		walls.append(from == 0 and not _char(next.x, next.y) in ["O", "X"])
+		if from >= levels or _char(next.x, next.y) == "X":
+			continue  # "X" = diera v trupe po meteorite: žiadna stena ani sklo
 		if _char(next.x, next.y) == "O":
 			_kit_glass(x, y, edge, height)
 			continue

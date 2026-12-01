@@ -16,6 +16,9 @@ const RIGHT_HOME := Vector3(0.3, -0.27, -0.52)
 const LEFT_HOME := Vector3(-0.36, -0.33, -0.66)
 const LEFT_HIDDEN := Vector3(-0.42, -0.95, -0.5)
 const LANCE := preload("res://assets/vfx/energy_beams_fx/01_cyan_lance/01_cyan_lance.tscn")
+## Meteorová pištoľ (sekcia 3): v pravej ruke namiesto kanóna, keď je cieľom meteorit.
+const METEOR_GUN: PackedScene = preload("res://assets/models/sci_fi_guns/Gun_Revolver.gltf")
+const SWAP_DROP := Vector3(0, -0.6, 0.1)
 
 const MOUSE_SENSITIVITY := 0.0025
 const KEY_TURN := 1.8
@@ -33,6 +36,11 @@ var _last_step := 0
 var _shake := 0.0
 var _kick := 0.0
 var _ult_ready := false
+## Meteorová pištoľ zdvihnutá (na meteority); 0 = kanón, 1 = pištoľ.
+var meteor_mode := false
+var _swap := 0.0
+var meteor_arm := Node3D.new()
+var _meteor_muzzle := Node3D.new()
 
 @onready var camera: Camera3D = $Camera
 @onready var right_arm: Node3D = $Camera/RightArm
@@ -47,6 +55,30 @@ func _ready() -> void:
 	_build_blaster()
 	left_arm.position = LEFT_HIDDEN
 	left_arm.visible = false
+	var gun: Node3D = METEOR_GUN.instantiate()
+	gun.rotation_degrees.y = -90.0  # hlaveň modelu mieri na -X, kamera pozerá na -Z
+	gun.position = Vector3(-0.02, 0.08, 0.12)
+	gun.scale = Vector3.ONE * 0.75
+	meteor_arm.add_child(gun)
+	_meteor_muzzle.position = Vector3(0, 0.07, -0.25)
+	meteor_arm.add_child(_meteor_muzzle)
+	meteor_arm.rotation_degrees.y = 7.0
+	meteor_arm.visible = false
+	camera.add_child(meteor_arm)
+
+
+## Kanón alebo meteorová pištoľ: zbraň sa vymení spustením jednej a zdvihnutím druhej.
+func set_meteor_mode(on: bool) -> void:
+	if on == meteor_mode:
+		return
+	meteor_mode = on
+	right_arm.visible = true
+	meteor_arm.visible = true
+	var tween := create_tween()
+	tween.tween_property(self, "_swap", 1.0 if on else 0.0, 0.3)
+	tween.tween_callback(func() -> void:
+		right_arm.visible = not meteor_mode
+		meteor_arm.visible = meteor_mode)
 
 
 func walk_path(points: PackedVector3Array) -> void:
@@ -64,8 +96,8 @@ func face(point: Vector3) -> void:
 func fire_at(point: Vector3) -> void:
 	_kick = 1.0
 	_shake = maxf(_shake, 0.03)
-	_lance(muzzle.global_position, point, 1.0)
-	muzzle_light.light_color = Color(0.4, 0.95, 1.0)
+	_lance((_meteor_muzzle if meteor_mode else muzzle).global_position, point, 0.7 if meteor_mode else 1.0)
+	muzzle_light.light_color = Color(1.0, 0.6, 0.2) if meteor_mode else Color(0.4, 0.95, 1.0)
 	muzzle_light.light_energy = 5.0
 	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.2)
 
@@ -170,8 +202,11 @@ func _animate_arms(delta: float) -> void:
 	_kick = move_toward(_kick, 0.0, delta * 6.0)
 	var sway := Vector3(sin(_bob * 0.5) * 0.012, absf(sin(_bob * 0.5)) * -0.014, 0.0) if is_walking else Vector3.ZERO
 	var breathe := sin(Time.get_ticks_msec() / 600.0) * 0.004
-	right_arm.position = RIGHT_HOME + sway + Vector3(0, breathe, _kick * 0.07)
+	var pose := RIGHT_HOME + sway + Vector3(0, breathe, _kick * 0.07)
+	right_arm.position = pose + SWAP_DROP * _swap
 	right_arm.rotation.x = _kick * 0.12
+	meteor_arm.position = pose + SWAP_DROP * (1.0 - _swap)
+	meteor_arm.rotation.x = _kick * 0.2
 
 
 ## Lúč z energy_beams_fx (01_cyan_lance): krátky výstrel s rázovou vlnou pri dopade.

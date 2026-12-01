@@ -62,33 +62,38 @@ func build(data: Dictionary) -> void:
 	for id: String in data["rooms"]:
 		var room: Dictionary = data["rooms"][id]
 		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
-		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles))}
+		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles)), "open": room.get("open", false)}
 	_build_geometry(data)
 	for prop: Dictionary in data.get("props", []):
 		_add_prop(prop)
 	if data.has("elevator"):
 		_add_door(data["elevator"])
-	if data.has("backdrop"):
-		_add_backdrop(data["backdrop"])
+	var backdrops: Variant = data.get("backdrop", [])
+	for backdrop: Dictionary in (backdrops if backdrops is Array else [backdrops]):
+		_add_backdrop(backdrop)
 
 
-## Obrovské video za oknom: plocha ďaleko vonku otočená k lodi (+Z), video hrá v slučke.
+## Obrovské video ("video") alebo obrázok ("image") vonku: plocha otočená k lodi (+Z, "rot" ju otočí), video hrá v slučke.
 func _add_backdrop(config: Dictionary) -> void:
-	var player := VideoStreamPlayer.new()
-	player.stream = load(config["video"])
-	player.loop = true
-	player.autoplay = true
-	player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
-	add_child(player)
 	var material := ShaderMaterial.new()
 	material.shader = BACKDROP
-	material.set_shader_parameter("video", player.get_video_texture())
+	if config.has("image"):
+		material.set_shader_parameter("video", load(config["image"]))
+	else:
+		var player := VideoStreamPlayer.new()
+		player.stream = load(config["video"])
+		player.loop = true
+		player.autoplay = true
+		player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
+		add_child(player)
+		material.set_shader_parameter("video", player.get_video_texture())
 	var quad := MeshInstance3D.new()
 	quad.mesh = QuadMesh.new()
 	quad.mesh.size = Vector2(config["size"][0], config["size"][1])
 	quad.material_override = material
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	quad.position = to_world(config["at"], config.get("y", 0.0))
+	quad.rotation_degrees.y = config.get("rot", 0.0)
 	add_child(quad)
 
 
@@ -178,6 +183,15 @@ func _add_prop(prop: Dictionary) -> void:
 	node.rotation_degrees.y = prop.get("rot", 0.0)
 	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
 	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
+	if prop.has("texture"):  # FBX bez materiálu (loď): farba a svetielka zvonka
+		var skin := StandardMaterial3D.new()
+		skin.albedo_texture = load(prop["texture"])
+		if prop.has("emission"):
+			skin.emission_enabled = true
+			skin.emission_texture = load(prop["emission"])
+		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = skin
+		return
 	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
