@@ -403,6 +403,7 @@ const TUTORIAL := [
 	["TERMINÁLY", "Každý výklenok patrí jednej operácii so zlomkami. Uprostred je LEKCIA, po stranách PRAX s generátorom príkladov a ARKÁDA. Prax a arkáda sa odomknú, keď prejdeš lekciu."],
 	["KAMPAŇ", "Výťah na konci haly ťa vezie na misie. Poškodené roboty idú k tebe a kým dôjdu, musíš ich prepočítať. Máš 3 články batérie: chyba alebo dotyk robota stojí jeden. Kampaň sa odomkne, keď prejdeš všetky lekcie, a misie potom idú postupne."],
 	["AKO ODPOVEDAŤ", "Odpoveď píšeš do terminálu, napríklad 3/4 a Enter. Ak chceš, zapni asistenciu: koleso ti ponúkne možnosti a vyberieš šípkami alebo číslom. Zmeniť to môžeš aj neskôr v Nastaveniach."],
+	["ŠTUDENTSKÝ REŽIM", "Chceš sa najprv učiť bez stresu? V študentskom režime roboty stoja na mieste a strážca nemá časový limit, takže na odpoveď máš neobmedzený čas. Zmeniť to môžeš aj neskôr v Nastaveniach."],
 	["UCM BLASTER 9000", "Tri správne odpovede za sebou nabijú blaster v ľavej ruke. Stlač Q a cieľ je preč. Tab prepína medzi robotmi, Esc hru pozastaví."],
 ]
 
@@ -420,6 +421,10 @@ func _show_tutorial_page() -> void:
 		var typing := ["Písať odpoveď", _set_assist.bind(false)]
 		var wheel := ["Asistencia · koleso možností", _set_assist.bind(true)]
 		_open_panel(title, [wheel, typing] if Settings.assist else [typing, wheel], page[1])
+	elif page[0] == "ŠTUDENTSKÝ REŽIM":
+		var off := ["Hrať s časom", _set_student.bind(false)]
+		var on := ["Študentský režim · bez časového limitu", _set_student.bind(true)]
+		_open_panel(title, [on, off] if Settings.student else [off, on], page[1])
 	else:
 		var last := _tutorial_page == TUTORIAL.size() - 1
 		_open_panel(title, [["Rozumiem" if last else "Ďalej", _next_tutorial_page]], page[1])
@@ -428,6 +433,12 @@ func _show_tutorial_page() -> void:
 
 func _set_assist(on: bool) -> void:
 	Settings.assist = on
+	Settings.save_settings()
+	_next_tutorial_page()
+
+
+func _set_student(on: bool) -> void:
+	Settings.student = on
 	Settings.save_settings()
 	_next_tutorial_page()
 

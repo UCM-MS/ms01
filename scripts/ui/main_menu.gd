@@ -43,6 +43,7 @@ func _ready() -> void:
 	_time_slider.value_changed.connect(_on_time_changed)
 	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
 	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
+	%StudentToggle.toggled.connect(func(on: bool) -> void: Settings.student = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
 	_missions.visible = false
 	_missions.position = Vector2(60, 250)
@@ -116,9 +117,11 @@ func _open_settings() -> void:
 	%MusicSlider.set_value_no_signal(Settings.music_volume)
 	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
 	%AssistToggle.set_pressed_no_signal(Settings.assist)
+	%StudentToggle.set_pressed_no_signal(Settings.student)
 	%ResetButton.text = "Vymazať postup"
 	_settings.visible = true
 	%Buttons.visible = false
+	$Tagline.visible = false  # panel s nastaveniami siaha až pod logo
 	_difficulty_buttons[Settings.difficulty].grab_focus()
 
 
@@ -127,6 +130,7 @@ func _close_settings() -> void:
 	Audio.sfx("ui_move")
 	_settings.visible = false
 	%Buttons.visible = true
+	$Tagline.visible = true
 	%SettingsButton.grab_focus()
 
 

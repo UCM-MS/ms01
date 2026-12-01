@@ -3,6 +3,8 @@ extends Node3D
 ## Strážca: bojový mech z MODELS. Ruky a trup sú BossPart, zásahy počíta BossHealth.
 ## Kým má aspoň jednu ruku, napráhne sa a hráč musí útok odraziť príkladom. S "charge"
 ## v configu nabíja energetickú guľu (aj bez rúk, potom z hrude) a hráč ju musí prerušiť.
+## S "phases" neútočí sám: level ho nechá nabíjať po každej vlne pavúkov (start_charge)
+## a každé prerušené nabíjanie zničí celú nabíjajúcu časť, takže súboj má tri kolá.
 
 signal part_changed(part: BossPart)
 signal part_destroyed(part: BossPart)
@@ -41,12 +43,15 @@ var parts: Dictionary = {}
 var parry: BossPart = null
 ## Útok je nabíjanie gule (štítok píše PRERUŠ), nie úder rukou.
 var charge := false
+var phased := false
 
 var _player: Node3D
 var _rng: RandomNumberGenerator
 var _level := 2
 var _parry_level := 1
 var _attack_every := 8.0
+## Čas na prerušenie útoku ako násobok Settings.approach_time.
+var _parry_time := 1.0 / 3.0
 ## Ruka, ktorá práve útočí (jej štítok level počas odrazu schová).
 var parry_arm: StringName
 var _model: Node3D
@@ -71,6 +76,8 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	_kind = MODELS[config.get("model", "mech_type3")]
 	_compare = config.get("kind") == "compare"
 	charge = config.get("charge", false)
+	phased = config.get("phases", false)
+	_parry_time = float(config.get("charge_time", _parry_time))
 	_model = load(_kind["scene"]).instantiate()
 	size = float(config.get("height", 3.6)) / 3.6
 	add_child(_model)
@@ -105,7 +112,8 @@ func _ready() -> void:
 	_timer.wait_time = _attack_every
 	_timer.timeout.connect(_attack)
 	add_child(_timer)
-	_timer.start()
+	if not phased:
+		_timer.start()
 
 
 func _process(_delta: float) -> void:
@@ -117,7 +125,16 @@ func _process(_delta: float) -> void:
 func on_part_hit(part: BossPart, big: bool) -> void:
 	_burst(part.body_position(), big)
 	if part.part == &"parry":
-		_end_parry(true)
+		if not phased:
+			_end_parry(true)
+			return
+		# Prerušené nabíjanie zničí celú nabíjajúcu časť; zničenie ruky (alebo smrť) ukončí aj odraz.
+		var smashed: BossPart = parts[parry_arm]
+		for i in health.get(parry_arm):
+			if smashed.is_active() and not health.dead():
+				on_part_hit(smashed, true)
+		if parry != null:
+			_end_parry(true)
 		return
 	health.hit(part.part)
 	_flash()
@@ -148,6 +165,11 @@ func chest_position() -> Vector3:
 	return _anchors[&"torso"].global_position
 
 
+## Fázy: level spustí nabíjanie, keď hráč zlikviduje vlnu pavúkov.
+func start_charge() -> void:
+	_attack()
+
+
 ## Zlá odpoveď na odraz: útok prejde hneď.
 func fail_parry() -> void:
 	if parry != null:
@@ -170,7 +192,7 @@ func _attack() -> void:
 		_hider.aim_bone = _skeleton.find_bone(_kind["shoulders"][parry_arm][0])
 		_set_aim(1.0, 0.35)
 	parry = _make_part(&"parry", _problem(_parry_level), _anchors[parry_arm])
-	parry.deadline = Settings.approach_time / 3.0
+	parry.deadline = Settings.approach_time * _parry_time
 	if charge:
 		_start_orb(_anchors[parry_arm], parry.deadline)
 	parry_started.emit(parry)
@@ -190,7 +212,8 @@ func _end_parry(success: bool) -> void:
 		var tween := create_tween()
 		tween.tween_property(self, "position", home + reach.normalized() * LUNGE, 0.12)
 		tween.tween_property(self, "position", home, 0.3)
-	_timer.start()  # ďalší útok až o celý interval
+	if not phased:
+		_timer.start()  # ďalší útok až o celý interval
 	parry_ended.emit(done, success)
 	done.queue_free()
 

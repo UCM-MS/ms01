@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if part == &"parry" and is_active():
+	if part == &"parry" and is_active() and not Settings.student:
 		deadline = maxf(deadline - delta, 0.0)
 
 
@@ -47,6 +47,8 @@ func finish() -> void:
 
 func label() -> String:
 	if part == &"parry":
+		if Settings.student:
+			return "PRERUŠ NABÍJANIE" if boss.charge else "ODRAZ"
 		return ("PRERUŠ NABÍJANIE · %d s" if boss.charge else "ODRAZ · %d s") % ceili(deadline)
 	var hp: int = boss.health.get(part)
 	var full: int = boss.health.per_part * (3 if part == &"torso" else 1)

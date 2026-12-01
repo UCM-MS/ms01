@@ -346,7 +346,9 @@ func _on_arrived() -> void:
 ## Súboj so strážcom: časti bossa sú v `_alive` ako nepriatelia, A/W/D vyberie časť.
 func _start_boss(config: Dictionary) -> void:
 	_boss_config = config
-	hud.log_line("kontrolný bod uložený", Color(0.4, 0.9, 1.0))
+	hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
+	_cells = MAX_CELLS
+	hud.set_cells(_cells)
 	_boss = Boss.new()
 	_boss.setup(config, rig, _rng)
 	_boss.position = builder.to_world(config["at"])
@@ -357,11 +359,15 @@ func _start_boss(config: Dictionary) -> void:
 	_boss.parry_ended.connect(_on_parry_ended)
 	_boss.defeated.connect(_on_boss_defeated)
 	for part: BossPart in _boss.parts.values():
-		_alive.append(part)
+		if not _boss.phased:  # vo fázach sú časti len ukazovateľ životov, cieľom sú pavúky a nabíjanie
+			_alive.append(part)
 		hud.add_tag(part)
-	_select(_boss.parts[&"torso"])
+	if not _boss.phased:
+		_select(_boss.parts[&"torso"])
 	_update_objective()
-	if config.has("spiders"):
+	if _boss.phased:
+		get_tree().create_timer(float(config["spiders"].get("first", 3.0)), false).timeout.connect(_spider_wave)
+	elif config.has("spiders"):
 		var spiders: Dictionary = config["spiders"]
 		_spider_timer = Timer.new()
 		_spider_timer.wait_time = float(spiders.get("every", 8.0))
@@ -387,13 +393,39 @@ func _spawn_spider() -> void:
 	_spawn({"type": spiders["type"], "at": spots[_rng.randi() % spots.size()]})
 
 
+## Fázy: vlna pavúkov na rôznych vchodoch; keď zmizne posledný, strážca začne nabíjať.
+func _spider_wave() -> void:
+	if _finished or _boss == null or _boss.health.dead():
+		return
+	var spiders: Dictionary = _boss_config["spiders"]
+	var spots: Array = spiders["at"].duplicate()
+	spots.shuffle()
+	var count: int = int(spiders.get("count", 3)) + (1 if Settings.difficulty == Settings.Difficulty.HARD else 0)
+	hud.log_line(_boss_config.get("wave_say", "pavúky! zlikviduj ich"), Color(1.0, 0.45, 0.45))
+	for i in count:
+		_pending += 1
+		var entry := {"type": spiders["type"], "at": spots[i % spots.size()]}
+		get_tree().create_timer(i * float(spiders.get("gap", 1.5)), false).timeout.connect(_spawn.bind(entry))
+
+
+## Fázy: pavúk zmizol (zničený alebo dotykom); po poslednom z vlny začne nabíjanie.
+func _check_spiders_done() -> void:
+	if _finished or _boss == null or not _boss.phased or _boss.health.dead() or _boss.parry != null:
+		return
+	if _pending == 0 and _alive.all(func(e: Enemy) -> bool: return e is BossPart):
+		get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
+			if not _finished and not _boss.health.dead() and _boss.parry == null:
+				_boss.start_charge())
+
+
 ## Strážca padol: pavúky prestanú chodiť a tie, čo zostali, zmiznú v glitchi.
 func _on_boss_part_destroyed(part: BossPart) -> void:
 	_forget(part)
-	if not _boss.health.dead() or _spider_timer == null:
+	if not _boss.health.dead() or not _boss_config.has("spiders"):
 		return
-	_spider_timer.stop()
-	_spider_timer = null
+	if _spider_timer != null:
+		_spider_timer.stop()
+		_spider_timer = null
 	for enemy in _alive.duplicate():
 		if not enemy is BossPart:
 			enemy.glitch_away()
@@ -403,7 +435,7 @@ func _on_boss_part_destroyed(part: BossPart) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _boss == null or _finished or get_tree().paused or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if (event as InputEventKey).physical_keycode == KEY_S and _spider_timer != null:
+	if (event as InputEventKey).physical_keycode == KEY_S and _boss_config.has("spiders"):
 		var spider := _nearest(true)
 		if spider != null:
 			_select(spider)
@@ -411,7 +443,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var keys := {KEY_A: &"left", KEY_W: &"torso", KEY_D: &"right"}
 	var part: StringName = keys.get((event as InputEventKey).physical_keycode, &"")
-	if part != &"" and _boss.health.alive(part):
+	if part != &"" and not _boss.phased and _boss.health.alive(part):
 		_select(_boss.parts[part])
 		get_viewport().set_input_as_handled()
 
@@ -449,6 +481,8 @@ func _on_parry_ended(part: BossPart, success: bool) -> void:
 	if back == null or not is_instance_valid(back) or not back.is_active():
 		back = _nearest()
 	_select(back)
+	if _boss.phased and not _boss.health.dead():
+		get_tree().create_timer(2.0, false).timeout.connect(_spider_wave)  # ďalšie kolo
 	if success:
 		hud.log_line(_boss_config.get("stop_say", "útok odrazený"), Color(0.4, 0.9, 1.0))
 		return
@@ -509,6 +543,7 @@ func _on_enemy_destroyed(enemy: Enemy) -> void:
 		_defeated += 1
 	_update_objective()
 	_check_wave_done()
+	_check_spiders_done()
 
 
 ## Dotyk: článok batérie dole, nepriateľ zmizne a namiesto neho príde nový s iným príkladom.
@@ -522,7 +557,8 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	_set_ult_charge(0)
 	hud.log_line("kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
 	_lose_cell()
-	if _finished or _boss != null:  # pri strážcovi posiela pavúky časovač
+	if _finished or _boss != null:  # pri strážcovi posiela pavúky časovač alebo ďalšia vlna
+		_check_spiders_done()
 		return
 	_pending += 1
 	var entry := enemy.spawn_entry.duplicate()
@@ -628,6 +664,8 @@ func _finish(won: bool) -> void:
 	var speed := 100.0 * _par_time / maxf(seconds, 1)
 	var battery := 100.0 * _cells / MAX_CELLS
 	var grades: Array = [grade(accuracy), grade(speed), grade(battery)] if won else ["", "", ""]
+	if Settings.student and won:
+		grades[1] = ""  # bez časového limitu sa čas neznámkuje
 	var rows := [
 		["Presnosť", accuracy, "percent", grades[0]],
 		["Čas", seconds, "time", grades[1]],
@@ -637,12 +675,13 @@ func _finish(won: bool) -> void:
 	]
 	var rank := ""
 	if won:
+		var graded := grades.filter(func(letter: String) -> bool: return letter != "")
 		var total := 0
-		for letter: String in grades:
+		for letter: String in graded:
 			total += GRADES.size() - 1 - GRADES.find(letter)
-		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / grades.size())]
-		# Všetko S: perfektné hodnotenie; na rozcestí len po najťažšej ceste.
-		if grades.all(func(letter: String) -> bool: return letter == "S") and path_tier in ["", "hard"]:
+		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / graded.size())]
+		# Všetko S: perfektné hodnotenie; na rozcestí len po najťažšej ceste, nie v študentskom režime.
+		if graded.all(func(letter: String) -> bool: return letter == "S") and path_tier in ["", "hard"] and not Settings.student:
 			rank = "P"
 		Campaign.complete_mission(scene_file_path, rank)
 	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank)
