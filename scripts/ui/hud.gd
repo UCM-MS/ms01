@@ -38,6 +38,8 @@ var _wheel := AnswerWheel.new()
 ## Rozcestie: [tabuľa, bod v 3D] pre každú cestu a zameriavač v strede obrazovky.
 var _paths: Array = []
 var _crosshair: Label = null
+## Opravovaný diel zhora: štítok s príkladom vedľa diery, nech nezakrýva káble.
+var tag_beside := false
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -169,6 +171,10 @@ func set_cells(value: int, spark := false) -> void:
 
 func set_objective(text: String) -> void:
 	_objective.text = text
+
+
+func show_weapon(on: bool) -> void:
+	_pips.get_parent().visible = on
 
 
 func set_ult_charge(charge: int, needed: int) -> void:
@@ -524,5 +530,7 @@ func _place_tags() -> void:
 			continue
 		var point := camera.unproject_position(head) * to_hud
 		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
+		if tag_beside and enemy.is_repair():
+			pos = point + Vector2(_root.size.y * 0.3, -tag.size.y / 2.0)
 		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
 		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, bottom))

@@ -185,8 +185,15 @@ func _add_prop(prop: Dictionary) -> void:
 	var node: Node3D = load(model if model.begins_with("res://") else PROPS_DIR + model + ".glb").instantiate()
 	node.position = to_world(prop["at"], prop.get("y", 0.0))  # "y" = výška, napr. monitor na stole
 	node.rotation_degrees.y = prop.get("rot", 0.0)
+	node.rotation_degrees.x = prop.get("tilt", 0.0)  # napr. disk čiernej diery natočený k hráčovi
 	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
 	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
+	if prop.get("sky", false):  # planéta alebo čierna diera ďaleko vo vesmíre: bez svetla miestnosti, s vlastnou animáciou
+		for player: AnimationPlayer in (node.find_children("*", "AnimationPlayer", true, false) if prop.get("anim", true) else []):
+			var clip := player.get_animation_list()[0]
+			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			player.play(clip)
+		return
 	if prop.has("texture"):  # FBX bez materiálu (loď): farba a svetielka zvonka
 		var skin := StandardMaterial3D.new()
 		skin.albedo_texture = load(prop["texture"])
@@ -225,6 +232,10 @@ func _add_ship(config: Dictionary) -> void:
 	for mesh: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_hull.append([mesh.global_transform, mesh.mesh.generate_triangle_mesh(), mesh.global_transform * mesh.get_aabb()])
+
+
+func has_hull() -> bool:
+	return not _hull.is_empty()
 
 
 ## Výška najvyššieho miesta trupu pod bodom (0, ak tam loď nie je).

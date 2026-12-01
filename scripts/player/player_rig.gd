@@ -29,8 +29,8 @@ var is_walking := false
 var look_point: Variant = null
 ## Voľné rozhliadanie myšou a šípkami (rozcestie); dráha a look_point sa vtedy neotáčajú.
 var free_look := false
-## Šípky otáčajú pohľad aj pri voľnom rozhliadaní (vypnuté, keď šípky patria kolesu odpovedí).
-var free_look_keys := true
+## Odkiaľ letia výstrely v pohľade zhora (hruď tela R-7); null = z hlavne zbrane pri kamere.
+var shot_from: Variant = null
 
 var _path: PackedVector3Array = []
 var _yaw := 0.0
@@ -97,28 +97,11 @@ func face(point: Vector3) -> void:
 	rotation.y = _yaw
 
 
-## Okamžite pozri na bod (začiatok voľného rozhliadania pri obvode).
-func aim_at(point: Vector3) -> void:
-	var dir := point - camera.global_position
-	_yaw = atan2(-dir.x, -dir.z)
-	_pitch = atan2(dir.y, Vector2(dir.x, dir.z).length())
-	rotation.y = _yaw
-	camera.rotation.x = _pitch
-
-
-## Plynule otoč pohľad na bod (po oprave dielu sa záber vráti na poistkovú skriňu).
-func turn_to(point: Vector3, time := 0.4) -> void:
-	var dir := point - camera.global_position
-	var yaw := _yaw + wrapf(atan2(-dir.x, -dir.z) - _yaw, -PI, PI)
-	var tween := create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(self, "_yaw", yaw, time)
-	tween.parallel().tween_property(self, "_pitch", atan2(dir.y, Vector2(dir.x, dir.z).length()), time)
-
-
 func fire_at(point: Vector3) -> void:
 	_kick = 1.0
 	_shake = maxf(_shake, 0.03)
-	_lance((_meteor_muzzle if meteor_mode else muzzle).global_position, point, 0.7 if meteor_mode else 1.0)
+	var from: Vector3 = shot_from if shot_from != null else (_meteor_muzzle if meteor_mode else muzzle).global_position
+	_lance(from, point, 0.7 if meteor_mode else 1.0)
 	muzzle_light.light_color = Color(1.0, 0.6, 0.2) if meteor_mode else Color(0.4, 0.95, 1.0)
 	muzzle_light.light_energy = 5.0
 	create_tween().tween_property(muzzle_light, "light_energy", 0.0, 0.2)
@@ -142,7 +125,7 @@ func fire_ult(point: Vector3) -> void:
 	var charge := create_tween()
 	charge.tween_property(left_arm, "position", LEFT_HOME + Vector3(0.05, 0.03, 0.08), 0.35)
 	await charge.finished
-	var from := left_arm.global_position + camera.global_basis * Vector3(0.02, 0.05, -0.45)
+	var from: Vector3 = shot_from if shot_from != null else left_arm.global_position + camera.global_basis * Vector3(0.02, 0.05, -0.45)
 	_flash_beam(ult_beam, from, point, 0.45)
 	_lance(from, point, 2.2)
 	_shake = 0.25
@@ -200,9 +183,8 @@ func _input(event: InputEvent) -> void:
 
 func _aim(delta: float) -> void:
 	if free_look:
-		if free_look_keys:
-			_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
-			_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
+		_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
+		_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
 		rotation.y = _yaw
 		camera.rotation.x = _pitch
 		return

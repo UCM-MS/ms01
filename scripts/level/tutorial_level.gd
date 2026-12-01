@@ -67,10 +67,18 @@ var _reactor_timer: Timer = null
 var _fixes := 0
 var _fixes_total := 0
 var _circuits_done := 0
+var _attacks := 0
+## Pohľad zhora pri oprave diery: kamera nad R-7 (jeho telo je vtedy vidieť), s blížiacim sa útočníkom stúpa.
+var _top_view := false
+var _holes := {}  # config obvodu -> diera na trupe, kým ju nezačne opravovať
+var _r7_body: Node3D = null
+var _circuit_since := 0
 var _base_fov := 74.0
 ## Sekcia 3: siréna po náraze meteoritu; plazmová puška ležiaca na zemi, kým ju R-7 nezdvihne.
 var _siren: AudioStreamPlayer = null
 var _gun_pickup: Node3D = null
+## Vzduch a drobné úlomky, ktoré to ťahá k diere v trupe ("suction"); zastavia sa, keď sa diera zacelí.
+var _suction: Array[CPUParticles3D] = []
 
 @onready var view: SubViewportContainer = %GameView
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -111,11 +119,36 @@ func _ready() -> void:
 	hud.show_intro(_data["intro"])
 	Audio.music("level")
 	_base_fov = rig.camera.fov
+	_setup_space()
 	if _data.has("alarm"):
 		_start_alarm(_data["alarm"])
+	if _data.has("suction"):
+		_start_suction(_data["suction"])
+	_circuits_done = _stops.slice(0, resume).filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
 	for stop: Dictionary in _stops.slice(resume):
 		if stop.has("pickup"):
 			_place_gun(stop["pickup"])
+		if stop.has("circuit"):
+			_place_hole(stop)
+
+
+## Diery v trupe sú na lodi od začiatku levelu; pri oprave ich nahradí opravovaný diel na tom istom mieste.
+func _place_hole(stop: Dictionary) -> void:
+	var spot: Dictionary = stop["circuit"]["repairs"][0]
+	var config: Dictionary = _data["enemies"][spot["type"]]
+	var hole: Node3D = load(config["model"]).instantiate()
+	enemies_root.add_child(hole)
+	var size := float(config.get("scale", 1.0))
+	hole.scale = Vector3.ONE * size
+	var low := 0.0  # ako Enemy: najnižší bod modelu na trupe
+	for mesh: MeshInstance3D in hole.find_children("*", "MeshInstance3D", true, false):
+		low = minf(low, ((hole.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()).position.y)
+	hole.global_position = builder.to_world(spot["at"], float(spot.get("y", 0.0))) + Vector3.UP * -low * size
+	var stand := builder.to_world(stop["path"][-1])  # odtiaľ ho R-7 opravuje, Enemy sa otočí rovnako
+	stand.y = hole.global_position.y
+	hole.look_at(stand, Vector3.UP, true)
+	hole.rotate_object_local(Vector3.UP, deg_to_rad(float(config.get("turn", 0.0))))  # káble vedú k R-7, zhora sú zvislé
+	_holes[stop["circuit"]] = hole
 
 
 func _begin() -> void:
@@ -170,6 +203,53 @@ func _start_alarm(config: Dictionary) -> void:
 	_siren.play()
 
 
+## Diera v trupe nasáva vzduch: prach a obláčiky z miestnosti ("from" = obdĺžnik buniek) letia
+## zrýchľujúc k diere ("to", výška "y"), medzi nimi kúsky plechu a papiera.
+func _start_suction(config: Dictionary) -> void:
+	var a := builder.to_world(config["from"][0])
+	var b := builder.to_world(config["from"][1])
+	var center := (a + b) / 2.0 + Vector3.UP * 1.5
+	var hole := builder.to_world(config["to"], float(config.get("y", 3.0)))
+	var pull := (hole - center).normalized()
+	for kind in 2:  # 0 = vzduch (obláčiky), 1 = úlomky
+		var flow := CPUParticles3D.new()
+		flow.amount = 90 if kind == 0 else 24
+		flow.lifetime = 2.2
+		flow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		flow.emission_box_extents = Vector3(absf(b.x - a.x) / 2.0, 1.5, absf(b.z - a.z) / 2.0)
+		flow.direction = pull
+		flow.spread = 10.0
+		flow.initial_velocity_min = 2.0
+		flow.initial_velocity_max = 4.0
+		flow.gravity = pull * 9.0
+		flow.scale_amount_min = 0.5
+		flow.scale_amount_max = 1.3
+		var mesh: PrimitiveMesh = QuadMesh.new() if kind == 0 else BoxMesh.new()
+		var mat := StandardMaterial3D.new()
+		if kind == 0:
+			(mesh as QuadMesh).size = Vector2(0.25, 0.25)
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			mat.vertex_color_use_as_albedo = true
+			var fade := Gradient.new()
+			fade.set_color(0, Color(0.85, 0.9, 1.0, 0.0))
+			fade.add_point(0.3, Color(0.85, 0.9, 1.0, 0.45))
+			fade.set_color(1, Color(0.85, 0.9, 1.0, 0.0))
+			flow.color_ramp = fade
+		else:
+			(mesh as BoxMesh).size = Vector3(0.12, 0.02, 0.08)
+			mat.albedo_color = Color(0.45, 0.45, 0.5)
+			flow.angular_velocity_min = -360.0
+			flow.angular_velocity_max = 360.0
+			flow.particle_flag_rotate_y = true
+		mesh.material = mat
+		flow.mesh = mesh
+		flow.position = center
+		builder.add_child(flow)
+		_suction.append(flow)
+
+
 ## Plazmová puška leží na zemi a pomaly sa točí, kým ju R-7 nezdvihne.
 func _place_gun(config: Dictionary) -> void:
 	_gun_pickup = PlayerRig.METEOR_GUN.instantiate()
@@ -201,14 +281,33 @@ func _pick_up_gun(config: Dictionary) -> void:
 	rig.set_meteor_mode(false)
 
 
-func _process(_delta: float) -> void:
+## Vesmír levelu: obloha zo skyboxu ("sky"), bez hmly ("fog": false) a ďalší dohľad kamery ("camera_far").
+func _setup_space() -> void:
+	var env: Environment = ($GameView/SubViewport/WorldEnvironment as WorldEnvironment).environment
+	if _data.has("sky"):
+		(env.sky.sky_material as PanoramaSkyMaterial).panorama = load(_data["sky"])
+	if not _data.get("fog", true):
+		env.fog_enabled = false
+	rig.camera.far = float(_data.get("camera_far", rig.camera.far))
+	# Ruky R-7 na vlastnej vrstve: v pohľade zhora ich kamera nekreslí.
+	for arm: Node3D in [rig.right_arm, rig.left_arm, rig.meteor_arm]:
+		for mesh: VisualInstance3D in arm.find_children("*", "VisualInstance3D", true, false):
+			mesh.layers = 2
+
+
+func _process(delta: float) -> void:
+	if builder.has_hull():  # na lodi sa R-7 aj roboty držia povrchu trupu
+		if rig.is_walking:
+			rig.global_position.y = builder.hull_height(rig.global_position)
+		for enemy in _alive:
+			if enemy.is_active() and not enemy.is_meteor() and not enemy.is_repair():
+				enemy.global_position.y = builder.hull_height(enemy.global_position)
 	if not _choices.is_empty():
 		_aim_choice()
 		return
 	if target != null and is_instance_valid(target) and target.is_active():
 		rig.look_point = target.body_position()
-	if rig.free_look:  # pri obvode sa R-7 voľne rozhliada myšou
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused or _finished else Input.MOUSE_MODE_CAPTURED
+	_update_top_view(delta)  # až po cieli: v pohľade zhora sa záber stočí aj k útočníkovi
 
 
 func _exit_tree() -> void:
@@ -617,11 +716,18 @@ func _start_reactor(config: Dictionary) -> void:
 	_fixes_total = 0
 	for spot: Dictionary in config["repairs"].slice(0, int(config["count"])):
 		_fixes_total += int(spot.get("hits", 1))
-	if config.get("checkpoint", false):
+	if config.get("checkpoint", false) and config.get("refill", true):
 		hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
 		_cells = MAX_CELLS
 		hud.set_cells(_cells)
+	elif config.get("checkpoint", false):
+		hud.log_line("kontrolný bod uložený", Color(0.4, 0.9, 1.0))
 	_update_objective()
+	_circuit_since = Time.get_ticks_msec()
+	if _holes.has(config):
+		_holes[config].queue_free()
+		_holes.erase(config)
+	_set_top_view(config.get("top_view", false))
 	_next_repair()
 	_reactor_timer = Timer.new()
 	_reactor_timer.wait_time = float(config.get("every", 7.0)) * (0.75 if Settings.difficulty == Settings.Difficulty.HARD else 1.0)
@@ -650,7 +756,9 @@ func _reactor_attack() -> void:
 	var count := _alive.filter(func(e: Enemy) -> bool: return not e.is_repair()).size()
 	if count >= int(_reactor.get("max", 3)):
 		return
-	var attacker: Dictionary = _reactor["attackers"][_rng.randi() % _reactor["attackers"].size()]
+	# Útočníci sa striedajú po rade (robot, meteorit, ...), aby prišli všetky druhy.
+	var attacker: Dictionary = _reactor["attackers"][_attacks % _reactor["attackers"].size()]
+	_attacks += 1
 	_pending += 1
 	_spawn(attacker)
 	if not _reactor.has("hole"):
@@ -677,11 +785,14 @@ func _on_reactor_repaired() -> void:
 	if not _reactor.has("hole"):  # obvod: pohľad späť, ďalej po trupe
 		_reactor = {}
 		_circuits_done += 1
-		_set_free_look(false)
+		_set_top_view(false)
+		stats.skip(Time.get_ticks_msec() - _circuit_since)  # oprava diery nemá časový limit, do známky sa nepočíta
 		_update_objective()
 		get_tree().create_timer(1.0, false).timeout.connect(_next_wave)
 		return
-	# Reaktor: diera v trupe sa zacelí.
+	# Reaktor: diera v trupe sa zacelí a vzduch ju prestane ťahať von.
+	for flow in _suction:
+		flow.emitting = false
 	var hole: Dictionary = _reactor["hole"]
 	await _start_outro().seal(builder.to_world(hole["at"], float(hole.get("y", 4.0))), Vector2(hole["size"][0], hole["size"][1]), float(hole.get("rot", 0.0)))
 	_finish(true)
@@ -717,7 +828,7 @@ func _spawn(entry: Dictionary) -> void:
 	_alive.append(enemy)
 	hud.add_tag(enemy)
 	Audio.sfx("enemy_glitch", 0.8)
-	if target == null:
+	if target == null or (_top_view and target.is_repair() and not enemy.is_repair()):  # útočník preruší spájanie káblov
 		_select(enemy)
 
 
@@ -784,9 +895,7 @@ func _hit(enemy: Enemy, big := false) -> void:
 	hud.remove_tag(enemy)
 	hud.add_tag(enemy)
 	hud.set_target(target)
-	hud.log_line("obvod · ešte %d %s" % [enemy.hits_left, "príklad" if enemy.hits_left == 1 else "príklady"], Color(1.0, 0.85, 0.4))
-	if rig.free_look and target == enemy:
-		rig.turn_to(enemy.body_position())  # záber sa vráti na skriňu, aby bolo vidieť opravený diel
+	hud.log_line("kábel spojený · ešte %d" % enemy.hits_left, Color(1.0, 0.85, 0.4))
 
 
 ## Príklad podľa configu nepriateľa ("kind", "level"; zastávka môže "level" prepísať).
@@ -801,20 +910,57 @@ func _select(enemy: Enemy) -> void:
 	hud.set_target(enemy)
 	if enemy != null and outro == null:
 		rig.set_meteor_mode(enemy.is_meteor())  # na meteority plazmová puška, na roboty kanón
-		_set_free_look(enemy.is_repair() and _reactor.get("free_look", false))
 
 
-## Pri obvode: širší záber (FOV z configu) a voľné rozhliadanie myšou doľava, doprava aj hore.
-func _set_free_look(on: bool) -> void:
-	if on == rig.free_look:
+
+## Oprava diery ("top_view" v configu): kamera vyletí nad R-7 a ukáže ho zhora aj s dierou.
+func _set_top_view(on: bool) -> void:
+	if on == _top_view:
 		return
-	if on:
-		rig.aim_at(target.body_position())
-	rig.free_look = on
-	rig.free_look_keys = not Settings.assist  # pri kolese odpovedí patria šípky kolesu
-	if not on:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	create_tween().tween_property(rig.camera, "fov", float(_reactor.get("fov", 90.0)) if on else _base_fov, 0.5)
+	_top_view = on
+	if _r7_body == null:
+		_r7_body = Outro.ROBOT.instantiate()
+		_r7_body.scale = Vector3.ONE * Outro.HEIGHT
+		_r7_body.position.y = Outro.HEIGHT * 0.5
+		_r7_body.rotation.y = PI  # model má predok v +Z, R-7 pozerá do -Z
+		rig.add_child(_r7_body)
+	_r7_body.visible = on
+	rig.camera.set_cull_mask_value(2, not on)
+	rig.shot_from = rig.global_position + Vector3.UP * Outro.HEIGHT * 0.7 if on else null  # strieľa telo R-7, nie kamera nad ním
+
+
+## Pohľad zhora: kým nikto neútočí, kamera sa nakloní priamo nad dieru a pozerá na káble zvrchu
+## (bez zbrane). Útočník to preruší: čím je bližšie, tým vyššie a ďalej za R-7 je kamera a tým širší záber,
+## aby bolo vidieť dieru aj útočníka; pohľad sa stočí trochu k nemu.
+func _update_top_view(delta: float) -> void:
+	var near := INF
+	var foe: Enemy = null
+	for enemy in _alive:
+		if not enemy.is_repair() and enemy.is_active():
+			var distance := Vector2(enemy.global_position.x - rig.global_position.x, enemy.global_position.z - rig.global_position.z).length()
+			if distance < near:
+				near = distance
+				foe = enemy
+	var closeness := clampf(inverse_lerp(28.0, 6.0, near), 0.0, 1.0) if foe != null else 0.0
+	var fixing := _top_view and foe == null and target != null and is_instance_valid(target) and target.is_repair() and target.is_active()
+	hud.show_weapon(not fixing)
+	hud.tag_beside = fixing
+	var goal := Vector3(0, PlayerRig.EYE_HEIGHT, 0)
+	var fov := _base_fov
+	if fixing:  # nad dierou, trochu bližšie k R-7, aby sa smer pohľadu nerozkýval
+		goal = rig.to_local(target.global_position) + Vector3(0, 3.2, 0.5)
+		fov = 50.0
+		rig.look_point = target.global_position
+	elif _top_view:
+		goal = Vector3(0, lerpf(4.5, 10.0, closeness), lerpf(3.5, 7.5, closeness))
+		fov = lerpf(55.0, 78.0, closeness)
+	var weight := 1.0 - exp(-3.0 * delta)
+	# Mimo pohľadu zhora (a po návrate z neho) kameru drží chôdza so svojím kolísaním.
+	if _top_view or absf(rig.camera.position.z) > 0.02 or rig.camera.position.y > PlayerRig.EYE_HEIGHT + 0.1:
+		rig.camera.position = rig.camera.position.lerp(goal, weight)
+		rig.camera.fov = lerpf(rig.camera.fov, fov, weight)
+	if _top_view and foe != null and target != null and is_instance_valid(target) and target.is_repair() and target.is_active():
+		rig.look_point = target.body_position().lerp(foe.body_position(), 0.5 * closeness)
 
 
 ## `small_only`: len obyčajní nepriatelia, bez častí strážcu (kláves S na pavúky).
@@ -836,12 +982,12 @@ func _update_objective() -> void:
 		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
 		return
 	if not _reactor.is_empty():
-		var what := "reaktor" if _reactor.has("hole") else "obvod"
+		var what := "reaktor" if _reactor.has("hole") else "diera v trupe"
 		hud.set_objective("%s · %s: opravy %d / %d" % [_data.get("short_title", ""), what, _fixes, _fixes_total])
 		return
 	var circuits := _stops.filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
 	if circuits > 0:
-		hud.set_objective("%s · opravené obvody %d / %d" % [_data.get("short_title", ""), _circuits_done, circuits])
+		hud.set_objective("%s · opravené diery %d / %d" % [_data.get("short_title", ""), _circuits_done, circuits])
 		return
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 

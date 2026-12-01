@@ -114,7 +114,7 @@ func victory() -> void:
 
 
 ## Reaktor opravený: R-7 v popredí, za ním diera v trupe (stred `center`, veľkosť `size`, plocha otočená o `rot`
-## stupňov ako pozadie). Tri kovové platne sa zasunú zhora, zboku a zdola, iskria na švoch a dieru zacelia.
+## stupňov ako pozadie). Dieru od stredu k okrajom zatvorí holografický štít zo šesťuholníkov.
 func seal(center: Vector3, size: Vector2, rot: float) -> void:
 	var across := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(rot))
 	var inward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(rot))  # od diery dnu do lode
@@ -123,29 +123,16 @@ func seal(center: Vector3, size: Vector2, rot: float) -> void:
 	tween.tween_property(camera, "global_position", start, PULL_OUT)
 	tween.parallel().tween_property(self, "focus", center, PULL_OUT)
 	await tween.finished
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.32, 0.34, 0.4)
-	metal.roughness = 0.8
-	var slides := [Vector3.UP * size.y, -across * size.x, Vector3.DOWN * size.y]
-	for i in 3:
-		var plate := MeshInstance3D.new()
-		plate.mesh = BoxMesh.new()
-		plate.mesh.size = Vector3(size.x, size.y / 3.0 + 0.1, 0.15)
-		plate.material_override = metal
-		plate.rotation_degrees.y = rot
-		add_child(plate)
-		var home := center + Vector3.UP * size.y * (1.0 - i) / 3.0 + inward * 0.1
-		plate.global_position = home + slides[i]
-		var slide := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		slide.tween_interval(i * 0.7)
-		slide.tween_property(plate, "global_position", home, 0.6)
-		slide.tween_callback(func() -> void:
-			Audio.sfx("door", 0.7)
-			rumble(0.08))
-	for i in 8:  # zváranie švov
-		get_tree().create_timer(0.5 + i * 0.3, false).timeout.connect(func() -> void:
-			Audio.sfx("spark", randf_range(0.8, 1.3)))
-	await get_tree().create_timer(3.4, false).timeout
+	Audio.sfx("ult_charge")
+	var shield := HexShield.new()
+	shield.size = size
+	add_child(shield)
+	shield.global_position = center + inward * 0.2
+	shield.rotation_degrees.y = rot
+	await shield.close(2.4)
+	rumble(0.05)
+	Audio.sfx("ult_ready")
+	await get_tree().create_timer(1.2, false).timeout
 
 
 ## R-7 ide za hráčom (kamera hráča je teraz jeho hlava); pri chôdzi sa kolíše ako nepriatelia.

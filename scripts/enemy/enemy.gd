@@ -41,6 +41,8 @@ var _config: Dictionary = {}
 var _anim: AnimationPlayer = null
 ## Vnútorný model z configu (napr. poistková skriňa s dielmi na opravu).
 var _inner: Node3D = null
+## Výška modelu v pokoji (kývanie pri chôdzi okolo nej): hlavný robot má stred v strede tela, vlastné modely nohy na zemi.
+var _base_y := 0.0
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -61,6 +63,7 @@ func _ready() -> void:
 		_model.scale = Vector3.ONE * height / MODEL_HEIGHT
 		_model.position.y = height * 0.5
 		add_child(_model)
+	_base_y = _model.position.y
 	_overlay.shader = CORRUPTION
 	_overlay.set_shader_parameter("tint", _tint)
 	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
@@ -104,7 +107,8 @@ func _add_custom_model() -> void:
 		var bounds := (_model.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
 		box = bounds if first else box.merge(bounds)
 		first = false
-	var factor := height / maxf(box.size.y, 0.001)
+	# "scale" v configu: model má už správnu veľkosť (diera v trupe s káblami visiacimi pod zem).
+	var factor: float = float(_config["scale"]) if _config.has("scale") else height / maxf(box.size.y, 0.001)
 	inner.scale = Vector3.ONE * factor
 	# Meteorit sa točí okolo stredu, ostatné modely stoja nohami na zemi.
 	inner.position = -Vector3(box.get_center().x, box.get_center().y if is_meteor() else box.position.y, box.get_center().z) * factor
@@ -286,7 +290,7 @@ func _process(delta: float) -> void:
 	# Krok robota: kývanie zo strany na stranu a poskakovanie
 	var step := _time * 5.0
 	_model.rotation.z = sin(step) * 0.07
-	_model.position.y = height * 0.5 + absf(sin(step)) * 0.05
+	_model.position.y = _base_y + absf(sin(step)) * 0.05
 	if fmod(_time, 3.0) < delta:
 		_model.position.x = randf_range(-0.08, 0.08)
 	elif fmod(_time, 3.0) > 0.1:
