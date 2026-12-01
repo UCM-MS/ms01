@@ -193,6 +193,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _state != State.WALK:
 		return
+	if Settings.student:  # študentský režim: robot stojí, kým hráč neodpovie
+		if _anim != null:
+			_anim.pause()
+		return
 	var to_player := _player.global_position - global_position
 	to_player.y = 0.0
 	if to_player.length() <= REACH:

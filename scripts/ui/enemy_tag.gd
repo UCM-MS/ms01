@@ -38,6 +38,8 @@ func _ready() -> void:
 		items.append(FractionStrip.fraction(item.num, item.den) if item is Fraction else item)
 	_strip.items = items
 	box.add_child(_strip)
+	# Strážca vo fázach: časti ukazujú len životy, príklad má iba nabíjanie.
+	_strip.visible = not (enemy is BossPart and (enemy as BossPart).boss.phased and (enemy as BossPart).part != &"parry")
 	if enemy.show_hint:
 		_hint.text = enemy.problem.hint()
 		_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

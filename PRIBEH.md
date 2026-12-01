@@ -121,12 +121,16 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   na jednu z troch ciest k výťahu. Stredná (3 zastávky, cez údržbu), krátka (2, rovno cez sklad
   komôr) a dlhá (4, reaktorový okruh, najviac robotov aj ťažkých). Každá cesta má vlastný časový
   limit; hodnotenie P je len na dlhej.
-- **Boss · Strážca kryokomôr:** štvornohý bojový mech s dvoma pármi diel. A/W/D mieri na ľavé delá, trup
-  a pravé delá,
-  S na najbližšieho pavúka. Z bočných šácht stále lezú pavúky, hráč ich musí odháňať a zároveň
-  bojovať so strážcom. Strážca nabíja energetickú guľu; keď hráč včas porovná červené zlomky,
-  nabíjanie preruší, inak výboj zasiahne a vezme článok. Nabíja aj bez diel, vtedy z trupu.
-  **Časť kľúča 2/6.**
+- **Boss · Strážca kryokomôr:** štvornohý bojový mech s dvoma pármi diel. Súboj má tri kolá a každé
+  má dve časti. Najprv z bočných šácht vylezie vlna pavúkov (3, na Hard 4; S = najbližší pavúk).
+  Keď padne posledný, strážca nabíja veľký výboj a hráč má na porovnanie červených zlomkov
+  0,8 × čas priblíženia robota (Normal 24 s). Prerušené nabíjanie utrhne nabíjajúce delá,
+  v poslednom kole zničí trup; ak hráč nestihne, výboj vezme článok a kolo sa opakuje.
+  Časti strážcu sa priamo mieriť nedajú, ich štítky ukazujú len životy. **Časť kľúča 2/6.**
+- **Kontrolný bod** pred strážcom (v sekcii 1 aj 2) nabije batériu na plné 3 články.
+- **Študentský režim** (Nastavenia aj návod základne): roboty stoja na mieste a odraz ani
+  nabíjanie strážcu nemajú odpočet, na odpoveď je neobmedzený čas. Čas sa vtedy neznámkuje
+  a hodnotenie P sa nedá získať.
 
 ## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán
 

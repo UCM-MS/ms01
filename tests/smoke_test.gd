@@ -20,6 +20,7 @@ func _ready() -> void:
 	tree.current_scene = null
 	Settings.set_difficulty(Settings.Difficulty.HARD)
 	Settings.approach_time = 18.0
+	Settings.student = false  # súbor nastavení hráča ho mohol zapnúť
 	# Vlastný súbor postupu, aby test neprepísal hráčov postup.
 	Campaign.save_path = "user://campaign_test.cfg"
 	Campaign.reset()
@@ -103,6 +104,7 @@ func _homebase() -> void:
 		await _wait(0.2)
 	_check(Campaign.base_tutorial_done and not base._panel.visible, "Návod základne sa nedal prejsť Enterom")
 	_check(Settings.assist == (OS.get_environment("ZK_ASSIST") == "1"), "Návod zmenil asistenciu bez voľby")
+	_check(not Settings.student, "Návod zapol študentský režim bez voľby")
 	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
 	await _shot("03_homebase")
 	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
@@ -204,6 +206,8 @@ func _play(level: TutorialLevel) -> void:
 			tested_choice = true
 			await _test_choice(level)
 			continue
+		if level._boss != null and level._boss.phased and level.target != null and not level.target is BossPart:
+			tested_spider = true
 		if level._spider_timer != null and level.target is BossPart and level.target != level._boss.parry \
 				and level._alive.any(func(e: Enemy) -> bool: return not e is BossPart):
 			await _key(KEY_S)  # pavúky pri strážcovi majú prednosť
@@ -364,11 +368,15 @@ func _test_choice(level: TutorialLevel) -> void:
 
 
 ## Boss: D vyberie pravú ruku, odraz sa stane cieľom, zmeškaný odraz uberie presne
-## jeden článok a potom sa cieľ vráti na pravú ruku.
+## jeden článok a potom sa cieľ vráti na pravú ruku. Vo fázach: najprv vlna pavúkov, nabíjanie až po nej.
 func _test_boss(level: TutorialLevel) -> void:
 	var boss: Boss = level._boss
+	_check(level._cells == TutorialLevel.MAX_CELLS, "Kontrolný bod nenabil batériu")
 	await _wait(0.5)
 	await _shot("11_boss")
+	if boss.phased:
+		await _test_phases(level)
+		return
 	await _key(KEY_D)
 	_check(level.target == boss.parts[&"right"], "D nevybralo pravú ruku")
 	while boss.parry == null:
@@ -377,6 +385,7 @@ func _test_boss(level: TutorialLevel) -> void:
 	await _shot("11_parry")
 	_check(level.target == boss.parry, "Odraz sa nestal cieľom")
 	_check(not boss.charge or boss._orb != null, "Strážca nenabíja guľu")
+	await _check_student(boss.parry)
 	var cells: int = level._cells
 	while boss.parry != null:
 		await _wait(0.2)
@@ -387,6 +396,59 @@ func _test_boss(level: TutorialLevel) -> void:
 	# Test zámerne minul odpoveď aj odraz; pri pavúkoch by mu potom chýbali články na zvyšok súboja.
 	level._cells = TutorialLevel.MAX_CELLS
 	level.hud.set_cells(level._cells)
+
+
+func _test_phases(level: TutorialLevel) -> void:
+	var boss: Boss = level._boss
+	await _key(KEY_D)
+	_check(level.target == null or not level.target is BossPart, "Vo fázach sa dá zamerať časť strážcu")
+	while level.target == null:
+		await _wait(0.2)
+	var spider := level.target
+	_check(not spider is BossPart and boss.parry == null, "Súboj nezačal vlnou pavúkov")
+	await _check_student(spider)
+	# Pavúky test zlikviduje hneď, nabíjanie musí prísť až po poslednom.
+	while boss.parry == null:
+		if level.target != null and level.target.is_active() and not level.target is BossPart:
+			await _type(level.target.problem.solution())
+			await _key(KEY_ENTER)
+		await _wait(0.4)
+	_check(level._alive.all(func(e: Enemy) -> bool: return e is BossPart), "Strážca nabíja, kým žijú pavúky")
+	_check(level.target == boss.parry and boss._orb != null, "Nabíjanie sa nestalo cieľom")
+	_check(boss.parry.deadline > Settings.approach_time * 0.6, "Nabíjanie nemá dlhší čas")
+	await _wait(0.3)
+	await _shot("11_parry")
+	await _check_student(boss.parry)
+	var cells: int = level._cells
+	while boss.parry != null:
+		await _wait(0.2)
+	_check(level._cells == cells - 1, "Zmeškané nabíjanie neubralo presne jeden článok")
+	_check(boss.health.left == boss.health.per_part and boss.health.right == boss.health.per_part, "Zmeškané nabíjanie poškodilo strážcu")
+	level._cells = TutorialLevel.MAX_CELLS
+	level.hud.set_cells(level._cells)
+	# Ďalšie kolo: pavúky a prerušené nabíjanie zničí celé delá.
+	while boss.parry == null:
+		if level.target != null and level.target.is_active() and not level.target is BossPart:
+			await _type(level.target.problem.solution())
+			await _key(KEY_ENTER)
+		await _wait(0.4)
+	var arm := boss.parry_arm
+	await _wait(0.6)
+	await _type(boss.parry.problem.solution())
+	await _key(KEY_ENTER)
+	await _wait(0.3)
+	_check(boss.parry == null and not boss.health.alive(arm), "Prerušené nabíjanie nezničilo nabíjajúce delá")
+
+
+## Študentský režim: robot stojí a odpočet nabíjania sa zastaví.
+func _check_student(enemy: Enemy) -> void:
+	Settings.student = true
+	var at := enemy.global_position
+	var deadline := (enemy as BossPart).deadline if enemy is BossPart else 0.0
+	await _wait(1.0)
+	_check(enemy.global_position.is_equal_approx(at), "V študentskom režime sa robot hýbe")
+	_check(not enemy is BossPart or is_equal_approx((enemy as BossPart).deadline, deadline), "V študentskom režime beží odpočet")
+	Settings.student = false
 
 
 ## Pauza schová koleso aj pole na odpoveď a odpoveď počas nej sa nezapočíta.
