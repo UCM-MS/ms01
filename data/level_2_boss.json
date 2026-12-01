@@ -1,0 +1,499 @@
+{
+	"title": "Boss 2: Strážca kryokomôr",
+	"short_title": "Boss 2 · Strážca kryokomôr",
+	"result_title": "STRÁŽCA KRYOKOMÔR PORAZENÝ",
+	"par_time": 170,
+	"boot_line": "R-7 · hlavná kryohala · cieľ: strážca kryokomôr",
+	"intro": [
+		{
+			"title": "Boss 2: Strážca kryokomôr",
+			"text": "Hlavnú kryohalu stráži ťažký mech. Kým s ním bojuješ, z bočných šácht lezú pavúky. Odháňaj ich, inak ťa dobehnú.\n\nStrážca: A = ľavá ruka, W = trup, D = pravá ruka, S = najbližší pavúk. Keď strážca nabíja výboj, porovnaj červené zlomky včas a nabíjanie prerušíš. Inak výboj zasiahne a stratíš článok.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"items": [
+				[
+					3,
+					5
+				],
+				">",
+				[
+					1,
+					2
+				],
+				"  ",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					1,
+					3,
+					"red"
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_DarkPlates",
+			"Platform_Metal2",
+			"Platform_X"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallAstra_Straight",
+			"WallBand_Straight"
+		],
+		"top": "TopCables_Straight",
+		"upper": "WallBand_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.65,
+				0.9,
+				1.0
+			],
+			"bottom": [
+				0.25,
+				0.35,
+				0.5
+			],
+			"kit": {
+				"floor": [
+					"Platform_Simple",
+					"Platform_Simple2",
+					"Platform_CenterPlate",
+					"Platform_Squares"
+				]
+			}
+		},
+		"b": {
+			"top": [
+				0.55,
+				0.7,
+				1.0
+			],
+			"bottom": [
+				0.2,
+				0.25,
+				0.45
+			]
+		},
+		"z": {
+			"top": [
+				0.6,
+				0.85,
+				1.0
+			],
+			"bottom": [
+				0.4,
+				0.12,
+				0.2
+			],
+			"wall_tiles": 3,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided",
+					"WallBand_Straight_Broken"
+				]
+			}
+		}
+	},
+	"map": [
+		"#################",
+		"#aaaa############",
+		"#aaaa############",
+		"#aaaabbbb########",
+		"#aaaa###b########",
+		"#aaaa###b########",
+		"########b########",
+		"########b########",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"###zzzzzzzzzzzz##",
+		"#################"
+	],
+	"enemies": {
+		"jednotka": {
+			"height": 2.1,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.1,
+				0.65
+			]
+		},
+		"tazka": {
+			"height": 3.0,
+			"level": 2,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.45,
+				0.1
+			]
+		},
+		"pavuk": {
+			"model": "res://assets/models/cyber_bots/bot_spider_scout.glb",
+			"texture": "res://assets/models/cyber_bots/bot_spider_scout_64.png",
+			"height": 1.0,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.8,
+			"tint": [
+				0.45,
+				1.0,
+				0.3
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				1.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				2.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				4.4
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				9.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				10.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				11.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				14.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				15.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.35,
+				16.5
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				9.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				10.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				11.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				14.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				15.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				14.65,
+				16.5
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				4.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				5.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				6.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				10.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				11.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				12.5,
+				17.65
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Computer.gltf",
+			"at": [
+				4.4,
+				1.4
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Column_Round.gltf",
+			"at": [
+				6.0,
+				12.0
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Column_Round.gltf",
+			"at": [
+				11.0,
+				12.0
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Floor.gltf",
+			"at": [
+				6.0,
+				9.0
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Floor.gltf",
+			"at": [
+				11.0,
+				9.0
+			],
+			"rot": 0
+		}
+	],
+	"start": [
+		2.5,
+		5.7
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					2.5,
+					4.0
+				]
+			],
+			"look": [
+				2.5,
+				1.5
+			],
+			"say": "predsieň kryohaly · pavúky",
+			"waves": [
+				[
+					{
+						"type": "pavuk",
+						"at": [
+							1.5,
+							1.3
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							4.5,
+							1.4
+						],
+						"delay": 2.0
+					}
+				],
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							2.5,
+							1.2
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							1.4,
+							2.0
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Brána kryohaly sa otvára. Strážca je vnútri.",
+			"open_door": true,
+			"path": [
+				[
+					2.5,
+					3.5
+				],
+				[
+					8.5,
+					3.5
+				],
+				[
+					8.5,
+					9.5
+				]
+			],
+			"look": [
+				8.5,
+				15
+			],
+			"say": "STRÁŽCA KRYOKOMÔR · A ľavá ruka · W trup · D pravá ruka · S pavúk",
+			"waves": [],
+			"boss": {
+				"at": [
+					8.5,
+					15.0
+				],
+				"model": "frame_heavy",
+				"height": 11.0,
+				"kind": "compare",
+				"level": 2,
+				"parry_level": 1,
+				"attack_every": 9.0,
+				"charge": true,
+				"spiders": {
+					"type": "pavuk",
+					"every": 7.0,
+					"max": 3,
+					"first": 16.0,
+					"at": [
+						[
+							4.0,
+							12.5
+						],
+						[
+							14.0,
+							12.5
+						],
+						[
+							4.0,
+							17.3
+						],
+						[
+							14.0,
+							17.3
+						]
+					]
+				},
+				"attack_say": "strážca nabíja výboj! porovnaj zlomky a preruš ho",
+				"stop_say": "nabíjanie prerušené",
+				"hit_say": "výboj zasiahol! článok batérie stratený",
+				"win_say": "Operátorka: Strážca kryokomôr padol. Druhá časť kľúča je tvoja."
+			}
+		}
+	],
+	"elevator": {
+		"door": [
+			8,
+			8
+		],
+		"width": 1
+	}
+}

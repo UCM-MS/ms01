@@ -19,7 +19,7 @@ Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základ
 | # | Sekcia (výklenok) | Miesto | Učivo |
 |---|---|---|---|
 | 1 | Základy | loď · hangár | čo je zlomok, krátenie |
-| 2 | Porovnávanie | loď · strojovňa | rozširovanie, porovnávanie |
+| 2 | Porovnávanie | loď · kryopaluba | porovnávanie |
 | 3 | Sčítanie | loď · lodná kaplnka | sčítanie zlomkov |
 | 4 | Odčítanie | planéta · vrak lode | odčítanie zlomkov |
 | 5 | Násobenie | planéta · povrch | násobenie zlomkov |
@@ -104,18 +104,26 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
 
 ---
 
-## Sekcia 2 – Porovnávanie (loď, strojovňa) · plán
+## Sekcia 2 – Porovnávanie (loď, kryopaluba) · hotová
 
-- **Miesto:** strojovňa – reaktory a turbíny, ktoré poháňajú loď. Blikajúce svetlá, potrubia.
-- **Učivo:** rozširovanie zlomkov, porovnávanie (<, >, =), zoraďovanie.
-- **Opakovanie:** porovnávače s rovnakým menovateľom, potom s rôznym.
-- **Level:** nový typ nepriateľa **údržbový dron** (rýchly, ľahšie príklady).
-- **Rozcestie (schody):** v strede levelu sa trasa rozdelí na schody hore (lávky nad reaktorom)
-  a dolu (chladiace kanály). Kým hráč vyberá, môže sa rozhliadať; na boku je veľké sklenené okno
-  s vesmírom. Obe cesty sa stretnú pred bossom.
-- **Boss – Údržbová jednotka reaktora:** štít rozdelený na dieliky; hráč porovnáva, ktorý dielik
-  je väčší, a ten zasiahne. **Časť kľúča 2/6.** OPTIMUM: „Vypínaš mi motory. Pristávací
-  manéver bude menej presný.“
+- **Miesto:** kryopaluba – haly s kryokomorami, v ktorých spia kolonisti (vidno ich cez sklo).
+  Sekcia 2 vyzerá inak ako hangár: miestnosti sú dvakrát väčšie a postavené z dielov Quaternius
+  MegaKit (steny, horné pásy, stĺpy, podlahy). Každý level má iné prostredie: studený biely
+  kryosklad, kryopaluba s vyhliadkou a červeným reaktorovým okruhom a vysoká kryohala strážcu.
+- **Učivo:** porovnávanie (<, >, =); všetci nepriatelia útočia porovnávaním.
+- **Nový nepriateľ – pavúk** (`bot_spider_scout`): malý štvornohý robot, je rýchlejší ako jednotka,
+  ale má ľahšie príklady (rovnaký menovateľ).
+- **Opakovanie · Kryosklad:** rad kryokomôr, jednotky a prvé pavúky. Operátorka: „Ľudia
+  v komorách sú v poriadku.“
+- **Level · Kryopaluba:** vyhliadka s veľkým skleneným oknom do vesmíru (prstencová planéta,
+  planéta podobná Zemi, mesiac a hviezda). Tu je rozcestie: hráč sa voľne rozhliada myšou alebo
+  šípkami a klikne na jednu z troch ciest k výťahu. Krátka (2 zastávky), stredná (3) a dlhá (4,
+  najviac robotov aj ťažkých). Každá cesta má vlastný časový limit; hodnotenie P je len na dlhej.
+- **Boss · Strážca kryokomôr:** ťažký mech (LIFTLINE `frame_heavy`). A/W/D mieri na ruky a trup,
+  S na najbližšieho pavúka. Z bočných šácht stále lezú pavúky, hráč ich musí odháňať a zároveň
+  bojovať so strážcom. Strážca nabíja energetickú guľu; keď hráč včas porovná červené zlomky,
+  nabíjanie preruší, inak výboj zasiahne a vezme článok. Nabíja aj bez rúk, vtedy z hrude.
+  **Časť kľúča 2/6.**
 
 ## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán
 

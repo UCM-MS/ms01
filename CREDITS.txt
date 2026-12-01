@@ -50,9 +50,11 @@ assets/ui/story/stars_far.png, nebula.png, dust.png, stars_near.png
   Licencia: REEBOO Labs (použitie v hrách áno, redistribúcia samotných súborov nie).
   Úpravy: premenované; paralaxa vesmíru v príbehu.
 
-assets/ui/story/planet_spin.png
-  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x).
+assets/ui/story/planet_spin.png, assets/textures/space/observation_deck.png (planéty)
+  Cozy Space Backdrops od Bramble & Byte, planet-terran-spin-24f (1x); v observation_deck.png planet-gasblue,
+  planet-terran a planet-moon (4x, jeden snímok).
   Licencia: použitie v hrách áno, redistribúcia samotných súborov nie. Úpravy: premenované; nová planéta v príbehu.
+  V observation_deck.png zmenšené metódou najbližšieho suseda (246, 120 a 48 px) a vložené do panorámy.
 
 assets/ui/story/ship.png
   Transtellar (voxelová loď, MagicaVoxel; autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
@@ -74,9 +76,11 @@ assets/vfx/energy_beams_fx/01_cyan_lance/
   energy_beams_fx, efekt 01_cyan_lance. Licencia: MIT, Copyright (c) 2026.
   Úpravy: bez preview.png; výstrel R-7 a UCM Blastera (scripts/player/player_rig.gd).
 
-assets/textures/space/ringed_gas_giant.png
-  space_spheremaps, ringed_gas_giant_planet (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
+assets/textures/space/ringed_gas_giant.png, observation_deck.png
+  space_spheremaps, ringed_gas_giant_planet a blue_nebulae_1 (autor a URL: DOPLNIŤ, balík neobsahuje licenciu).
   Úpravy: zmenšené z 8192x4096 na 2048x1024 a zosvetlené (gama). Obloha za oknom lode.
+  observation_deck.png: blue_nebulae_1 zmenšené na 2048x1024, vložené planéty z Cozy Space Backdrops
+  (pozri vyššie) a vlastná nakreslená hviezda. Výhľad z pozorovacej paluby.
 
 assets/ui/arcade/*.png, audio/sfx/arcade_ok.wav, audio/sfx/arcade_hurt.wav, audio/sfx/arcade_over.wav
   Star Strike Free Space Shooter Asset Kit od Arcade UI Forge (https://arcadeuiforge.itch.io)
@@ -99,6 +103,31 @@ audio/sfx/explosion_small_01.wav, explosion_debris.wav
   Toolbox SFX (137 Free Game Sound Effects) od Arcade UI Forge (https://arcadeuiforge.itch.io)
   Licencia: Free Asset License v1.0 (použitie v hrách áno, samostatná redistribúcia balíka nie)
   Úpravy: žiadne. Zvuky výbuchov strážcu.
+
+assets/models/cyber_bots/bot_spider_scout.glb, bot_spider_scout_64.png
+  Tactical Cyber-Bots (64x64 Pixel Edition), Free Starter Pack od V2KID (URL: DOPLNIŤ, balík neobsahuje odkaz).
+  Licencia: "Permitted for commercial & personal games" (použitie v hrách áno, redistribúciu balík nerieši).
+  Úpravy: žiadne; skin tactical_slate. Pavúčí robot Spider Scout (animácie Idle, Walk, Attack, Death).
+
+assets/models/liftline/frame_heavy.glb
+  LIFTLINE Mech Squad Vol.01, model frame_heavy, od Donovan (URL: DOPLNIŤ, balík neobsahuje odkaz).
+  Licencia: Mech Squad Vol.01 Commercial Game Asset License 1.0 (použitie v hrách áno, redistribúcia
+  zdrojových súborov nie, ani vo verejnom repozitári).
+  Úpravy: žiadne; ťažký mech ako boss.
+
+assets/models/megakit/
+  Modular SciFi MegaKit (Standard) od Quaternius (https://quaternius.com). Licencia: CC0.
+  Úpravy: iba použité diely (podlahy, steny, horné pásy, stĺpy, dvere, rekvizity, nálepka 2), textúry zmenšené
+  z 2048x2048 na 512x512 a uložené vedľa .gltf. Steny a podlahy sekcie 2 (scripts/level/kit_builder.gd).
+
+assets/models/cryopod/cryopod.glb
+  Cryopod od epilogueronin (https://sketchfab.com/3d-models/cryopod-b24a4d1c4d93489ba5ced1a45d5cfa12).
+  Licencia: CC BY 4.0. Úpravy: žiadne v súbore; v hre priehľadnosť s predprechodom hĺbky a kolonista vnútri
+  (assets/models/cryopod/cryo_pod.tscn).
+
+assets/models/colonists/ (Character_30, Character_06, Character_29_Female, Character_Female_05)
+  Characters PSX 1.2, verzie No-Rig (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: žiadne; textúra 512x512 priradená v kóde. Spiaci kolonisti v kryokomorách.
 
 assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.

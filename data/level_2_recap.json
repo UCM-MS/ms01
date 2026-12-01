@@ -1,0 +1,551 @@
+{
+	"title": "Opakovanie 2: Kryosklad",
+	"short_title": "Opakovanie · Porovnávanie",
+	"result_title": "KRYOSKLAD PREJDENÝ",
+	"par_time": 100,
+	"boot_line": "R-7 · kryosklad · kalibrácia porovnávania",
+	"intro": [
+		{
+			"title": "Opakovanie: Porovnávanie",
+			"text": "Kryosklad. Tu spia kolonisti. Roboty, ktoré ich mali strážiť, teraz strážia pred tebou.\n\nNapíš znak <, > alebo =. Pri rovnakom menovateli porovnaj čitateľov, inak preveď na spoločný menovateľ.\n\nNový robot: PAVÚK. Je rýchly, ale má ľahšie príklady.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"items": [
+				[
+					2,
+					3
+				],
+				"<",
+				[
+					3,
+					4
+				],
+				"  ",
+				[
+					1,
+					2
+				],
+				"=",
+				[
+					2,
+					4
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Simple",
+			"Platform_Simple2",
+			"Platform_CenterPlate",
+			"Platform_Squares"
+		],
+		"ceiling": "Platform_Simple",
+		"wall": [
+			"WallBand_Straight",
+			"WallAstra_Straight_Flat"
+		],
+		"top": "TopSimple_Straight",
+		"column": "Column_Round"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.85,
+				0.95,
+				1.0
+			],
+			"bottom": [
+				0.4,
+				0.5,
+				0.6
+			]
+		},
+		"b": {
+			"top": [
+				0.7,
+				0.9,
+				1.0
+			],
+			"bottom": [
+				0.3,
+				0.42,
+				0.55
+			]
+		},
+		"c": {
+			"top": [
+				0.75,
+				0.95,
+				1.0
+			],
+			"bottom": [
+				0.25,
+				0.4,
+				0.55
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided"
+				],
+				"top": "TopPlastic_Straight"
+			}
+		},
+		"d": {
+			"top": [
+				0.6,
+				0.8,
+				1.0
+			],
+			"bottom": [
+				0.2,
+				0.3,
+				0.5
+			]
+		},
+		"e": {
+			"top": [
+				0.95,
+				0.95,
+				1.0
+			],
+			"bottom": [
+				0.45,
+				0.45,
+				0.6
+			],
+			"kit": {
+				"top": "TopCables_Straight",
+				"floor": [
+					"Platform_Metal",
+					"Platform_Metal2",
+					"Platform_3Plates",
+					"Platform_X"
+				]
+			}
+		}
+	},
+	"map": [
+		"###################",
+		"#ccccccccc###eeeee#",
+		"#ccccccccc###eeeee#",
+		"#cccccccccdddeeeee#",
+		"#ccccccccc###eeeee#",
+		"#ccccccccc###eeeee#",
+		"#ccccccccc###eeeee#",
+		"####b##############",
+		"####b##############",
+		"####b##############",
+		"##aaaaa############",
+		"##aaaaa############",
+		"##aaaaa############",
+		"##aaaaa############",
+		"###################"
+	],
+	"enemies": {
+		"jednotka": {
+			"height": 2.1,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				0.9,
+				0.2,
+				1.0
+			]
+		},
+		"tazka": {
+			"height": 3.0,
+			"level": 2,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.45,
+				0.1
+			]
+		},
+		"pavuk": {
+			"model": "res://assets/models/cyber_bots/bot_spider_scout.glb",
+			"texture": "res://assets/models/cyber_bots/bot_spider_scout_64.png",
+			"height": 1.0,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.8,
+			"tint": [
+				0.45,
+				1.0,
+				0.3
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				1.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				2.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				3.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				4.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				1.35,
+				5.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.65,
+				1.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.65,
+				4.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.65,
+				5.6
+			],
+			"rot": -90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				2.6,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				3.6,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				5.4,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				6.4,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				7.4,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				8.4,
+				1.35
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				13.35,
+				1.6
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				13.35,
+				5.4
+			],
+			"rot": 90
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Computer.gltf",
+			"at": [
+				2.6,
+				10.4
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Computer.gltf",
+			"at": [
+				6.4,
+				10.4
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				6.5,
+				13.5
+			],
+			"rot": 20
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"at": [
+				2.4,
+				13.6
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Decal_2.gltf",
+			"at": [
+				4.5,
+				4.0
+			],
+			"rot": 0,
+			"y": 0.02,
+			"scale": 2.0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate4.gltf",
+			"at": [
+				17.4,
+				1.5
+			],
+			"rot": 10
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				17.5,
+				6.4
+			],
+			"rot": -15
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				16.8,
+				6.5
+			],
+			"rot": 40
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"at": [
+				14.0,
+				6.5
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_ItemHolder.gltf",
+			"at": [
+				15.5,
+				1.3
+			],
+			"rot": 0
+		}
+	],
+	"start": [
+		4.5,
+		13.7
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					4.5,
+					12.0
+				]
+			],
+			"look": [
+				4.5,
+				8
+			],
+			"say": "kryosklad · pavúky medzi komorami",
+			"hint": true,
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							4.5,
+							7.6
+						],
+						"level": 0
+					}
+				],
+				[
+					{
+						"type": "pavuk",
+						"at": [
+							2.6,
+							10.4
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							6.4,
+							10.4
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Ľudia v komorách sú v poriadku. Choď ďalej.",
+			"path": [
+				[
+					4.5,
+					8.0
+				],
+				[
+					4.5,
+					6.0
+				]
+			],
+			"look": [
+				4.5,
+				2
+			],
+			"say": "rad kryokomôr · pozor na rýchle pavúky",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							2.5,
+							1.6
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							7.5,
+							1.8
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "tazka",
+						"at": [
+							4.5,
+							1.5
+						]
+					},
+					{
+						"type": "pavuk",
+						"at": [
+							8.5,
+							3.0
+						],
+						"delay": 4.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Sklad zásob je na východ.",
+			"path": [
+				[
+					4.5,
+					3.5
+				],
+				[
+					11.5,
+					3.5
+				]
+			],
+			"look": [
+				15.5,
+				3.5
+			],
+			"say": "sklad zásob · posledná stráž",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							16.5,
+							1.6
+						]
+					},
+					{
+						"type": "jednotka",
+						"at": [
+							16.5,
+							5.4
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "pavuk",
+						"at": [
+							15.0,
+							3.5
+						]
+					},
+					{
+						"type": "tazka",
+						"at": [
+							17.2,
+							3.5
+						],
+						"delay": 2.0
+					}
+				]
+			]
+		}
+	]
+}

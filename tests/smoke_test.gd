@@ -5,6 +5,7 @@ extends Node
 ## ZK_ASSIST=1 = hrá s asistenciou (koleso odpovedí).
 ## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
 ## ZK_CHECKPOINT=4 = level začne z kontrolného bodu na zastávke 4 (ako "Skúsiť znova" pri strážcovi).
+## ZK_PATH=0/1/2 = cesta na rozcestí (krátka, stredná, dlhá; predvolená dlhá).
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
@@ -196,7 +197,20 @@ func _play(level: TutorialLevel) -> void:
 	var shot_death := false
 	var timeout := 300.0
 	var shot_stop := -1
+	var tested_choice := false
+	var tested_spider := false
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
+		if not level._choices.is_empty() and not tested_choice:
+			tested_choice = true
+			await _test_choice(level)
+			continue
+		if level._spider_timer != null and level.target is BossPart and level.target != level._boss.parry \
+				and level._alive.any(func(e: Enemy) -> bool: return not e is BossPart):
+			await _key(KEY_S)  # pavúky pri strážcovi majú prednosť
+			_check(not level.target is BossPart, "S nevybralo pavúka")
+			if not tested_spider:
+				tested_spider = true
+				await _shot("12_spider")
 		if level._stop != shot_stop and level._wave >= 0:
 			shot_stop = level._stop
 			await _shot("04_stop_%d" % shot_stop)  # pohľad na každej zastávke (napr. okno do vesmíru)
@@ -236,7 +250,7 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong and not target is BossPart:  # z kontrolného bodu sú hneď len časti strážcu
+		if not tested_wrong and not target is BossPart and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
@@ -289,6 +303,10 @@ func _play(level: TutorialLevel) -> void:
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
 	_check(tested_ult, "UCM Blaster sa nenabil")
+	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
+		_check(tested_choice, "Rozcestie sa neotestovalo")
+	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
+		_check(tested_spider, "Pri strážcovi neprišiel pavúk")
 	if tested_boss:
 		_check(level._boss.health.dead(), "Strážca neumrel")
 		_check(shot_arm, "Strážca nestratil pravú ruku")
@@ -304,10 +322,42 @@ func _play(level: TutorialLevel) -> void:
 	await _wait(4.0)
 	await _shot("10_result")
 	_check(level.hud.get_node("%Rank").text in ["P", "S", "A", "B", "C", "D"], "Chýba hodnotenie")
+	_check(level.path_tier in ["", "hard"] or level.hud.get_node("%Rank").text != "P", "P mimo najťažšej cesty")
 	_check(level.hud.get_node("%ResultTitle").text == level._data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), "Hráč mal vyhrať")
 	_check(level.hud.get_node("%ContinueButton").visible, "Po výhre chýba návrat do základne")
 	_check(Campaign.ranks.has(level.scene_file_path) and (Campaign.unlocked(1) or not Campaign.lessons_complete()), "Výhra sa nezapísala do kampane")
 	print("Výsledok: správne %d, zle %d, UCM %d, čas %.0f s" % [level.stats.correct, level.stats.wrong, level.stats.ult_kills, level.stats.seconds()])
+
+
+## Rozcestie: myš otáča pohľad, mierenie na tabuľu ju zvýrazní a Enter vyberie cestu ZK_PATH.
+func _test_choice(level: TutorialLevel) -> void:
+	await _wait(1.3)  # R-7 sa najprv otočí k oknu
+	await _shot("14_window")
+	_check(level.rig.free_look and level.target == null, "Na rozcestí nie je voľný pohľad")
+	_check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "Na rozcestí nie je zachytená myš")
+	var yaw := level.rig.rotation.y
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(-300, 0)
+	Input.parse_input_event(motion)
+	await _wait(0.2)
+	_check(not is_equal_approx(level.rig.rotation.y, yaw), "Myš neotočila pohľad")
+	await _shot("14_window_left")
+	var index := int(OS.get_environment("ZK_PATH")) if OS.get_environment("ZK_PATH") != "" else 2
+	var choice: Dictionary = level._choices[index]
+	level.rig.face(level.builder.to_world(choice["sign"], 1.6))
+	level.rig._pitch = 0.0
+	await _wait(0.3)
+	await _shot("14_paths")
+	_check(level._aimed == index, "Mierenie na cestu %d ju nezvýraznilo (%d)" % [index, level._aimed])
+	var seconds := level.stats.seconds()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Input.parse_input_event(click)
+	await _wait(0.1)
+	_check(level._choices.is_empty() and level.path_tier == choice["tier"], "Klik nevybral cestu")
+	_check(level.stats.seconds() < seconds - 1.0, "Rozhliadanie na rozcestí sa započítalo do času")
+	_check(not level.rig.free_look and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Po výbere zostal voľný pohľad")
 
 
 ## Boss: D vyberie pravú ruku, odraz sa stane cieľom, zmeškaný odraz uberie presne
@@ -323,11 +373,17 @@ func _test_boss(level: TutorialLevel) -> void:
 	await _wait(0.3)
 	await _shot("11_parry")
 	_check(level.target == boss.parry, "Odraz sa nestal cieľom")
+	_check(not boss.charge or boss._orb != null, "Strážca nenabíja guľu")
 	var cells: int = level._cells
 	while boss.parry != null:
 		await _wait(0.2)
 	_check(level._cells == cells - 1, "Zmeškaný odraz neubral presne jeden článok")
 	_check(level.target == boss.parts[&"right"], "Po odraze sa cieľ nevrátil na pravú ruku")
+	if not level._boss_config.has("spiders"):
+		return
+	# Test zámerne minul odpoveď aj odraz; pri pavúkoch by mu potom chýbali články na zvyšok súboja.
+	level._cells = TutorialLevel.MAX_CELLS
+	level.hud.set_cells(level._cells)
 
 
 ## Pauza schová koleso aj pole na odpoveď a odpoveď počas nej sa nezapočíta.
@@ -402,6 +458,9 @@ func _key(keycode: Key) -> void:
 	event.physical_keycode = keycode
 	Input.parse_input_event(event)
 	await get_tree().process_frame
+	event = event.duplicate()
+	event.pressed = false  # inak šípky zostanú "držané" a otáčajú voľný pohľad
+	Input.parse_input_event(event)
 	await get_tree().process_frame
 
 
