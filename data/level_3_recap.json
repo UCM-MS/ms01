@@ -2,7 +2,7 @@
 	"title": "Sčítanie 1: Náraz",
 	"short_title": "Sčítanie 1 · Náraz",
 	"result_title": "NÁRAZ PREŽITÝ",
-	"par_time": 120,
+	"par_time": 200,
 	"boot_line": "R-7 · záložný systém · cieľ: platforma k prechodovej komore",
 	"impact": [
 		"NÁRAZ! Do lode narazil meteorit.",
@@ -26,6 +26,14 @@
 			[
 				11.5,
 				8.0
+			],
+			[
+				8.5,
+				13.5
+			],
+			[
+				6.5,
+				17.5
 			]
 		],
 		"y": 3.8,
@@ -169,6 +177,44 @@
 				0.3,
 				0.2
 			]
+		},
+		"k": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided"
+				],
+				"column": "Column_Hollow"
+			}
+		},
+		"s": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			],
+			"kit": {
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_X"
+				]
+			}
 		}
 	},
 	"map": [
@@ -182,8 +228,17 @@
 		"###a######eee#",
 		"#aaaaa####eee#",
 		"#aaaaa####eee#",
-		"#aaaaa#####vv#",
-		"###########vv#",
+		"###########e##",
+		"###########e##",
+		"#####kkkkkkkk#",
+		"#####kkkkkkkk#",
+		"#####kkkkkkkk#",
+		"#####k########",
+		"####sssss#####",
+		"####sssss#####",
+		"####sssss#####",
+		"######vv######",
+		"######vv######",
 		"##############"
 	],
 	"backdrop": [
@@ -249,41 +304,6 @@
 				0.45,
 				0.15
 			]
-		},
-		"spoj": {
-			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
-			"repair": true,
-			"height": 1.4,
-			"level": 1,
-			"kind": "compare",
-			"tint": [
-				1.0,
-				0.3,
-				0.1
-			]
-		},
-		"kabel": {
-			"model": "res://assets/models/lowpoly_station/SM_Cable_Spool.glb",
-			"repair": true,
-			"height": 1.0,
-			"level": 1,
-			"tint": [
-				1.0,
-				0.3,
-				0.1
-			]
-		},
-		"vedenie": {
-			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
-			"repair": true,
-			"height": 2.6,
-			"level": 1,
-			"kind": "compare",
-			"tint": [
-				1.0,
-				0.3,
-				0.1
-			]
 		}
 	},
 	"props": [
@@ -302,6 +322,85 @@
 				2.5
 			],
 			"rot": 90
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				6.0,
+				12.4
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				7.5,
+				12.4
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.0,
+				12.4
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				10.5,
+				12.4
+			],
+			"rot": 180
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				6.5,
+				14.6
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				8.0,
+				14.6
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"at": [
+				9.5,
+				14.6
+			],
+			"rot": 0
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				4.4,
+				17.0
+			],
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Crate4.gltf",
+			"at": [
+				8.5,
+				16.4
+			],
+			"rot": -10
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"at": [
+				8.6,
+				18.6
+			]
 		}
 	],
 	"start": [
@@ -513,28 +612,147 @@
 						"delay": 3.0
 					}
 				]
+			],
+			"checkpoint": true
+		},
+		{
+			"go_say": "Operátorka: Ďalej cez kryo halu. Kolonisti spia, chráň ich.",
+			"path": [
+				[
+					11.5,
+					10.5
+				],
+				[
+					11.5,
+					12.8
+				],
+				[
+					10.0,
+					13.5
+				]
+			],
+			"look": [
+				6.0,
+				13.5
+			],
+			"say": "kryo hala · kolonisti spia",
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							6.0,
+							13.2
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							5.8,
+							14.2
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							6.4,
+							12.8
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							5.6,
+							13.5
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							6.2,
+							14.4
+						],
+						"delay": 2.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Platforma je za skladom.",
+			"path": [
+				[
+					5.6,
+					13.5
+				],
+				[
+					5.5,
+					15.4
+				],
+				[
+					5.5,
+					16.4
+				]
+			],
+			"look": [
+				6.5,
+				18.0
+			],
+			"say": "sklad · posledné roboty",
+			"checkpoint": true,
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							7.6,
+							17.6
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							4.6,
+							18.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							7.8,
+							18.2
+						],
+						"delay": 3.0
+					}
+				]
 			]
 		}
 	],
 	"exit": [
 		[
-			12.0,
-			9.6
+			7.0,
+			18.6
 		]
 	],
 	"elevator": {
 		"door": [
-			11,
-			10
+			6,
+			19
 		],
 		"width": 2,
 		"inside": [
-			12.0,
-			11.0
+			7.0,
+			20.0
 		],
 		"look": [
-			12,
-			8
+			7,
+			17
 		],
 		"say": "platforma · stúpa k prechodovej komore"
 	}

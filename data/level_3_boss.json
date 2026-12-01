@@ -2,32 +2,32 @@
 	"title": "Boss 3: Centrálny reaktor",
 	"short_title": "Boss 3 · Centrálny reaktor",
 	"result_title": "REAKTOR OPRAVENÝ",
-	"par_time": 170,
-	"boot_line": "R-7 · reaktorová hala · cieľ: opraviť centrálny reaktor",
+	"par_time": 420,
+	"boot_line": "R-7 · reaktorová hala · cieľ: nahodiť štíty a opraviť tri strany reaktora",
 	"alarm": {
 		"sirens": [
 			[
-				4.5,
+				3.5,
 				2.5
 			],
 			[
-				11.5,
+				12.5,
 				2.5
 			],
 			[
-				4.5,
-				6.5
+				3.5,
+				9.5
 			],
 			[
-				11.5,
-				6.5
+				12.5,
+				9.5
 			],
 			[
 				7.5,
-				9.5
+				12.5
 			]
 		],
-		"y": 4.5,
+		"y": 7.0,
 		"volume_db": -12.0
 	},
 	"suction": {
@@ -35,15 +35,15 @@
 			8.0,
 			2.0
 		],
-		"y": 4.0,
+		"y": 5.0,
 		"from": [
 			[
-				4.4,
-				2.4
+				4.0,
+				3.0
 			],
 			[
-				11.6,
-				6.8
+				12.0,
+				8.0
 			]
 		]
 	},
@@ -51,7 +51,7 @@
 	"intro": [
 		{
 			"title": "Boss 3: Centrálny reaktor",
-			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Oprav jeho diely jeden po druhom, kým reaktor nevydrží.\n\nCez dieru v trupe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = ďalší cieľ. Keď opravíš všetky diely, dieru zacelí holografický štít.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 pretrhnutých káblov. Kým štíty nebežia, cez dieru idú opravárske roboty (kanón) aj meteority (plazmová puška).\n\nKeď štíty nabehnú, diera sa zatvorí a meteority prestanú. Potom oprav tri strany reaktora, každá má 5 príkladov; roboty idú ďalej. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
 			"items": [
 				[
 					4,
@@ -129,7 +129,7 @@
 				0.05,
 				0.05
 			],
-			"wall_tiles": 2,
+			"wall_tiles": 3,
 			"kit": {
 				"wall": [
 					"WallAstra_Straight",
@@ -145,12 +145,15 @@
 	},
 	"map": [
 		"################",
-		"#####XXXXXX#####",
-		"####rrrrrrrr####",
-		"####rrrrrrrr####",
-		"####rrrrrrrr####",
-		"####rrrrrrrr####",
-		"####rrrrrrrr####",
+		"####XXXXXXXX####",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
 		"#######c########",
 		"#######c########",
 		"#####aaaaa######",
@@ -162,21 +165,21 @@
 			"video": "res://assets/textures/space/singularity.ogv",
 			"at": [
 				8.0,
-				-16.0
+				-18.0
 			],
-			"y": 8.0,
+			"y": 10.0,
 			"size": [
-				96.0,
-				54.0
+				112.0,
+				63.0
 			]
 		},
 		{
 			"video": "res://assets/textures/space/dark_galaxy.ogv",
 			"at": [
-				-10.0,
-				0.0
+				-12.0,
+				2.0
 			],
-			"y": 10.0,
+			"y": 12.0,
 			"size": [
 				64.0,
 				36.0
@@ -186,10 +189,10 @@
 		{
 			"video": "res://assets/textures/space/colorful_galaxy.ogv",
 			"at": [
-				26.0,
-				0.0
+				28.0,
+				2.0
 			],
-			"y": 10.0,
+			"y": 12.0,
 			"size": [
 				64.0,
 				36.0
@@ -221,33 +224,27 @@
 				0.15
 			]
 		},
-		"spoj": {
-			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
+		"uzol": {
+			"model": "res://scenes/enemy/hull_breach.tscn",
 			"repair": true,
-			"height": 1.4,
-			"level": 1,
-			"kind": "compare",
-			"tint": [
-				1.0,
-				0.3,
-				0.1
-			]
-		},
-		"kabel": {
-			"model": "res://assets/models/lowpoly_station/SM_Cable_Spool.glb",
-			"repair": true,
-			"height": 1.0,
+			"hole": false,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.5,
 			"level": 1,
 			"tint": [
-				1.0,
 				0.3,
-				0.1
+				0.7,
+				1.0
 			]
 		},
-		"vedenie": {
-			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+		"strana": {
+			"model": "res://scenes/enemy/hull_breach.tscn",
 			"repair": true,
-			"height": 2.6,
+			"hole": false,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.5,
 			"level": 1,
 			"kind": "compare",
 			"tint": [
@@ -259,29 +256,52 @@
 	},
 	"props": [
 		{
-			"model": "res://assets/models/lowpoly_station/SM_Reactor_Core.glb",
+			"model": "res://assets/models/reactor_core/scifi_reactor_core.glb",
 			"at": [
 				8.0,
-				3.6
+				6.0
 			],
-			"scale": 2.2
+			"y": 2.9,
+			"scale": 6.0,
+			"rot": -90,
+			"light": [
+				0.4,
+				0.9,
+				1.0
+			]
+		},
+		{
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"at": [
+				3.6,
+				2.6
+			],
+			"scale": 1.6
+		},
+		{
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"at": [
+				12.4,
+				2.6
+			],
+			"scale": 1.6
 		}
 	],
 	"start": [
 		7.5,
-		10.6
+		13.5
 	],
 	"stops": [
 		{
 			"path": [
 				[
 					7.5,
-					9.4
+					12.4
 				]
 			],
 			"look": [
 				7.5,
-				7.5
+				10.5
 			],
 			"say": "predsieň reaktora",
 			"waves": [
@@ -290,7 +310,7 @@
 						"type": "opravar",
 						"at": [
 							7.5,
-							7.4
+							10.4
 						]
 					}
 				],
@@ -299,14 +319,14 @@
 						"type": "opravar",
 						"at": [
 							7.5,
-							7.0
+							10.0
 						]
 					},
 					{
 						"type": "opravar",
 						"at": [
 							7.6,
-							6.4
+							9.4
 						],
 						"delay": 3.0
 					}
@@ -314,124 +334,359 @@
 			]
 		},
 		{
-			"go_say": "Operátorka: Reaktor je za dverami. Drž sa, ide to o celú loď.",
+			"go_say": "Operátorka: Reaktor je za dverami. Najprv štíty, inak nás meteority roztrhajú.",
 			"path": [
 				[
 					7.5,
-					8.0
+					10.4
 				],
 				[
-					8.0,
-					6.4
+					7.5,
+					9.0
+				],
+				[
+					4.6,
+					4.6
 				]
 			],
 			"look": [
-				8.0,
-				3.6
+				4.6,
+				3.4
 			],
-			"say": "CENTRÁLNY REAKTOR · oprav diely, roboty a meteority idú cez dieru",
-			"waves": [],
-			"reactor": {
-				"count": 6,
+			"say": "ŠTÍTY · uzol 1 · roboty a meteority idú cez dieru",
+			"circuit": {
+				"count": 1,
 				"checkpoint": true,
-				"every": 6.0,
+				"every": 7.0,
 				"first": 4.0,
 				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "štít · uzol 1",
 				"repairs": [
 					{
-						"type": "spoj",
+						"type": "uzol",
 						"at": [
-							6.7,
-							4.4
+							4.6,
+							3.4
 						],
-						"say": "reaktor · oprav ľavý spoj"
-					},
-					{
-						"type": "kabel",
-						"at": [
-							9.3,
-							4.4
-						],
-						"say": "reaktor · oprav pravý kábel"
-					},
-					{
-						"type": "vedenie",
-						"at": [
-							6.2,
-							3.2
-						],
-						"say": "reaktor · oprav ľavé vedenie"
-					},
-					{
-						"type": "vedenie",
-						"at": [
-							9.8,
-							3.2
-						],
-						"say": "reaktor · oprav pravé vedenie"
-					},
-					{
-						"type": "spoj",
-						"at": [
-							7.4,
-							5.0
-						],
-						"say": "reaktor · oprav predný spoj"
-					},
-					{
-						"type": "kabel",
-						"at": [
-							8.7,
-							5.0
-						],
-						"say": "reaktor · posledný kábel!"
+						"hits": 5,
+						"say": "uzol štítu 1 · 5 káblov · každý príklad spojí jeden"
 					}
 				],
 				"attackers": [
 					{
 						"type": "opravar",
 						"at": [
-							5.5,
-							2.4
-						]
-					},
-					{
-						"type": "opravar",
-						"at": [
-							10.5,
-							2.4
+							5.0,
+							1.6
 						]
 					},
 					{
 						"type": "meteorit",
 						"at": [
 							5.0,
-							-4.0
+							-5.0
 						],
-						"y": 7.0
+						"y": 8.0
+					},
+					{
+						"type": "opravar",
+						"at": [
+							11.0,
+							1.6
+						]
 					},
 					{
 						"type": "meteorit",
 						"at": [
 							11.0,
-							-4.0
+							-5.0
 						],
-						"y": 6.0
+						"y": 7.0
 					}
 				],
-				"hole": {
+				"win_say": "uzol 1 beží · ešte jeden",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Druhý uzol je na druhej strane diery.",
+			"path": [
+				[
+					8.0,
+					4.4
+				],
+				[
+					11.4,
+					4.6
+				]
+			],
+			"look": [
+				11.4,
+				3.4
+			],
+			"say": "ŠTÍTY · uzol 2",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "štít · uzol 2",
+				"repairs": [
+					{
+						"type": "uzol",
+						"at": [
+							11.4,
+							3.4
+						],
+						"hits": 5,
+						"say": "uzol štítu 2 · posledných 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							5.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							5.0,
+							-5.0
+						],
+						"y": 8.0
+					},
+					{
+						"type": "opravar",
+						"at": [
+							11.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							11.0,
+							-5.0
+						],
+						"y": 7.0
+					}
+				],
+				"seal": {
 					"at": [
 						8.0,
 						2.0
 					],
-					"y": 5.0,
+					"y": 6.0,
 					"size": [
-						24.0,
-						10.0
+						32.0,
+						12.0
 					]
 				},
-				"win_say": "Operátorka: Reaktor beží! Holografický štít zatvára dieru v trupe."
+				"win_say": "Operátorka: Štíty bežia! Diera je zatvorená, meteority už neprejdú. Teraz reaktor.",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Reaktor má tri ramená. Oprav vedenie v každom.",
+			"path": [
+				[
+					10.25,
+					4.7
+				]
+			],
+			"look": [
+				9.5,
+				5.1
+			],
+			"say": "REAKTOR · strana 1 · roboty idú z lode",
+			"circuit": {
+				"count": 1,
+				"checkpoint": true,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "reaktor · strana 1",
+				"repairs": [
+					{
+						"type": "strana",
+						"at": [
+							9.5,
+							5.12
+						],
+						"hits": 5,
+						"say": "strana reaktora 1 · 5 príkladov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "strana 1 opravená · reaktor sa prebúdza",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Ďalšie rameno, smerom k dverám.",
+			"path": [
+				[
+					10.8,
+					7.4
+				],
+				[
+					8.0,
+					8.6
+				]
+			],
+			"look": [
+				8.0,
+				7.75
+			],
+			"say": "REAKTOR · strana 2",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "reaktor · strana 2",
+				"repairs": [
+					{
+						"type": "strana",
+						"at": [
+							8.0,
+							7.75
+						],
+						"hits": 5,
+						"say": "strana reaktora 2 · 5 príkladov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "strana 2 opravená · ešte jedna",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Posledné rameno. Drž sa, ide to o celú loď.",
+			"path": [
+				[
+					5.2,
+					7.4
+				],
+				[
+					5.75,
+					4.7
+				]
+			],
+			"look": [
+				6.5,
+				5.1
+			],
+			"say": "REAKTOR · strana 3",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "reaktor · strana 3",
+				"repairs": [
+					{
+						"type": "strana",
+						"at": [
+							6.5,
+							5.12
+						],
+						"hits": 5,
+						"say": "strana reaktora 3 · posledných 5 príkladov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "Operátorka: Reaktor beží! Loď má znova plný výkon.",
+				"timed": true,
+				"top_back": 4.5
 			}
 		}
-	]
+	],
+	"repairs_label": "opravené diely"
 }
