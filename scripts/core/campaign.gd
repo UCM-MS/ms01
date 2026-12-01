@@ -9,16 +9,19 @@ const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
-## Zatiaľ len sekcia 1 (Základy); ďalšie sekcie sú naplánované v PRIBEH.md.
+## Zatiaľ sekcie 1 (Základy) a 2 (Porovnávanie); ďalšie sú naplánované v PRIBEH.md.
 const MISSIONS := [
 	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Základy 1 · Kalibrácia", "topic": "opakovanie krátenia", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_2_recap.tscn", "title": "Porovnávanie 1 · Kryosklad", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_2.tscn", "title": "Porovnávanie 2 · Kryopaluba", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_2_boss.tscn", "title": "Porovnávanie 3 · Strážca kryokomôr", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
 ]
 ## Mapa kampane: všetkých 6 sekcií podľa PRIBEH.md. Misie bez scény v MISSIONS sú zatiaľ zástupné dlaždice.
 const SECTIONS := [
 	{"name": "Základy", "titles": ["Kalibrácia", "Hangár", "Strážca hangára"]},
-	{"name": "Porovnávanie", "titles": ["Opakovanie", "Strojovňa", "Jednotka reaktora"]},
+	{"name": "Porovnávanie", "titles": ["Kryosklad", "Kryopaluba", "Strážca kryokomôr"]},
 	{"name": "Sčítanie", "titles": ["Opakovanie", "Lodná kaplnka", "Navigátor"]},
 	{"name": "Odčítanie", "titles": ["Opakovanie", "Vrak lode", "Strážca vraku"]},
 	{"name": "Násobenie", "titles": ["Opakovanie", "Povrch planéty", "Ťažobný robot"]},

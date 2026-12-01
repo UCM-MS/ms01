@@ -1,7 +1,8 @@
 class_name Boss
 extends Node3D
-## Strážca hangára: bojový mech (Mech Type 3). Ruky a trup sú BossPart, zásahy počíta
-## BossHealth. Kým má aspoň jednu ruku, napráhne sa a hráč musí útok odraziť skrátením zlomku.
+## Strážca: bojový mech z MODELS. Ruky a trup sú BossPart, zásahy počíta BossHealth.
+## Kým má aspoň jednu ruku, napráhne sa a hráč musí útok odraziť príkladom. S "charge"
+## v configu nabíja energetickú guľu (aj bez rúk, potom z hrude) a hráč ju musí prerušiť.
 
 signal part_changed(part: BossPart)
 signal part_destroyed(part: BossPart)
@@ -9,16 +10,20 @@ signal parry_started(part: BossPart)
 signal parry_ended(part: BossPart, success: bool)
 signal defeated
 
-const MECH: PackedScene = preload("res://assets/models/mech_type3/mech_type3.glb")
 const EXPLOSION := preload("res://scripts/fx/explosion.gd")
 const CORRUPTION: Shader = preload("res://assets/shaders/corruption.gdshader")
 const BURST := preload("res://scripts/fx/glitch_burst.gd")
-## Model stojí na y = 0 a je vysoký 14 jednotiek.
-const MODEL_HEIGHT := 14.0
 const TINT := Color(1.0, 0.2, 0.1)
+## Modely mechov: "height" = surová výška modelu (stojí na y = 0; 0 = zmerať), "idle" = klip v pokoji.
 ## Mech stojí čelom k hráčovi, takže "ľavá ruka" (kláves A) je jeho pravá: tá na ľavej strane obrazovky.
-const HANDS := {&"left": "Hand.R", &"right": "Hand.L", &"torso": "MechTorso"}
-const SHOULDERS := {&"left": "ShoulderJoint.R", &"right": "ShoulderJoint.L"}
+const MODELS := {
+	"mech_type3": {"scene": "res://assets/models/mech_type3/mech_type3.glb", "height": 14.0, "idle": "Idle",
+		"hands": {&"left": "Hand.R", &"right": "Hand.L", &"torso": "MechTorso"},
+		"shoulders": {&"left": "ShoulderJoint.R", &"right": "ShoulderJoint.L"}},
+	"frame_heavy": {"scene": "res://assets/models/liftline/frame_heavy.glb", "height": 0.0, "idle": "idle",
+		"hands": {&"left": "RightHand", &"right": "LeftHand", &"torso": "Chest"},
+		"shoulders": {&"left": "RightArm", &"right": "LeftArm"}},
+}
 const LUNGE := 0.8
 ## Smrť: najprv elektrické zášklby, potom výbuch, až potom výsledky.
 const DEATH_GLITCH := 1.8
@@ -31,6 +36,8 @@ var health: BossHealth
 var size := 1.0
 var parts: Dictionary = {}
 var parry: BossPart = null
+## Útok je nabíjanie gule (štítok píše PRERUŠ), nie úder rukou.
+var charge := false
 
 var _player: Node3D
 var _rng: RandomNumberGenerator
@@ -46,6 +53,9 @@ var _hider := ArmHider.new()
 var _overlay := ShaderMaterial.new()
 var _timer := Timer.new()
 var _anchors: Dictionary = {}
+var _kind: Dictionary
+var _compare := false
+var _orb: MeshInstance3D = null
 
 
 func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> void:
@@ -55,10 +65,13 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	_parry_level = _shifted(config.get("parry_level", 1))
 	_attack_every = float(config.get("attack_every", 8.0)) * (0.75 if Settings.difficulty == Settings.Difficulty.HARD else 1.0)
 	health = BossHealth.new(BossHealth.PER_PART[Settings.difficulty])
-	_model = MECH.instantiate()
+	_kind = MODELS[config.get("model", "mech_type3")]
+	_compare = config.get("kind") == "compare"
+	charge = config.get("charge", false)
+	_model = load(_kind["scene"]).instantiate()
 	size = float(config.get("height", 3.6)) / 3.6
-	_model.scale = Vector3.ONE * size * 3.6 / MODEL_HEIGHT
 	add_child(_model)
+	_model.scale = Vector3.ONE * size * 3.6 / _raw_height()
 	_overlay.shader = CORRUPTION
 	_overlay.set_shader_parameter("tint", TINT)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
@@ -66,13 +79,13 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
 	_skeleton.add_child(_hider)
 	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0]
-	_anim.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
-	for key: StringName in HANDS:
+	_anim.get_animation(_kind["idle"]).loop_mode = Animation.LOOP_LINEAR
+	for key: StringName in _kind["hands"]:
 		var anchor := BoneAttachment3D.new()
-		anchor.bone_name = HANDS[key]
+		anchor.bone_name = _kind["hands"][key]
 		_skeleton.add_child(anchor)
 		_anchors[key] = anchor
-		parts[key] = _make_part(key, SimplifyProblem.generate(_level, _rng))
+		parts[key] = _make_part(key, _problem(_level))
 	var light := OmniLight3D.new()
 	light.light_color = TINT.lerp(Color.WHITE, 0.45)
 	light.light_energy = 2.4
@@ -85,7 +98,7 @@ func _ready() -> void:
 	var target := _player.global_position
 	target.y = global_position.y
 	look_at(target, Vector3.UP, true)
-	_anim.play("Idle")
+	_anim.play(_kind["idle"])
 	_timer.wait_time = _attack_every
 	_timer.timeout.connect(_attack)
 	add_child(_timer)
@@ -109,11 +122,11 @@ func on_part_hit(part: BossPart, big: bool) -> void:
 		_die()
 		return
 	if health.alive(part.part):
-		part.problem = SimplifyProblem.generate(_level, _rng)
+		part.problem = _problem(_level)
 		part_changed.emit(part)
 		return
 	# Ruka padla: zmizne celá vetva kostí a trup stratí N životov.
-	_hider.hidden.append(_skeleton.find_bone(SHOULDERS[part.part]))
+	_hider.hidden.append(_skeleton.find_bone(_kind["shoulders"][part.part]))
 	_burst(part.body_position(), true)
 	part.finish()
 	part_destroyed.emit(part)
@@ -140,12 +153,17 @@ func _attack() -> void:
 		if health.alive(arm):
 			arms.append(arm)
 	if arms.is_empty():
-		return
+		if not charge:
+			return
+		arms.append(&"torso")  # bez rúk nabíja z hrude
 	parry_arm = arms[_rng.randi() % arms.size()]
-	_hider.aim_bone = _skeleton.find_bone(SHOULDERS[parry_arm])
-	_set_aim(1.0, 0.35)
-	parry = _make_part(&"parry", SimplifyProblem.generate(_parry_level, _rng), _anchors[parry_arm])
+	if parry_arm != &"torso":
+		_hider.aim_bone = _skeleton.find_bone(_kind["shoulders"][parry_arm])
+		_set_aim(1.0, 0.35)
+	parry = _make_part(&"parry", _problem(_parry_level), _anchors[parry_arm])
 	parry.deadline = Settings.approach_time / 3.0
+	if charge:
+		_start_orb(_anchors[parry_arm], parry.deadline)
 	parry_started.emit(parry)
 
 
@@ -154,6 +172,8 @@ func _end_parry(success: bool) -> void:
 	parry = null
 	done.finish()
 	_set_aim(0.0, 0.4)
+	if _orb != null:
+		_end_orb(success)
 	if not success:
 		# Úder: mech sa vrhne k hráčovi a späť.
 		var home := position
@@ -178,7 +198,7 @@ func _die() -> void:
 	var home := position
 	_anim.speed_scale = 0.0
 	_overlay.set_shader_parameter("strength", 0.5)
-	var height := _model.scale.y * MODEL_HEIGHT
+	var height := size * 3.6
 	var end := Time.get_ticks_msec() + int(DEATH_GLITCH * 1000)
 	var pops := 0
 	while Time.get_ticks_msec() < end:
@@ -258,6 +278,72 @@ func _burst(at: Vector3, big: bool) -> void:
 func _flash() -> void:
 	var tween := create_tween()
 	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.9, 0.0, 0.3)
+
+
+func _problem(level: int) -> SimplifyProblem:
+	return CompareProblem.make(level, _rng) if _compare else SimplifyProblem.generate(level, _rng)
+
+
+## Surová výška modelu: z MODELS, alebo (0) zmeraná z obalu sietí.
+func _raw_height() -> float:
+	if _kind["height"] > 0.0:
+		return _kind["height"]
+	var top := -INF
+	var bottom := INF
+	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		# Boss ešte nie je v strome: transformácia od modelu po sieť ručne cez rodičov.
+		var local := Transform3D()
+		var node: Node = mesh
+		while node != _model:
+			local = (node as Node3D).transform * local
+			node = node.get_parent()
+		var box := local * mesh.get_aabb()
+		top = maxf(top, box.end.y)
+		bottom = minf(bottom, box.position.y)
+	return maxf(top - bottom, 0.001)
+
+
+## Nabíjanie: energetická guľa v ruke rastie, kým hráč útok nepreruší alebo nevyprší čas.
+func _start_orb(anchor: Node3D, seconds: float) -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.55, 0.9, 1.0)
+	_orb = MeshInstance3D.new()
+	_orb.mesh = mesh
+	_orb.material_override = mat
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.4, 0.8, 1.0)
+	glow.omni_range = 6.0 * size
+	_orb.add_child(glow)
+	anchor.add_child(_orb)
+	_orb.scale = Vector3.ONE * 0.05
+	var tween := _orb.create_tween().set_parallel()
+	tween.tween_property(_orb, "scale", Vector3.ONE * 0.9 * size, seconds)
+	tween.tween_property(glow, "light_energy", 6.0, seconds).from(0.5)
+	Audio.sfx("ult_charge", 0.7)
+
+
+## Prerušené: guľa sa rozpadne v iskrách. Nestihol: guľa vyletí na hráča a vybuchne.
+func _end_orb(interrupted: bool) -> void:
+	var orb := _orb
+	_orb = null
+	var at := orb.global_position
+	orb.reparent(get_parent())
+	orb.global_position = at
+	if interrupted:
+		_burst(at, true)
+		Audio.sfx("enemy_break")
+		orb.queue_free()
+		return
+	var hit := _player.global_position + Vector3.UP * 1.2 + (global_position - _player.global_position).normalized() * 1.5
+	var tween := orb.create_tween()
+	tween.tween_property(orb, "global_position", hit, 0.18)
+	tween.tween_callback(func() -> void:
+		_boom("air", hit, 0.25, "explosion_small_01")
+		orb.queue_free())
 
 
 func _shifted(level: int) -> int:

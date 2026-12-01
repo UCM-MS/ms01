@@ -49,6 +49,14 @@ var _boss: Boss = null
 var _boss_config: Dictionary = {}
 var _return_target: Enemy = null
 var _parry_since := 0
+## Rozcestie: cesty zastávky s "choice", zvýraznená cesta a zvolená obtiažnosť ("" = level bez rozcestia).
+var _choices: Array = []
+var _aimed := -1
+var _choice_since := 0
+var path_tier := ""
+var _par_time := 60.0
+## Pavúky počas súboja so strážcom (config "spiders").
+var _spider_timer: Timer = null
 
 @onready var view: SubViewportContainer = %GameView
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -60,7 +68,8 @@ var _parry_since := 0
 func _ready() -> void:
 	_rng.randomize()
 	_data = JSON.parse_string(FileAccess.get_file_as_string(level_path))
-	_stops = _data["stops"]
+	_stops = _data["stops"].duplicate()  # rozcestie do nich vloží zvolenú cestu
+	_par_time = float(_data.get("par_time", 60))
 	builder.build(_data)
 	var resume: int = _resume.get(level_path, 0)
 	_resume.clear()
@@ -69,8 +78,7 @@ func _ready() -> void:
 	rig.face(builder.to_world(_stops[resume]["look"], 1.6))
 	rig.arrived.connect(_on_arrived)
 	for stop: Dictionary in _stops:
-		for wave: Array in stop["waves"]:
-			_total += wave.size()
+		_total += _count(stop)
 
 	hud.camera = rig.camera
 	hud.answer_submitted.connect(_on_answer)
@@ -99,8 +107,97 @@ func _begin() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _choices.is_empty():
+		_aim_choice()
+		return
 	if target != null and is_instance_valid(target) and target.is_active():
 		rig.look_point = target.body_position()
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _count(stop: Dictionary) -> int:
+	var count := 0
+	for wave: Array in stop.get("waves", []):
+		count += wave.size()
+	return count
+
+
+# ---------------------------------------------------------------- Rozcestie
+
+## Zastávka s "choice": R-7 sa voľne rozhliada (myš, šípky) a klikne alebo stlačí Enter na tabuľu cesty.
+func _start_choice(choices: Array) -> void:
+	_choices = choices
+	_choice_since = Time.get_ticks_msec()
+	var boards: Array = []
+	for choice: Dictionary in choices:
+		var enemies := 0
+		for stop: Dictionary in choice["stops"]:
+			enemies += _count(stop)
+		var stops: int = choice["stops"].size()
+		boards.append({"point": builder.to_world(choice["sign"], 1.6), "title": choice["title"],
+			"info": "%d %s · %d robotov" % [stops, "zastávka" if stops == 1 else "zastávky", enemies]})
+	hud.show_paths(boards)
+	hud.log_line(_stops[_stop].get("choice_say", "rozcestie · rozhliadni sa myšou a klikni na cestu"), Color(1.0, 0.85, 0.4))
+	# Najprv sa R-7 otočí k oknu (look zastávky), až potom sa uvoľní pohľad.
+	await get_tree().create_timer(1.0, false).timeout
+	if not _choices.is_empty():
+		rig.look_point = null
+		rig.free_look = true
+
+
+## Cesta, na ktorú mieri stred obrazovky (do 14°), sa zvýrazní.
+func _aim_choice() -> void:
+	if not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var forward := -rig.camera.global_basis.z
+	var best := -1
+	var best_dot := cos(deg_to_rad(14.0))
+	for i in _choices.size():
+		var to_board := (builder.to_world(_choices[i]["sign"], 1.6) - rig.camera.global_position).normalized()
+		if forward.dot(to_board) > best_dot:
+			best = i
+			best_dot = forward.dot(to_board)
+	if best != _aimed:
+		_aimed = best
+		hud.highlight_path(best)
+		if best >= 0:
+			Audio.sfx("ui_move")
+
+
+func _input(event: InputEvent) -> void:
+	if _choices.is_empty() or get_tree().paused or _aimed < 0:
+		return
+	var click: bool = event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var enter: bool = event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode in [KEY_ENTER, KEY_KP_ENTER]
+	if click or enter:
+		get_viewport().set_input_as_handled()
+		choose_path(_aimed)
+
+
+## Vloží zastávky zvolenej cesty za rozcestie; každá cesta má vlastný časový limit.
+func choose_path(index: int) -> void:
+	var choice: Dictionary = _choices[index]
+	_choices = []
+	_aimed = -1
+	stats.skip(Time.get_ticks_msec() - _choice_since)  # rozhliadanie sa do času nepočíta
+	rig.free_look = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.hide_paths()
+	Audio.sfx("ui_select")
+	path_tier = choice.get("tier", "")
+	_par_time = float(choice.get("par_time", _par_time))
+	var at := _stop + 1
+	for stop: Dictionary in choice["stops"]:
+		_stops.insert(at, stop)
+		_total += _count(stop)
+		at += 1
+	_update_objective()
+	hud.log_line(choice.get("say", "cesta zvolená"))
+	Audio.sfx("voice")
+	_next_wave()
 
 
 # ---------------------------------------------------------------- Odpovede
@@ -238,6 +335,9 @@ func _on_arrived() -> void:
 	if stop.has("boss"):
 		_start_boss(stop["boss"])
 		return
+	if stop.has("choice"):
+		_start_choice(stop["choice"])
+		return
 	_next_wave()
 
 
@@ -252,7 +352,7 @@ func _start_boss(config: Dictionary) -> void:
 	_boss.position = builder.to_world(config["at"])
 	enemies_root.add_child(_boss)
 	_boss.part_changed.connect(_on_boss_part_changed)
-	_boss.part_destroyed.connect(_forget)
+	_boss.part_destroyed.connect(_on_boss_part_destroyed)
 	_boss.parry_started.connect(_on_parry_started)
 	_boss.parry_ended.connect(_on_parry_ended)
 	_boss.defeated.connect(_on_boss_defeated)
@@ -261,10 +361,53 @@ func _start_boss(config: Dictionary) -> void:
 		hud.add_tag(part)
 	_select(_boss.parts[&"torso"])
 	_update_objective()
+	if config.has("spiders"):
+		var spiders: Dictionary = config["spiders"]
+		_spider_timer = Timer.new()
+		_spider_timer.wait_time = float(spiders.get("every", 8.0))
+		_spider_timer.timeout.connect(_spawn_spider)
+		add_child(_spider_timer)
+		# Prvý pavúk až po "first" sekundách, aby si hráč najprv všimol strážcu.
+		get_tree().create_timer(float(spiders.get("first", 6.0)), false).timeout.connect(func() -> void:
+			if _spider_timer != null:
+				_spawn_spider()
+				_spider_timer.start())
+
+
+## Ďalší pavúk na náhodnom vchode, kým ich nie je naraz "max".
+func _spawn_spider() -> void:
+	if _finished or _boss == null or _boss.health.dead():
+		return
+	var spiders: Dictionary = _boss_config["spiders"]
+	var count := _alive.filter(func(e: Enemy) -> bool: return not e is BossPart).size() + _pending
+	if count >= int(spiders.get("max", 3)):
+		return
+	var spots: Array = spiders["at"]
+	_pending += 1
+	_spawn({"type": spiders["type"], "at": spots[_rng.randi() % spots.size()]})
+
+
+## Strážca padol: pavúky prestanú chodiť a tie, čo zostali, zmiznú v glitchi.
+func _on_boss_part_destroyed(part: BossPart) -> void:
+	_forget(part)
+	if not _boss.health.dead() or _spider_timer == null:
+		return
+	_spider_timer.stop()
+	_spider_timer = null
+	for enemy in _alive.duplicate():
+		if not enemy is BossPart:
+			enemy.glitch_away()
+			_forget(enemy)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _boss == null or _finished or get_tree().paused or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if (event as InputEventKey).physical_keycode == KEY_S and _spider_timer != null:
+		var spider := _nearest(true)
+		if spider != null:
+			_select(spider)
+		get_viewport().set_input_as_handled()
 		return
 	var keys := {KEY_A: &"left", KEY_W: &"torso", KEY_D: &"right"}
 	var part: StringName = keys.get((event as InputEventKey).physical_keycode, &"")
@@ -291,7 +434,7 @@ func _on_parry_started(part: BossPart) -> void:
 	_select(part)
 	hud.clear_answer()
 	Audio.sfx("enemy_glitch")
-	hud.log_line("útok strážcu! skráť zlomok a odraz ho", Color(1.0, 0.45, 0.45))
+	hud.log_line(_boss_config.get("attack_say", "útok strážcu! skráť zlomok a odraz ho"), Color(1.0, 0.45, 0.45))
 
 
 func _on_parry_ended(part: BossPart, success: bool) -> void:
@@ -307,10 +450,10 @@ func _on_parry_ended(part: BossPart, success: bool) -> void:
 		back = _nearest()
 	_select(back)
 	if success:
-		hud.log_line("útok odrazený", Color(0.4, 0.9, 1.0))
+		hud.log_line(_boss_config.get("stop_say", "útok odrazený"), Color(0.4, 0.9, 1.0))
 		return
 	_glitch_screen()
-	hud.log_line("úder strážcu! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	hud.log_line(_boss_config.get("hit_say", "úder strážcu! článok batérie stratený"), Color(1.0, 0.45, 0.45))
 	_lose_cell()
 
 
@@ -326,7 +469,7 @@ func _on_boss_defeated() -> void:
 
 func _next_wave() -> void:
 	_wave += 1
-	var waves: Array = _stops[_stop]["waves"]
+	var waves: Array = _stops[_stop].get("waves", [])
 	if _wave >= waves.size():
 		rig.look_point = null
 		_next_stop()
@@ -362,7 +505,8 @@ func _spawn(entry: Dictionary) -> void:
 func _on_enemy_destroyed(enemy: Enemy) -> void:
 	Audio.sfx("enemy_break")
 	_forget(enemy)
-	_defeated += 1
+	if _boss == null:  # pavúky pri strážcovi sa do porazených nerátajú
+		_defeated += 1
 	_update_objective()
 	_check_wave_done()
 
@@ -378,7 +522,7 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	_set_ult_charge(0)
 	hud.log_line("kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
 	_lose_cell()
-	if _finished:
+	if _finished or _boss != null:  # pri strážcovi posiela pavúky časovač
 		return
 	_pending += 1
 	var entry := enemy.spawn_entry.duplicate()
@@ -394,7 +538,7 @@ func _forget(enemy: Enemy) -> void:
 
 
 func _check_wave_done() -> void:
-	if _alive.is_empty() and _pending == 0 and not _finished:
+	if _alive.is_empty() and _pending == 0 and not _finished and _boss == null:
 		_next_wave()
 
 
@@ -409,10 +553,13 @@ func _select(enemy: Enemy) -> void:
 	hud.set_target(enemy)
 
 
-func _nearest() -> Enemy:
+## `small_only`: len obyčajní nepriatelia, bez častí strážcu (kláves S na pavúky).
+func _nearest(small_only := false) -> Enemy:
 	var best: Enemy = null
 	var best_distance := INF
 	for enemy in _alive:
+		if small_only and enemy is BossPart:
+			continue
 		var distance := enemy.global_position.distance_squared_to(rig.global_position)
 		if distance < best_distance:
 			best = enemy
@@ -478,7 +625,7 @@ func _finish(won: bool) -> void:
 	var seconds := int(stats.seconds())
 	var accuracy := 0.0 if stats.correct + stats.wrong == 0 else stats.accuracy() * 100.0
 	# Čas pod limitom levelu je S; dvojnásobok limitu je ešte C.
-	var speed := 100.0 * float(_data.get("par_time", 60)) / maxf(seconds, 1)
+	var speed := 100.0 * _par_time / maxf(seconds, 1)
 	var battery := 100.0 * _cells / MAX_CELLS
 	var grades: Array = [grade(accuracy), grade(speed), grade(battery)] if won else ["", "", ""]
 	var rows := [
@@ -494,8 +641,9 @@ func _finish(won: bool) -> void:
 		for letter: String in grades:
 			total += GRADES.size() - 1 - GRADES.find(letter)
 		rank = GRADES[GRADES.size() - 1 - roundi(float(total) / grades.size())]
-		if grades.all(func(letter: String) -> bool: return letter == "S"):
-			rank = "P"  # všetko S: perfektné hodnotenie
+		# Všetko S: perfektné hodnotenie; na rozcestí len po najťažšej ceste.
+		if grades.all(func(letter: String) -> bool: return letter == "S") and path_tier in ["", "hard"]:
+			rank = "P"
 		Campaign.complete_mission(scene_file_path, rank)
 	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank)
 

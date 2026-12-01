@@ -32,6 +32,9 @@ var _model: Node3D
 var _overlay := ShaderMaterial.new()
 var _light := OmniLight3D.new()
 var _tint := Color(1.0, 0.1, 0.65)
+var _config: Dictionary = {}
+## Animácia vlastného modelu (napr. pavúk); null = hlavný robot s kývaním v kóde.
+var _anim: AnimationPlayer = null
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -41,13 +44,17 @@ func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hin
 	height = config.get("height", 1.7)
 	var rgb: Array = config.get("tint", [1.0, 0.1, 0.65])
 	_tint = Color(rgb[0], rgb[1], rgb[2])
+	_config = config
 
 
 func _ready() -> void:
-	_model = ROBOT.instantiate()
-	_model.scale = Vector3.ONE * height / MODEL_HEIGHT
-	_model.position.y = height * 0.5
-	add_child(_model)
+	if _config.has("model"):
+		_add_custom_model()
+	else:
+		_model = ROBOT.instantiate()
+		_model.scale = Vector3.ONE * height / MODEL_HEIGHT
+		_model.position.y = height * 0.5
+		add_child(_model)
 	_overlay.shader = CORRUPTION
 	_overlay.set_shader_parameter("tint", _tint)
 	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
@@ -60,9 +67,41 @@ func _ready() -> void:
 	add_child(_light)
 	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas
 	var distance := _flat_distance() - REACH
-	_speed = maxf(distance, 0.5) / Settings.approach_time
+	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0))
 	_face_player()
 	_materialize()
+
+
+## Model z configu ("model"): zmenší sa na výšku `height`, nohy na zemi, "turn" ho otočí čelom k hráčovi.
+func _add_custom_model() -> void:
+	_model = Node3D.new()
+	add_child(_model)
+	var inner: Node3D = load(_config["model"]).instantiate()
+	_model.add_child(inner)
+	inner.rotation_degrees.y = float(_config.get("turn", 0.0))
+	var skin: StandardMaterial3D = null
+	if _config.has("texture"):  # GLB bez materiálu: pixelový atlas zvonka
+		skin = StandardMaterial3D.new()
+		skin.albedo_texture = load(_config["texture"])
+		skin.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var box := AABB()
+	var first := true
+	for mesh: MeshInstance3D in inner.find_children("*", "MeshInstance3D", true, false):
+		if skin != null:
+			mesh.material_override = skin
+		var bounds := (_model.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+		box = bounds if first else box.merge(bounds)
+		first = false
+	var factor := height / maxf(box.size.y, 0.001)
+	inner.scale = Vector3.ONE * factor
+	inner.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z) * factor
+	var players := inner.find_children("*", "AnimationPlayer", true, false)
+	var walk: String = _config.get("walk", "Walk")
+	if not players.is_empty() and (players[0] as AnimationPlayer).has_animation(walk):
+		_anim = players[0]
+		_anim.get_animation(walk).loop_mode = Animation.LOOP_LINEAR
+		_anim.speed_scale = float(_config.get("speed", 1.0))
+		_anim.play(walk)
 
 
 func head_position() -> Vector3:
@@ -162,6 +201,8 @@ func _process(delta: float) -> void:
 		return
 	global_position += to_player.normalized() * _speed * delta
 	_face_player()
+	if _anim != null:
+		return  # vlastný model kráča svojou animáciou
 	# Krok robota: kývanie zo strany na stranu a poskakovanie
 	var step := _time * 5.0
 	_model.rotation.z = sin(step) * 0.07

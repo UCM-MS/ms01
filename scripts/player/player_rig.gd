@@ -17,8 +17,13 @@ const LEFT_HOME := Vector3(-0.36, -0.33, -0.66)
 const LEFT_HIDDEN := Vector3(-0.42, -0.95, -0.5)
 const LANCE := preload("res://assets/vfx/energy_beams_fx/01_cyan_lance/01_cyan_lance.tscn")
 
+const MOUSE_SENSITIVITY := 0.0025
+const KEY_TURN := 1.8
+
 var is_walking := false
 var look_point: Variant = null
+## Voľné rozhliadanie myšou a šípkami (rozcestie); dráha a look_point sa vtedy neotáčajú.
+var free_look := false
 
 var _path: PackedVector3Array = []
 var _yaw := 0.0
@@ -133,7 +138,19 @@ func _walk(delta: float) -> void:
 			arrived.emit()
 
 
+func _input(event: InputEvent) -> void:
+	if free_look and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_yaw -= event.relative.x * MOUSE_SENSITIVITY
+		_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -1.3, 1.3)
+
+
 func _aim(delta: float) -> void:
+	if free_look:
+		_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
+		_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
+		rotation.y = _yaw
+		camera.rotation.x = _pitch
+		return
 	var dir := Vector3.ZERO
 	if look_point != null:
 		dir = (look_point as Vector3) - camera.global_position

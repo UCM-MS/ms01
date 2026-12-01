@@ -62,7 +62,15 @@ func build(data: Dictionary) -> void:
 		var room: Dictionary = data["rooms"][id]
 		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
 		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles))}
+	_build_geometry(data)
+	for prop: Dictionary in data.get("props", []):
+		_add_prop(prop)
+	if data.has("elevator"):
+		_add_door(data["elevator"])
 
+
+## Steny, podlahy a stropy z dlaždíc atlasu; KitBuilder ich nahrádza modulárnymi dielmi.
+func _build_geometry(_data: Dictionary) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_glass.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -77,10 +85,6 @@ func build(data: Dictionary) -> void:
 	add_child(mesh)
 	if _glass_count > 0:
 		_add_glass()
-	for prop: Dictionary in data.get("props", []):
-		_add_prop(prop)
-	if data.has("elevator"):
-		_add_door(data["elevator"])
 
 
 ## Posuvné dvere výťahu: dve krídla na hrane bunky "door", ktoré sa rozídu do stien.
@@ -145,10 +149,12 @@ func _tile_material(tile: int, color: Color) -> StandardMaterial3D:
 ## Rekvizita z PSX Industrial Props (pivot dole v strede, 1 jednotka = 1 m),
 ## zafarbená svetlom miestnosti, aby nesvietila bielo v tmavej miestnosti.
 func _add_prop(prop: Dictionary) -> void:
-	var node: Node3D = load(PROPS_DIR + prop["model"] + ".glb").instantiate()
-	add_child(node)
+	var model: String = prop["model"]  # meno z PSX Industrial Props alebo celá cesta res://
+	var node: Node3D = load(model if model.begins_with("res://") else PROPS_DIR + model + ".glb").instantiate()
 	node.position = to_world(prop["at"], prop.get("y", 0.0))  # "y" = výška, napr. monitor na stole
 	node.rotation_degrees.y = prop.get("rot", 0.0)
+	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
+	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
 	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
@@ -156,6 +162,8 @@ func _add_prop(prop: Dictionary) -> void:
 			if base is StandardMaterial3D:
 				var mat := base.duplicate() as StandardMaterial3D
 				mat.albedo_color *= light
+				mat.metallic = 0.0  # bez odrazov by kovové diely MegaKitu boli čierne
+				mat.metallic_texture = null
 				mesh.set_surface_override_material(i, mat)
 
 
