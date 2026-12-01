@@ -53,6 +53,8 @@ var _glass := SurfaceTool.new()
 var _glass_count := 0
 ## Loď, po ktorej trupe R-7 chodí ("ship"): trojuholníky jej meshov na hľadanie výšky trupu pod bodom.
 var _hull: Array = []
+## Vesmír za loďou (videá za oknami, planéty a čierne diery "sky"): level ich môže kresliť v plnom rozlíšení.
+var space_nodes: Array[Node3D] = []
 
 
 func build(data: Dictionary) -> void:
@@ -99,6 +101,7 @@ func _add_backdrop(config: Dictionary) -> void:
 	quad.position = to_world(config["at"], config.get("y", 0.0))
 	quad.rotation_degrees.y = config.get("rot", 0.0)
 	add_child(quad)
+	space_nodes.append(quad)
 
 
 ## Steny, podlahy a stropy z dlaždíc atlasu; KitBuilder ich nahrádza modulárnymi dielmi.
@@ -196,6 +199,7 @@ func _add_prop(prop: Dictionary) -> void:
 		node.add_child(glow)
 		glow.scale = Vector3.ONE / node.scale
 	if prop.get("sky", false):  # planéta alebo čierna diera ďaleko vo vesmíre: bez svetla miestnosti, s vlastnou animáciou
+		space_nodes.append(node)
 		for player: AnimationPlayer in (node.find_children("*", "AnimationPlayer", true, false) if prop.get("anim", true) else []):
 			var clip := player.get_animation_list()[0]
 			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
