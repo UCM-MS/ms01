@@ -1,0 +1,524 @@
+{
+	"title": "Sčítanie 1: Náraz",
+	"short_title": "Sčítanie 1 · Náraz",
+	"result_title": "NÁRAZ PREŽITÝ",
+	"par_time": 120,
+	"boot_line": "R-7 · záložný systém · cieľ: platforma k prechodovej komore",
+	"impact": [
+		"NÁRAZ! Do lode narazil meteorit.",
+		"Hlavné napájanie: chyba · loď ide na záložnom systéme.",
+		"Operátorka: R-7, v zbrojnici je meteorová pištoľ. Vezmi ju."
+	],
+	"alarm": {
+		"sirens": [
+			[
+				3.0,
+				8.0
+			],
+			[
+				3.5,
+				4.5
+			],
+			[
+				8.0,
+				2.5
+			],
+			[
+				11.5,
+				8.0
+			]
+		],
+		"y": 3.8,
+		"volume_db": -10.0
+	},
+	"exit_say": "Operátorka: Platforma ťa vyvezie k prechodovej komore. Ideš von na trup lode.",
+	"intro": [
+		{
+			"title": "Sčítanie 1: Náraz",
+			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo a húkajú sirény. Opravárske roboty blúdia po chodbách.\n\nV zbrojnici nájdeš novú zbraň: meteorovú pištoľ. Na meteority strieľaš pištoľou, na roboty kanónom; zbraň sa vymení sama podľa cieľa.\n\nZatiaľ: roboty = krátenie, meteority = porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"items": [
+				[
+					4,
+					8
+				],
+				"=",
+				[
+					1,
+					2
+				],
+				"  ",
+				[
+					2,
+					3
+				],
+				"<",
+				[
+					3,
+					4
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Metal",
+			"Platform_Metal2",
+			"Platform_3Plates",
+			"Platform_X"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallAstra_Straight",
+			"WallBand_Straight",
+			"WallBand_Straight_Broken"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"b": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			],
+			"kit": {
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_X"
+				]
+			}
+		},
+		"g": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallAstra_Straight_Divided"
+				],
+				"column": "Column_Hollow"
+			}
+		},
+		"e": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"v": {
+			"top": [
+				1.0,
+				0.8,
+				0.55
+			],
+			"bottom": [
+				0.4,
+				0.3,
+				0.2
+			]
+		}
+	},
+	"map": [
+		"##############",
+		"#####OOOXXOO##",
+		"#####ggggggg##",
+		"#####ggggggg##",
+		"#bbbbbb####e##",
+		"#bbbbbb####e##",
+		"###a#######e##",
+		"###a######eee#",
+		"#aaaaa####eee#",
+		"#aaaaa####eee#",
+		"#aaaaa#####vv#",
+		"###########vv#",
+		"##############"
+	],
+	"backdrop": [
+		{
+			"video": "res://assets/textures/space/black_hole.ogv",
+			"at": [
+				8.0,
+				-14.0
+			],
+			"y": 9.0,
+			"size": [
+				96.0,
+				54.0
+			]
+		},
+		{
+			"video": "res://assets/textures/space/dark_galaxy.ogv",
+			"at": [
+				-14.0,
+				2.0
+			],
+			"y": 8.0,
+			"size": [
+				64.0,
+				36.0
+			],
+			"rot": 90
+		},
+		{
+			"image": "res://assets/textures/space/nasa_hercules_a.png",
+			"at": [
+				30.0,
+				-6.0
+			],
+			"y": 9.0,
+			"size": [
+				64.0,
+				36.0
+			],
+			"rot": -60
+		}
+	],
+	"enemies": {
+		"opravar": {
+			"model": "res://assets/models/repair_robot/Robot.fbx",
+			"walk": "RobotArmature|Robot_Walking",
+			"height": 2.0,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.55,
+				0.1
+			]
+		},
+		"meteorit": {
+			"model": "res://assets/models/space_kit_kenney/meteor.glb",
+			"fly": true,
+			"height": 1.3,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.2,
+			"tint": [
+				1.0,
+				0.45,
+				0.15
+			]
+		},
+		"spoj": {
+			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
+			"repair": true,
+			"height": 1.4,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		},
+		"kabel": {
+			"model": "res://assets/models/lowpoly_station/SM_Cable_Spool.glb",
+			"repair": true,
+			"height": 1.0,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		},
+		"vedenie": {
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"repair": true,
+			"height": 2.6,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/megakit/Prop_Crate3.gltf",
+			"at": [
+				1.4,
+				5.5
+			],
+			"rot": 15
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Cable_1.gltf",
+			"at": [
+				9.5,
+				2.5
+			],
+			"rot": 90
+		}
+	],
+	"start": [
+		3.5,
+		10.6
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					3.5,
+					9.0
+				]
+			],
+			"look": [
+				3.5,
+				6.5
+			],
+			"say": "chodba posádky · opravárske roboty",
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							3.5,
+							6.3
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							2.6,
+							6.8
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.5,
+							5.8
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Zbrojnica je hneď na sever.",
+			"path": [
+				[
+					3.5,
+					7.0
+				],
+				[
+					3.5,
+					5.0
+				],
+				[
+					2.6,
+					5.0
+				]
+			],
+			"look": [
+				1.6,
+				4.6
+			],
+			"say": "zbrojnica",
+			"pickup": {
+				"at": [
+					1.6,
+					4.6
+				],
+				"say": "meteorová pištoľ získaná · na meteority sa zdvihne sama"
+			},
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							6.4,
+							4.6
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							6.4,
+							5.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							6.4,
+							4.4
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Galéria má dieru v trupe. Letia cez ňu úlomky meteoritu!",
+			"path": [
+				[
+					5.5,
+					5.0
+				],
+				[
+					5.5,
+					3.0
+				],
+				[
+					8.5,
+					3.2
+				]
+			],
+			"look": [
+				8.5,
+				1.0
+			],
+			"say": "galéria · diera v trupe",
+			"waves": [
+				[
+					{
+						"type": "meteorit",
+						"at": [
+							8.5,
+							-3.0
+						],
+						"y": 6.0
+					}
+				],
+				[
+					{
+						"type": "meteorit",
+						"at": [
+							8.0,
+							-3.0
+						],
+						"y": 7.0
+					},
+					{
+						"type": "opravar",
+						"at": [
+							5.6,
+							2.6
+						],
+						"delay": 2.0
+					}
+				],
+				[
+					{
+						"type": "meteorit",
+						"at": [
+							9.5,
+							-3.0
+						],
+						"y": 5.0
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							8.5,
+							-4.0
+						],
+						"delay": 3.0,
+						"y": 7.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Platforma je na juhu, za strojovňou.",
+			"path": [
+				[
+					11.5,
+					3.0
+				],
+				[
+					11.5,
+					8.0
+				]
+			],
+			"look": [
+				11.5,
+				5.0
+			],
+			"say": "strojovňa",
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							11.5,
+							4.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							11.5,
+							3.2
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		}
+	],
+	"exit": [
+		[
+			12.0,
+			9.6
+		]
+	],
+	"elevator": {
+		"door": [
+			11,
+			10
+		],
+		"width": 2,
+		"inside": [
+			12.0,
+			11.0
+		],
+		"look": [
+			12,
+			8
+		],
+		"say": "platforma · stúpa k prechodovej komore"
+	}
+}

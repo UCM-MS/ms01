@@ -133,3 +133,39 @@ assets/models/colonists/ (Character_30, Character_06, Character_29_Female, Chara
 
 assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
+
+assets/models/space_kit_quaternius/ (Rock_*, Rock_Large_*, Tree_Lava_*, Tree_Spikes_*, Plant_*, Grass_*, Bush_*)
+  Ultimate Space Kit (marec 2023) od Quaternius (https://quaternius.com/packs/ultimatespacekit.html). Licencia: CC0.
+  Úpravy: žiadne; iba vybrané diely prostredia (.gltf s vloženými dátami). Povrch planéty v sekciách 4 – 6.
+
+assets/models/space_kit_kenney/ (crater*, rock*, meteor*, terrain*)
+  Space Kit 2.0 od Kenney (https://kenney.nl/assets/space-kit). Licencia: CC0.
+  Úpravy: žiadne; iba vybrané diely terénu, krátery a skaly (.glb). Miesto havárie a povrch planéty v sekciách 4 – 6.
+
+assets/models/repair_robot/Robot.fbx
+  Animated Robot od Quaternius (https://quaternius.itch.io/lowpoly-robot). Licencia: CC0.
+  Úpravy: žiadne. Opravársky robot, nepriateľ sekcie 3 (zástupný, kým nevyberieme robota z balíka 16 robotov).
+
+assets/models/sci_fi_guns/ (Gun_Revolver.gltf, .bin, T_Guns_Batch2_BaseColor.png)
+  Sci-Fi Essentials Kit (Standard) od Quaternius (https://quaternius.com). Licencia: CC0.
+  Úpravy: odstránené odkazy na normal a ORM mapy, textúra zmenšená z 2048x2048 na 256x256. Meteorová pištoľ.
+
+assets/models/lowpoly_station/ (SM_Reactor_Core, SM_Fuse_Box, SM_Cable_Spool, SM_Power_Conduit)
+  Low Poly Sci-Fi Station v1.0 od skozy59 (zdroj: DOPLNIŤ). Licencia: zakazuje šíriť surové súbory
+  (v hre je použitie dovolené). Úpravy: žiadne. Centrálny reaktor a opravované diely v sekcii 3.
+
+assets/models/carrier/ (carrier.fbx, carrier_Albedo_blue.png, carrier_Emission.png)
+  Vesmírna loď carrier (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
+  Úpravy: textúry TGA prevedené na PNG a zmenšené na 512x512, ostatné mapy vynechané. Kolonizačná loď v sekcii 3.
+
+audio/sfx/siren.wav
+  SCIAlrm_Not A Drill (Wet) z balíka Glitch Noises od Vladislava Zharkova (https://vladislavzh.itch.io/glitch-noises).
+  Licencia: CC0. Úpravy: mono 22 050 Hz, stíšené o 12 dB. Siréna po náraze meteoritu.
+
+assets/textures/space/ (dark_galaxy, colorful_galaxy, galaxy_wave, rotating_black_hole, singularity .ogv)
+  Videá dark-galaxy, colorful-galaxy, giant-wave-in-galaxy, rotating-black-hole a heart-of-the-singularity
+  (1920x1080 mp4; autor, URL a licencia: DOPLNIŤ). Úpravy: prvých 20 s, 1024x576, prevedené na Ogg Theora bez zvuku.
+
+assets/textures/space/ (nasa_hercules_a, nasa_cepheus, nasa_black_hole_disk .png)
+  NASA (https://science.nasa.gov, tapety HerculesA, CepheusC_CepheusB_Spitzer, BH_accretion_disk_viz).
+  Licencia: voľné dielo NASA podľa pravidiel použitia médií NASA (uviesť NASA). Úpravy: zmenšené na 1024x576.

@@ -201,6 +201,9 @@ func _play(level: TutorialLevel) -> void:
 	var shot_stop := -1
 	var tested_choice := false
 	var tested_spider := false
+	var shot_outro := false
+	var tested_meteor := false
+	var tested_repair := false
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
 		if not level._choices.is_empty() and not tested_choice:
 			tested_choice = true
@@ -218,6 +221,14 @@ func _play(level: TutorialLevel) -> void:
 		if level._stop != shot_stop and level._wave >= 0:
 			shot_stop = level._stop
 			await _shot("04_stop_%d" % shot_stop)  # pohľad na každej zastávke (napr. okno do vesmíru)
+		if level.outro != null and not shot_outro and not level._riding and level._boss == null:
+			shot_outro = true
+			await _wait(1.6)
+			await _shot("15_victory")
+			if not level._reactor.is_empty():
+				await _wait(2.2)
+				await _shot("17_hole_sealed")  # záplaty cez dieru v trupe
+			continue
 		if level._riding and not shot_lift:
 			shot_lift = true
 			await _shot("09_lift_door")
@@ -254,7 +265,7 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong and not target is BossPart and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
+		if not tested_wrong and not target is BossPart and not target.is_repair() and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
@@ -275,6 +286,20 @@ func _play(level: TutorialLevel) -> void:
 				await _type(str(target.problem.question))
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
+			continue
+		if target.is_meteor() and not tested_meteor:
+			tested_meteor = true
+			await _wait(0.4)
+			_check(level.rig.meteor_mode and level.rig.meteor_arm.visible, "Na meteorit sa nezdvihla meteorová pištoľ")
+			await _shot("16_meteor_gun")
+		if target.is_repair() and not tested_repair and not Settings.assist:
+			tested_repair = true
+			await _shot("16_repair")
+			await _type(target.problem.solution())
+			await _key(KEY_ENTER)
+			await _wait(0.8)
+			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
+			await _shot("16_repaired")
 			continue
 		if target.height > 2.5 and not shot_heavy and not target is BossPart:
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0 					and not _other_close(level, target) and not level._finished:
@@ -306,11 +331,18 @@ func _play(level: TutorialLevel) -> void:
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
+	_check(level.outro != null and level.outro.camera.current, "Chýba animovaný koniec levelu")
 	_check(tested_ult, "UCM Blaster sa nenabil")
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
 		_check(tested_choice, "Rozcestie sa neotestovalo")
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
 		_check(tested_spider, "Pri strážcovi neprišiel pavúk")
+	if level._data.has("enemies") and level._data["enemies"].has("meteorit") and not Settings.assist:
+		_check(tested_meteor, "Neprišiel meteorit")
+	var reactor: Array = level._data["stops"].filter(func(s: Dictionary) -> bool: return s.has("reactor"))
+	if not reactor.is_empty():
+		_check(level._repaired == int(reactor[0]["reactor"]["count"]), "Reaktor sa neopravil")
+		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
 	if tested_boss:
 		_check(level._boss.health.dead(), "Strážca neumrel")
 		_check(shot_arm, "Strážca nestratil pravú ruku")

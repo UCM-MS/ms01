@@ -1,0 +1,419 @@
+{
+	"title": "Boss 3: Centrálny reaktor",
+	"short_title": "Boss 3 · Centrálny reaktor",
+	"result_title": "REAKTOR OPRAVENÝ",
+	"par_time": 170,
+	"boot_line": "R-7 · reaktorová hala · cieľ: opraviť centrálny reaktor",
+	"alarm": {
+		"sirens": [
+			[
+				4.5,
+				2.5
+			],
+			[
+				11.5,
+				2.5
+			],
+			[
+				4.5,
+				6.5
+			],
+			[
+				11.5,
+				6.5
+			],
+			[
+				7.5,
+				9.5
+			]
+		],
+		"y": 4.5,
+		"volume_db": -12.0
+	},
+	"intro": [
+		{
+			"title": "Boss 3: Centrálny reaktor",
+			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Oprav jeho diely jeden po druhom, kým reaktor nevydrží.\n\nCez dieru v trupe idú opravárske roboty (kanón) a letia meteority (meteorová pištoľ). Tab = ďalší cieľ. Keď opravíš všetky diely, diera sa zacelí.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"items": [
+				[
+					4,
+					8
+				],
+				"=",
+				[
+					1,
+					2
+				],
+				"  ",
+				[
+					2,
+					3
+				],
+				"<",
+				[
+					3,
+					4
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Metal",
+			"Platform_Metal2",
+			"Platform_3Plates",
+			"Platform_X"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallAstra_Straight",
+			"WallBand_Straight",
+			"WallBand_Straight_Broken"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"c": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"r": {
+			"top": [
+				0.6,
+				0.3,
+				0.25
+			],
+			"bottom": [
+				0.16,
+				0.05,
+				0.05
+			],
+			"wall_tiles": 2,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallBand_Straight_Broken"
+				],
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_X",
+					"Platform_3Plates"
+				]
+			}
+		}
+	},
+	"map": [
+		"################",
+		"#####XXXXXX#####",
+		"####rrrrrrrr####",
+		"####rrrrrrrr####",
+		"####rrrrrrrr####",
+		"####rrrrrrrr####",
+		"####rrrrrrrr####",
+		"#######c########",
+		"#######c########",
+		"#####aaaaa######",
+		"#####aaaaa######",
+		"################"
+	],
+	"backdrop": [
+		{
+			"video": "res://assets/textures/space/singularity.ogv",
+			"at": [
+				8.0,
+				-16.0
+			],
+			"y": 8.0,
+			"size": [
+				96.0,
+				54.0
+			]
+		},
+		{
+			"video": "res://assets/textures/space/dark_galaxy.ogv",
+			"at": [
+				-10.0,
+				0.0
+			],
+			"y": 10.0,
+			"size": [
+				64.0,
+				36.0
+			],
+			"rot": 60
+		},
+		{
+			"video": "res://assets/textures/space/colorful_galaxy.ogv",
+			"at": [
+				26.0,
+				0.0
+			],
+			"y": 10.0,
+			"size": [
+				64.0,
+				36.0
+			],
+			"rot": -60
+		}
+	],
+	"enemies": {
+		"opravar": {
+			"model": "res://assets/models/repair_robot/Robot.fbx",
+			"walk": "RobotArmature|Robot_Walking",
+			"height": 2.0,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.55,
+				0.1
+			]
+		},
+		"meteorit": {
+			"model": "res://assets/models/space_kit_kenney/meteor.glb",
+			"fly": true,
+			"height": 1.3,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.2,
+			"tint": [
+				1.0,
+				0.45,
+				0.15
+			]
+		},
+		"spoj": {
+			"model": "res://assets/models/lowpoly_station/SM_Fuse_Box.glb",
+			"repair": true,
+			"height": 1.4,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		},
+		"kabel": {
+			"model": "res://assets/models/lowpoly_station/SM_Cable_Spool.glb",
+			"repair": true,
+			"height": 1.0,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		},
+		"vedenie": {
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"repair": true,
+			"height": 2.6,
+			"level": 1,
+			"kind": "compare",
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/lowpoly_station/SM_Reactor_Core.glb",
+			"at": [
+				8.0,
+				3.6
+			],
+			"scale": 2.2
+		}
+	],
+	"start": [
+		7.5,
+		10.6
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					7.5,
+					9.4
+				]
+			],
+			"look": [
+				7.5,
+				7.5
+			],
+			"say": "predsieň reaktora",
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							7.4
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							7.0
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							7.6,
+							6.4
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Reaktor je za dverami. Drž sa, ide to o celú loď.",
+			"path": [
+				[
+					7.5,
+					8.0
+				],
+				[
+					8.0,
+					6.4
+				]
+			],
+			"look": [
+				8.0,
+				3.6
+			],
+			"say": "CENTRÁLNY REAKTOR · oprav diely, roboty a meteority idú cez dieru",
+			"waves": [],
+			"reactor": {
+				"count": 6,
+				"every": 6.0,
+				"first": 4.0,
+				"max": 3,
+				"repairs": [
+					{
+						"type": "spoj",
+						"at": [
+							6.7,
+							4.4
+						],
+						"say": "reaktor · oprav ľavý spoj"
+					},
+					{
+						"type": "kabel",
+						"at": [
+							9.3,
+							4.4
+						],
+						"say": "reaktor · oprav pravý kábel"
+					},
+					{
+						"type": "vedenie",
+						"at": [
+							6.2,
+							3.2
+						],
+						"say": "reaktor · oprav ľavé vedenie"
+					},
+					{
+						"type": "vedenie",
+						"at": [
+							9.8,
+							3.2
+						],
+						"say": "reaktor · oprav pravé vedenie"
+					},
+					{
+						"type": "spoj",
+						"at": [
+							7.4,
+							5.0
+						],
+						"say": "reaktor · oprav predný spoj"
+					},
+					{
+						"type": "kabel",
+						"at": [
+							8.7,
+							5.0
+						],
+						"say": "reaktor · posledný kábel!"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							5.5,
+							2.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							10.5,
+							2.4
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							5.0,
+							-4.0
+						],
+						"y": 7.0
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							11.0,
+							-4.0
+						],
+						"y": 6.0
+					}
+				],
+				"hole": {
+					"at": [
+						8.0,
+						2.0
+					],
+					"y": 5.0,
+					"size": [
+						24.0,
+						10.0
+					]
+				},
+				"win_say": "Operátorka: Reaktor beží! Záplaty zatvárajú dieru v trupe."
+			}
+		}
+	]
+}

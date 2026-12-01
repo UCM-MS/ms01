@@ -20,7 +20,7 @@ Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základ
 |---|---|---|---|
 | 1 | Základy | loď · hangár | čo je zlomok, krátenie |
 | 2 | Porovnávanie | loď · kryopaluba | porovnávanie |
-| 3 | Sčítanie | loď · lodná kaplnka | sčítanie zlomkov |
+| 3 | Sčítanie | loď · náraz meteoritu, trup, reaktor | sčítanie zlomkov |
 | 4 | Odčítanie | planéta · vrak lode | odčítanie zlomkov |
 | 5 | Násobenie | planéta · povrch | násobenie zlomkov |
 | 6 | Delenie | planéta · jadro OPTIMUM | delenie zlomkov, finále |
@@ -132,19 +132,26 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   nabíjanie strážcu nemajú odpočet, na odpoveď je neobmedzený čas. Čas sa vtedy neznámkuje
   a hodnotenie P sa nedá získať.
 
-## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán
+## Sekcia 3 – Sčítanie (loď po náraze meteoritu)
 
-- **Miesto:** lodná kaplnka – tichá miestnosť pre posádku s farebnými vitrážami a oknom do
-  vesmíru. OPTIMUM z nej spravila navigačné centrum.
-- **Učivo:** sčítanie zlomkov s rovnakým aj rôznym menovateľom.
-- **Level:** nový typ nepriateľa **dvojitá jednotka** – nesie dva zlomky, ktoré treba sčítať.
-- **Rozcestie (trojitá križovatka):** tri chodby – ľavá, pravá a stredná. Hráč sa môže otočiť
-  a vybrať; na boku je veľké sklenené okno s vesmírom a novou planétou. Všetky vedú do kaplnky.
-- **Boss – Navigátor:** v každej fáze ukáže zlomky s rôznym menovateľom; hráč napíše spoločný
-  menovateľ a potom výsledok. **Časť kľúča 3/6.**
-- **Cutscéna – Havária:** porazený Navigátor rozbije navigačný systém. Loď stratí kurz a padá
-  na planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
-  (Obrázky: loď z `spacestations`, planéta z `cozy-space-backdrops`.)
+- **Učivo:** sčítanie zlomkov. **Zatiaľ zástupné príklady:** roboty majú krátenie, meteority
+  a opravované diely porovnávanie alebo krátenie (sčítanie príde neskôr).
+- **Nové:** **meteorová pištoľ** – na meteority strieľa pištoľ, na roboty kanón; zbraň sa
+  vymení sama podľa cieľa. **Opravársky robot** (Quaternius Animated Robot, zástupný model).
+  **Pokazené diely** (spoj, kábel, vedenie) iskria a správna odpoveď ich opraví namiesto výbuchu.
+- **1 · Náraz:** level začne otrasom: do lode narazil meteorit. Svieti len tmavé červené núdzové
+  svetlo, točia sa majáky a ticho húka siréna, loď ide na záložnom systéme. R-7 si v zbrojnici
+  vezme meteorovú pištoľ, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
+  a platforma ho vyvezie k prechodovej komore.
+- **2 · Trup lode:** R-7 je vonku na trupe, okolo vesmír s čiernou dierou, galaxiami a
+  obrázkami NASA, pod ním kolonizačná loď. Opravuje spoje a káble, strieľa meteority a roboty.
+  Na konci ho kamera obletí.
+- **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore. R-7 opraví 6 dielov
+  reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
+  pred reaktorom nabije batériu. Keď je reaktor opravený, tri kovové záplaty zacelia dieru
+  (animovaný koniec). **Časť kľúča 3/6.**
+- **Cutscéna – Havária (plán):** oprava trvala dlho a loď medzitým stratila kurz. Padá na
+  planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
 
 ## Sekcia 4 – Odčítanie (planéta, vrak lode) · plán
 
