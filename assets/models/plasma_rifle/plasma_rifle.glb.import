@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://1u5cyqjsd46l"
-path="res://.godot/imported/Gun_Revolver.gltf-64259d31a525ecc1cdff988370ecfc92.scn"
+uid="uid://bdav3l2oijy0g"
+path="res://.godot/imported/plasma_rifle.glb-a8ecdb8ea134f0652bfa604998ac1ba2.scn"
 
 [deps]
 
-source_file="res://assets/models/sci_fi_guns/Gun_Revolver.gltf"
-dest_files=["res://.godot/imported/Gun_Revolver.gltf-64259d31a525ecc1cdff988370ecfc92.scn"]
+source_file="res://assets/models/plasma_rifle/plasma_rifle.glb"
+dest_files=["res://.godot/imported/plasma_rifle.glb-a8ecdb8ea134f0652bfa604998ac1ba2.scn"]
 
 [params]
 

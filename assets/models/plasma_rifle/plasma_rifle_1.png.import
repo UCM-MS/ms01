@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3wyqgvpnjsx7"
-path="res://.godot/imported/carrier_Albedo_blue.png-770d14ef809dd58a6be3121f53578225.ctex"
+uid="uid://bojtww47h58cb"
+path="res://.godot/imported/plasma_rifle_1.png-f997b36752782433dc380a86c171fe5e.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "5c019576460a1cfdf204b8344ed30454"
 }
 
 [deps]
 
-source_file="res://assets/models/carrier/carrier_Albedo_blue.png"
-dest_files=["res://.godot/imported/carrier_Albedo_blue.png-770d14ef809dd58a6be3121f53578225.ctex"]
+source_file="res://assets/models/plasma_rifle/plasma_rifle_1.png"
+dest_files=["res://.godot/imported/plasma_rifle_1.png-f997b36752782433dc380a86c171fe5e.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

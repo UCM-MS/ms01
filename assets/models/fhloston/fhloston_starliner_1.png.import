@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dr11armxk7dpy"
-path="res://.godot/imported/carrier_Emission.png-4b74f5d84d41b437082b3fa0a0606933.ctex"
+uid="uid://cyu0pu01dfvc3"
+path="res://.godot/imported/fhloston_starliner_1.png-cfddaa8306c3447da916086f8d3fd3e7.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "cf231a005776ed738995180d7c4fd568"
 }
 
 [deps]
 
-source_file="res://assets/models/carrier/carrier_Emission.png"
-dest_files=["res://.godot/imported/carrier_Emission.png-4b74f5d84d41b437082b3fa0a0606933.ctex"]
+source_file="res://assets/models/fhloston/fhloston_starliner_1.png"
+dest_files=["res://.godot/imported/fhloston_starliner_1.png-cfddaa8306c3447da916086f8d3fd3e7.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
