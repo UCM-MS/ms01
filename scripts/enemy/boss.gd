@@ -16,13 +16,16 @@ const BURST := preload("res://scripts/fx/glitch_burst.gd")
 const TINT := Color(1.0, 0.2, 0.1)
 ## Modely mechov: "height" = surová výška modelu (stojí na y = 0; 0 = zmerať), "idle" = klip v pokoji.
 ## Mech stojí čelom k hráčovi, takže "ľavá ruka" (kláves A) je jeho pravá: tá na ľavej strane obrazovky.
+## "shoulders" = kosti, ktoré zmiznú so zničenou rukou; "aim": false = zbraň už mieri dopredu, nedvíha sa;
+## "names" = vlastné mená častí na štítkoch.
 const MODELS := {
 	"mech_type3": {"scene": "res://assets/models/mech_type3/mech_type3.glb", "height": 14.0, "idle": "Idle",
 		"hands": {&"left": "Hand.R", &"right": "Hand.L", &"torso": "MechTorso"},
-		"shoulders": {&"left": "ShoulderJoint.R", &"right": "ShoulderJoint.L"}},
-	"frame_heavy": {"scene": "res://assets/models/liftline/frame_heavy.glb", "height": 0.0, "idle": "idle",
-		"hands": {&"left": "RightHand", &"right": "LeftHand", &"torso": "Chest"},
-		"shoulders": {&"left": "RightArm", &"right": "LeftArm"}},
+		"shoulders": {&"left": ["ShoulderJoint.R"], &"right": ["ShoulderJoint.L"]}},
+	"iso_mech": {"scene": "res://assets/models/iso_mech/iso_mech.tscn", "height": 0.0, "idle": "idle", "aim": false,
+		"names": {&"left": "ĽAVÉ DELÁ", &"right": "PRAVÉ DELÁ"},
+		"hands": {&"left": "ShotgunTop_R", &"right": "ShotgunTop_L", &"torso": "Top_M"},
+		"shoulders": {&"left": ["ShotgunTop_R", "ShotgunBot_R"], &"right": ["ShotgunTop_L", "ShotgunBot_L"]}},
 }
 const LUNGE := 0.8
 ## Smrť: najprv elektrické zášklby, potom výbuch, až potom výsledky.
@@ -126,13 +129,19 @@ func on_part_hit(part: BossPart, big: bool) -> void:
 		part_changed.emit(part)
 		return
 	# Ruka padla: zmizne celá vetva kostí a trup stratí N životov.
-	_hider.hidden.append(_skeleton.find_bone(_kind["shoulders"][part.part]))
+	for bone: String in _kind["shoulders"][part.part]:
+		_hider.hidden.append(_skeleton.find_bone(bone))
 	_burst(part.body_position(), true)
 	part.finish()
 	part_destroyed.emit(part)
 	part_changed.emit(parts[&"torso"])
 	if parry != null and parry_arm == part.part:
 		_end_parry(true)
+
+
+## Mená častí na štítkoch, ak model nemá ruky (napr. delá); inak BossPart.NAMES.
+func part_names() -> Dictionary:
+	return _kind.get("names", {})
 
 
 func chest_position() -> Vector3:
@@ -157,8 +166,8 @@ func _attack() -> void:
 			return
 		arms.append(&"torso")  # bez rúk nabíja z hrude
 	parry_arm = arms[_rng.randi() % arms.size()]
-	if parry_arm != &"torso":
-		_hider.aim_bone = _skeleton.find_bone(_kind["shoulders"][parry_arm])
+	if parry_arm != &"torso" and _kind.get("aim", true):
+		_hider.aim_bone = _skeleton.find_bone(_kind["shoulders"][parry_arm][0])
 		_set_aim(1.0, 0.35)
 	parry = _make_part(&"parry", _problem(_parry_level), _anchors[parry_arm])
 	parry.deadline = Settings.approach_time / 3.0

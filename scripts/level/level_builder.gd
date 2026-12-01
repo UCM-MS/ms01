@@ -10,6 +10,7 @@ const ATLAS := 4
 const UV_INSET := 0.6 / 256.0
 const PROPS_DIR := "res://assets/models/psx_industrial/"
 const GLASS: Texture2D = preload("res://assets/textures/window_glass.png")
+const BACKDROP: Shader = preload("res://assets/shaders/backdrop.gdshader")
 
 const FLOOR := 0
 const GRATE := 1
@@ -67,6 +68,28 @@ func build(data: Dictionary) -> void:
 		_add_prop(prop)
 	if data.has("elevator"):
 		_add_door(data["elevator"])
+	if data.has("backdrop"):
+		_add_backdrop(data["backdrop"])
+
+
+## Obrovské video za oknom: plocha ďaleko vonku otočená k lodi (+Z), video hrá v slučke.
+func _add_backdrop(config: Dictionary) -> void:
+	var player := VideoStreamPlayer.new()
+	player.stream = load(config["video"])
+	player.loop = true
+	player.autoplay = true
+	player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
+	add_child(player)
+	var material := ShaderMaterial.new()
+	material.shader = BACKDROP
+	material.set_shader_parameter("video", player.get_video_texture())
+	var quad := MeshInstance3D.new()
+	quad.mesh = QuadMesh.new()
+	quad.mesh.size = Vector2(config["size"][0], config["size"][1])
+	quad.material_override = material
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	quad.position = to_world(config["at"], config.get("y", 0.0))
+	add_child(quad)
 
 
 ## Steny, podlahy a stropy z dlaždíc atlasu; KitBuilder ich nahrádza modulárnymi dielmi.

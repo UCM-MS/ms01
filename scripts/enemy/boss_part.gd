@@ -50,4 +50,4 @@ func label() -> String:
 		return ("PRERUŠ NABÍJANIE · %d s" if boss.charge else "ODRAZ · %d s") % ceili(deadline)
 	var hp: int = boss.health.get(part)
 	var full: int = boss.health.per_part * (3 if part == &"torso" else 1)
-	return "%s %s%s" % [NAMES[part], "●".repeat(hp), "○".repeat(full - hp)]
+	return "%s %s%s" % [boss.part_names().get(part, NAMES[part]), "●".repeat(hp), "○".repeat(full - hp)]

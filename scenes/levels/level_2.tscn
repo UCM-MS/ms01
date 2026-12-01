@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/level/kit_builder.gd" id="3_builder"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_rig.tscn" id="4_rig"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
-[ext_resource type="Texture2D" path="res://assets/textures/space/observation_deck.png" id="6_space"]
+[ext_resource type="Texture2D" path="res://assets/textures/space/starfield_4k.png" id="6_space"]
 
 [sub_resource type="ShaderMaterial" id="pixel_material"]
 shader = ExtResource("2_pixel")
@@ -23,7 +23,6 @@ sky_material = SubResource("space_material")
 background_mode = 2
 sky = SubResource("space_sky")
 reflected_light_source = 1
-sky_rotation = Vector3(0, 3.14159, 0)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.45
