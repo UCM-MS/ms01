@@ -131,7 +131,7 @@ func _ready() -> void:
 	Audio.music("level")
 	_base_fov = rig.camera.fov
 	_setup_space()
-	if _data.has("alarm"):
+	if _data.has("alarm") and not _data.has("impact"):  # po náraze sa siréna zapne až v _begin
 		_start_alarm(_data["alarm"])
 	if _data.has("suction"):
 		_start_suction(_data["suction"])
@@ -183,9 +183,13 @@ func save_checkpoint() -> void:
 
 
 func _begin() -> void:
+	if _data.has("impact") and _stop < 0:  # z kontrolného bodu bez úvodného záberu
+		await _impact_scene()
 	stats.start()
 	if Campaign.god_mode:
 		_set_ult_charge(ULT_STREAK)
+	if _data.has("alarm") and _siren == null:
+		_start_alarm(_data["alarm"])
 	if _data.has("impact"):
 		await _impact(_data["impact"])
 	hud.log_line(_data.get("boot_line", "systém spustený"))
@@ -193,6 +197,22 @@ func _begin() -> void:
 
 
 # ---------------------------------------------------------------- Sekcia 3: náraz, siréna, zbraň
+
+## Záber zvonka pred levelom: meteorit narazí do lode (ImpactScene), potom späť do hlavy R-7.
+func _impact_scene() -> void:
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 1)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fade)
+	var scene := ImpactScene.new()
+	builder.add_child(scene)
+	await scene.play(fade, func(line: String) -> void: hud.log_line(line, Color(1.0, 0.4, 0.35)))
+	scene.queue_free()
+	rig.camera.current = true
+	await create_tween().tween_property(fade, "color:a", 0.0, 0.4).finished
+	fade.queue_free()
+
 
 ## Náraz meteoritu na začiatku levelu: otras, výbuch, glitch obrazu a hlášky lode.
 func _impact(lines: Array) -> void:
@@ -283,8 +303,7 @@ func _start_suction(config: Dictionary) -> void:
 
 ## Plazmová puška leží na zemi a pomaly sa točí, kým ju R-7 nezdvihne.
 func _place_gun(config: Dictionary) -> void:
-	_gun_pickup = PlayerRig.METEOR_GUN.instantiate()
-	_gun_pickup.scale = Vector3.ONE * 0.3
+	_gun_pickup = PlayerRig.make_meteor_gun(0.9)
 	_gun_pickup.position = builder.to_world(config["at"], 1.0)
 	builder.add_child(_gun_pickup)
 	var light := OmniLight3D.new()
