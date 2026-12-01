@@ -188,6 +188,13 @@ func _add_prop(prop: Dictionary) -> void:
 	node.rotation_degrees.x = prop.get("tilt", 0.0)  # napr. disk čiernej diery natočený k hráčovi
 	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
 	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
+	if prop.has("light"):  # žiariace jadro (reaktor): farebné svetlo v strede modelu
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(prop["light"][0], prop["light"][1], prop["light"][2])
+		glow.light_energy = 3.0
+		glow.omni_range = cell_size * 4.0
+		node.add_child(glow)
+		glow.scale = Vector3.ONE / node.scale
 	if prop.get("sky", false):  # planéta alebo čierna diera ďaleko vo vesmíre: bez svetla miestnosti, s vlastnou animáciou
 		for player: AnimationPlayer in (node.find_children("*", "AnimationPlayer", true, false) if prop.get("anim", true) else []):
 			var clip := player.get_animation_list()[0]

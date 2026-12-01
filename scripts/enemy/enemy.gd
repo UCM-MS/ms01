@@ -92,6 +92,9 @@ func _add_custom_model() -> void:
 	add_child(_model)
 	var inner: Node3D = load(_config["model"]).instantiate()
 	_inner = inner
+	if "cables" in inner:  # diera v trupe alebo uzol: toľko káblov, koľko príkladov
+		inner.cables = hits_left
+		inner.hole = _config.get("hole", true)
 	_model.add_child(inner)
 	inner.rotation_degrees.y = float(_config.get("turn", 0.0))
 	var skin: StandardMaterial3D = null

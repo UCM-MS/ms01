@@ -12,7 +12,12 @@ const PETALS := 11
 const DROOP := 10.0
 ## Medzera medzi pretrhnutými koncami (na každej strane), zhora ju vidno ako na náčrte.
 const GAP := 0.12
-const COLORS := [Color(0.13, 0.7, 0.3), Color(0.55, 0.0, 0.1), Color(0.25, 0.3, 0.8), Color(0.2, 0.2, 0.22)]  # zelený, červený, modrý, čierny (svetlejší, nech ho vidno v diere)
+const COLORS := [Color(0.13, 0.7, 0.3), Color(0.55, 0.0, 0.1), Color(0.25, 0.3, 0.8), Color(0.2, 0.2, 0.22), Color(0.85, 0.7, 0.1)]  # zelený, červený, modrý, čierny (svetlejší, nech ho vidno v diere), žltý
+
+## Počet káblov (= príkladov, "hits" opravy); nastaví sa pred pridaním do scény.
+var cables := CABLES
+## false = uzol štítu alebo strana reaktora: káble vedú cez kovovú skriňu, nie cez dieru v trupe.
+var hole := true
 
 ## Pravé a ľavé konce každého kábla (otáčajú sa pri spojení), svetielko spoja a kontrolka.
 var _ends: Array = []
@@ -29,15 +34,18 @@ var _green := _glow(Color(0.25, 1.0, 0.45))
 
 
 func _ready() -> void:
-	_build_hole()
-	for i in CABLES:
+	if hole:
+		_build_hole()
+		_build_air()
+	else:
+		_build_box()
+	for i in cables:
 		_build_cable(i)
-	_build_air()
 
 
 ## Spojí ďalší kábel (volá Enemy po každej správnej odpovedi).
 func fix_next() -> void:
-	if _fixed >= CABLES:
+	if _fixed >= cables:
 		return
 	var i := _fixed
 	_fixed += 1
@@ -47,12 +55,12 @@ func fix_next() -> void:
 	tween.tween_callback(func() -> void: _joints[i].visible = true)
 	_leds[i].material_override = _green
 	_air.amount = maxi(4, int(_air.amount * 0.6))
-	if _fixed == CABLES:
+	if _fixed == cables:
 		_air.emitting = false  # všetky káble spojené: diera je pod kontrolou
 
 
 func parts_left() -> int:
-	return CABLES - _fixed
+	return cables - _fixed
 
 
 func _build_hole() -> void:
@@ -74,7 +82,7 @@ func _build_hole() -> void:
 
 
 func _build_cable(i: int) -> void:
-	var z := -RADIUS * 0.6 + RADIUS * 1.2 * i / (CABLES - 1)
+	var z := -RADIUS * 0.6 + RADIUS * 1.2 * i / maxf(cables - 1, 1)
 	var half := sqrt(RADIUS * RADIUS - z * z) * 0.95  # od okraja do stredu otvoru
 	var color: Color = COLORS[i % COLORS.size()]
 	var pair: Array[Node3D] = []
@@ -98,6 +106,14 @@ func _build_cable(i: int) -> void:
 	joint.visible = false
 	_joints.append(joint)
 	_leds.append(_box(Vector3(0.07, 0.05, 0.07), Vector3(half + 0.32, 0.06, z), _red))
+
+
+## Otvorená skriňa uzla: tmavé dno, kovové bočnice a dve svorkovnice, z ktorých vedú pretrhnuté káble.
+func _build_box() -> void:
+	_box(Vector3(RADIUS * 2.3, 0.04, RADIUS * 1.9), Vector3(0, 0.0, 0), _void)
+	for side: int in [-1, 1]:
+		_box(Vector3(RADIUS * 2.5, 0.3, 0.08), Vector3(0, 0.12, side * RADIUS * 0.98), _metal)
+		_box(Vector3(0.2, 0.22, RADIUS * 1.6), Vector3(side * RADIUS * 1.08, 0.1, 0), _scorch)
 
 
 ## Vzduch uniká z otvoru von do vesmíru (biele obláčiky), kým nie sú spojené všetky káble.

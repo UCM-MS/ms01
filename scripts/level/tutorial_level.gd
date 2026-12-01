@@ -26,6 +26,8 @@ const BINARY_LINES := ["one zero one", "zero one one zero", "one zero one ... to
 ## Kontrolný bod pri strážcovi: "Skúsiť znova" po prehre v súboji začne od zastávky so strážcom.
 ## Drží sa len v pamäti hry, kľúč je level_path, hodnota index zastávky.
 static var _resume := {}
+## Cesta zvolená na rozcestí pred kontrolným bodom (kľúč level_path, hodnota index cesty), aby ju "Skúsiť znova" vložilo späť.
+static var _resume_path := {}
 
 var stats := RunStats.new()
 var target: Enemy = null
@@ -55,6 +57,9 @@ var _aimed := -1
 var _choice_since := 0
 var path_tier := ""
 var _par_time := 60.0
+var _path_index := -1
+## Posledná zastávka s kontrolným bodom ("checkpoint" v zastávke alebo v jej oprave); -1 = žiadna.
+var _checkpoint := -1
 ## Pavúky počas súboja so strážcom (config "spiders").
 var _spider_timer: Timer = null
 ## Animovaný koniec levelu (kamera zvonka); null, kým sa nezačne.
@@ -94,11 +99,18 @@ func _ready() -> void:
 	_par_time = float(_data.get("par_time", 60))
 	builder.build(_data)
 	var resume: int = _resume.get(level_path, 0)
+	var resume_path: int = _resume_path.get(level_path, -1)
 	_resume.clear()
+	_resume_path.clear()
+	if resume_path >= 0:  # kontrolný bod za rozcestím: zvolená cesta sa vloží späť
+		var fork := _stops.find_custom(func(s: Dictionary) -> bool: return s.has("choice"))
+		if fork >= 0 and fork < resume:
+			_insert_path(fork, resume_path)
 	_stop = resume - 1  # _next_stop pôjde rovno na zastávku kontrolného bodu
 	rig.global_position = builder.to_world(_data["start"] if resume == 0 else _stops[resume - 1]["path"][-1])
 	rig.face(builder.to_world(_stops[resume]["look"], 1.6))
 	rig.arrived.connect(_on_arrived)
+	_total = 0  # aj so zastávkami cesty vloženými pri návrate na kontrolný bod
 	for stop: Dictionary in _stops:
 		_total += _count(stop)
 
@@ -108,8 +120,7 @@ func _ready() -> void:
 	hud.ult_requested.connect(_fire_ult)
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void:
-		if _boss != null or _reactor.get("checkpoint", false):
-			_resume[level_path] = _stop
+		save_checkpoint()
 		Settings.go_to(scene_file_path))
 	hud.menu_pressed.connect(func() -> void: Settings.go_to(MENU_SCENE))
 	hud.continue_pressed.connect(func() -> void: Settings.go_to(Campaign.HOMEBASE))
@@ -130,6 +141,13 @@ func _ready() -> void:
 			_place_gun(stop["pickup"])
 		if stop.has("circuit"):
 			_place_hole(stop)
+		for choice: Dictionary in stop.get("choice", []):
+			for branch: Dictionary in choice["stops"]:
+				if branch.has("circuit"):
+					_place_hole(branch)
+	for stop: Dictionary in _stops.slice(0, resume):  # štít nahodený pred kontrolným bodom
+		if stop.get("circuit", {}).has("seal"):
+			_seal(stop["circuit"]["seal"], 0.0)
 
 
 ## Diery v trupe sú na lodi od začiatku levelu; pri oprave ich nahradí opravovaný diel na tom istom mieste.
@@ -137,6 +155,9 @@ func _place_hole(stop: Dictionary) -> void:
 	var spot: Dictionary = stop["circuit"]["repairs"][0]
 	var config: Dictionary = _data["enemies"][spot["type"]]
 	var hole: Node3D = load(config["model"]).instantiate()
+	if "cables" in hole:  # pred pridaním do scény: _ready podľa toho postaví káble
+		hole.cables = int(spot.get("hits", HullBreach.CABLES))
+		hole.hole = config.get("hole", true)
 	enemies_root.add_child(hole)
 	var size := float(config.get("scale", 1.0))
 	hole.scale = Vector3.ONE * size
@@ -149,6 +170,16 @@ func _place_hole(stop: Dictionary) -> void:
 	hole.look_at(stand, Vector3.UP, true)
 	hole.rotate_object_local(Vector3.UP, deg_to_rad(float(config.get("turn", 0.0))))  # káble vedú k R-7, zhora sú zvislé
 	_holes[stop["circuit"]] = hole
+
+
+## "Skúsiť znova": level začne od zastávky strážcu alebo posledného kontrolného bodu, so zvolenou cestou.
+func save_checkpoint() -> void:
+	if _boss != null:
+		_resume[level_path] = _stop
+	elif _checkpoint >= 0:
+		_resume[level_path] = _checkpoint
+	if _resume.has(level_path) and _path_index >= 0:
+		_resume_path[level_path] = _path_index
 
 
 func _begin() -> void:
@@ -330,11 +361,17 @@ func _start_choice(choices: Array) -> void:
 	var boards: Array = []
 	for choice: Dictionary in choices:
 		var enemies := 0
+		var holes := 0
 		for stop: Dictionary in choice["stops"]:
 			enemies += _count(stop)
+			holes += 1 if stop.has("circuit") else 0
 		var stops: int = choice["stops"].size()
-		boards.append({"point": builder.to_world(choice["sign"], 1.6), "title": choice["title"],
-			"info": "%d %s · %d robotov" % [stops, "zastávka" if stops == 1 else "zastávky", enemies]})
+		var info := "%d %s" % [stops, "zastávka" if stops == 1 else ("zastávky" if stops < 5 else "zastávok")]
+		if enemies > 0:
+			info += " · %d robotov" % enemies
+		if holes > 0:
+			info += " · %d %s v trupe" % [holes, "diera" if holes == 1 else ("diery" if holes < 5 else "dier")]
+		boards.append({"point": builder.to_world(choice["sign"], 1.6), "title": choice["title"], "info": info})
 	hud.show_paths(boards)
 	hud.log_line(_stops[_stop].get("choice_say", "rozcestie · rozhliadni sa myšou a klikni na cestu"), Color(1.0, 0.85, 0.4))
 	# Najprv sa R-7 otočí k oknu (look zastávky), až potom sa uvoľní pohľad.
@@ -373,7 +410,19 @@ func _input(event: InputEvent) -> void:
 		choose_path(_aimed)
 
 
-## Vloží zastávky zvolenej cesty za rozcestie; každá cesta má vlastný časový limit.
+## Vloží zastávky cesty `index` za rozcestie `fork`; každá cesta má vlastný časový limit.
+func _insert_path(fork: int, index: int) -> void:
+	var choice: Dictionary = _stops[fork]["choice"][index]
+	_path_index = index
+	path_tier = choice.get("tier", "")
+	_par_time = float(choice.get("par_time", _par_time))
+	var at := fork + 1
+	for stop: Dictionary in choice["stops"]:
+		_stops.insert(at, stop)
+		_total += _count(stop)
+		at += 1
+
+
 func choose_path(index: int) -> void:
 	var choice: Dictionary = _choices[index]
 	_choices = []
@@ -383,13 +432,7 @@ func choose_path(index: int) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.hide_paths()
 	Audio.sfx("ui_select")
-	path_tier = choice.get("tier", "")
-	_par_time = float(choice.get("par_time", _par_time))
-	var at := _stop + 1
-	for stop: Dictionary in choice["stops"]:
-		_stops.insert(at, stop)
-		_total += _count(stop)
-		at += 1
+	_insert_path(_stop, index)
 	_update_objective()
 	hud.log_line(choice.get("say", "cesta zvolená"))
 	Audio.sfx("voice")
@@ -528,6 +571,11 @@ func _on_arrived() -> void:
 	if stop.get("open_door", false):
 		Audio.sfx("door", 0.85)
 		builder.set_door_open(false)  # dvere sa za hráčom zavrú
+	var repair: Dictionary = stop.get("reactor", stop.get("circuit", {}))
+	if stop.get("checkpoint", false) or repair.get("checkpoint", false):
+		_checkpoint = _stop
+		if repair.is_empty():
+			hud.log_line("kontrolný bod uložený", Color(0.4, 0.9, 1.0))
 	if stop.has("pickup"):
 		await _pick_up_gun(stop["pickup"])
 	if stop.has("boss"):
@@ -783,10 +831,13 @@ func _on_reactor_repaired() -> void:
 		hud.log_line(_reactor["win_say"])
 		Audio.sfx("voice")
 	if not _reactor.has("hole"):  # obvod: pohľad späť, ďalej po trupe
+		if _reactor.has("seal"):  # štíty nahodené: diera v trupe sa zacelí, ďalej len roboty
+			_seal(_reactor["seal"], 2.4)
+		if not _reactor.get("timed", false):  # oprava diery nemá časový limit, do známky sa nepočíta (boss áno)
+			stats.skip(Time.get_ticks_msec() - _circuit_since)
 		_reactor = {}
 		_circuits_done += 1
 		_set_top_view(false)
-		stats.skip(Time.get_ticks_msec() - _circuit_since)  # oprava diery nemá časový limit, do známky sa nepočíta
 		_update_objective()
 		get_tree().create_timer(1.0, false).timeout.connect(_next_wave)
 		return
@@ -796,6 +847,20 @@ func _on_reactor_repaired() -> void:
 	var hole: Dictionary = _reactor["hole"]
 	await _start_outro().seal(builder.to_world(hole["at"], float(hole.get("y", 4.0))), Vector2(hole["size"][0], hole["size"][1]), float(hole.get("rot", 0.0)))
 	_finish(true)
+
+
+## Holografický štít zacelí dieru v trupe počas levelu (kamera ostáva hráčovi) a vzduch ju prestane ťahať.
+func _seal(config: Dictionary, seconds: float) -> void:
+	for flow in _suction:
+		flow.emitting = false
+	var shield := HexShield.new()
+	shield.size = Vector2(config["size"][0], config["size"][1])
+	builder.add_child(shield)
+	shield.global_position = builder.to_world(config["at"], float(config.get("y", 4.0)))
+	shield.rotation_degrees.y = float(config.get("rot", 0.0))
+	if seconds > 0.0:
+		Audio.sfx("ult_charge")
+	shield.close(seconds)
 
 
 func _next_wave() -> void:
@@ -953,7 +1018,7 @@ func _update_top_view(delta: float) -> void:
 		fov = 50.0
 		rig.look_point = target.global_position
 	elif _top_view:
-		goal = Vector3(0, lerpf(4.5, 10.0, closeness), lerpf(3.5, 7.5, closeness))
+		goal = Vector3(0, lerpf(4.5, float(_reactor.get("top_high", 10.0)), closeness), lerpf(3.5, float(_reactor.get("top_back", 7.5)), closeness))
 		fov = lerpf(55.0, 78.0, closeness)
 	var weight := 1.0 - exp(-3.0 * delta)
 	# Mimo pohľadu zhora (a po návrate z neho) kameru drží chôdza so svojím kolísaním.
@@ -983,12 +1048,12 @@ func _update_objective() -> void:
 		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
 		return
 	if not _reactor.is_empty():
-		var what := "reaktor" if _reactor.has("hole") else "diera v trupe"
+		var what: String = _reactor.get("what", "reaktor" if _reactor.has("hole") else "diera v trupe")
 		hud.set_objective("%s · %s: opravy %d / %d" % [_data.get("short_title", ""), what, _fixes, _fixes_total])
 		return
 	var circuits := _stops.filter(func(s: Dictionary) -> bool: return s.has("circuit")).size()
 	if circuits > 0:
-		hud.set_objective("%s · opravené diery %d / %d" % [_data.get("short_title", ""), _circuits_done, circuits])
+		hud.set_objective("%s · %s %d / %d" % [_data.get("short_title", ""), _data.get("repairs_label", "opravené diery"), _circuits_done, circuits])
 		return
 	hud.set_objective("%s · porazení %d / %d" % [_data.get("short_title", ""), _defeated, _total])
 
