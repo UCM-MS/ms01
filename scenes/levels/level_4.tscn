@@ -1,15 +1,15 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://scripts/level/tutorial_level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/level/section_4_level.gd" id="1_level"]
 [ext_resource type="Shader" path="res://assets/shaders/pixelate.gdshader" id="2_pixel"]
-[ext_resource type="Script" path="res://scripts/level/kit_builder.gd" id="3_builder"]
+[ext_resource type="Script" path="res://scripts/level/section_4_builder.gd" id="3_builder"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_rig.tscn" id="4_rig"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
 
 [sub_resource type="ShaderMaterial" id="pixel_material"]
 shader = ExtResource("2_pixel")
 shader_parameter/color_levels = 18.0
-shader_parameter/dither_amount = 0.55
+shader_parameter/dither_amount = 0.34
 shader_parameter/glitch = 0.0
 
 [sub_resource type="Environment" id="environment"]
@@ -17,13 +17,13 @@ background_mode = 1
 background_color = Color(0.0, 0.0, 0.01, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.7
+ambient_light_energy = 0.96
 tonemap_mode = 0
 fog_enabled = true
-fog_light_color = Color(0.09, 0.045, 0.01, 1)
-fog_density = 0.028
+fog_light_color = Color(0.026, 0.069, 0.079, 1)
+fog_density = 0.018
 
-[node name="Level1" type="Node"]
+[node name="Section4Oxygen" type="Node"]
 script = ExtResource("1_level")
 level_path = "res://data/level_4.json"
 
