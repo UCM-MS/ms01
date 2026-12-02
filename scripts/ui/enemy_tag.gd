@@ -3,6 +3,7 @@ extends PanelContainer
 ## Rámček s príkladom nad nepriateľom. Je v HUD, nie v 3D, takže je vždy ostrý
 ## a čitateľný aj cez pixelový filter a hmlu.
 
+const Practice := preload("res://scripts/ui/practice.gd")
 const TARGET := Color(0.16, 0.9, 1.0)
 const IDLE := Color(0.45, 0.48, 0.55)
 const PARRY := Color(1.0, 0.3, 0.25)
@@ -35,10 +36,7 @@ func _ready() -> void:
 	_title.add_theme_font_size_override("font_size", 16)
 	box.add_child(_title)
 	_strip.font_size = 32
-	var items: Array = []
-	for item: Variant in enemy.problem.tag_items():
-		items.append(FractionStrip.fraction(item.num, item.den) if item is Fraction else item)
-	_strip.items = items
+	_strip.items = Practice.strip_items(enemy.problem, false)
 	box.add_child(_strip)
 	# Strážca vo fázach: časti ukazujú len životy, príklad má iba nabíjanie.
 	_strip.visible = not (enemy is BossPart and (enemy as BossPart).boss.phased and (enemy as BossPart).part != &"parry")

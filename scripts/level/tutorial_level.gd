@@ -213,8 +213,10 @@ func _impact_scene() -> void:
 	builder.add_child(scene)
 	hud.log_line("Enter = preskočiť", Color(0.6, 0.65, 0.7))
 	_impact_playing = true
+	hud.set_cinematic(true)
 	await scene.play(fade, func(line: String) -> void: hud.log_line(line, Color(1.0, 0.4, 0.35)))
 	_impact_playing = false
+	hud.set_cinematic(false)
 	Engine.time_scale = 1.0
 	scene.queue_free()
 	rig.camera.current = true
@@ -520,7 +522,7 @@ func _on_answer(text: String) -> void:
 	if _boss != null and Time.get_ticks_msec() - _parry_since < PARRY_GRACE_MS:
 		return
 	var problem := target.problem
-	if text.strip_edges() == SECRET_CODE:
+	if Campaign.god_mode and text.strip_edges() == SECRET_CODE:  # len testovací kód (godmode), inak by sa dalo prejsť bez počítania
 		_correct()
 		return
 	match problem.check(text):

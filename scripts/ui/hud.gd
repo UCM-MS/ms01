@@ -29,6 +29,7 @@ var camera: Camera3D
 var _tags: Dictionary = {}
 ## Šípky na okraji obrazovky k nepriateľom mimo záberu (aj za chrbtom); čím bližšie, tým väčšie a červenšie.
 var _arrows: Dictionary = {}
+var _cinematic := false
 var _intro_pages: Array = []
 var _page := 0
 var _intro_open := false
@@ -176,7 +177,15 @@ func set_objective(text: String) -> void:
 
 
 func show_weapon(on: bool) -> void:
-	_pips.get_parent().visible = on
+	_pips.get_parent().visible = on and not _cinematic
+
+
+## Záber zvonka (náraz meteoritu): bez batérie, cieľa a blastera, hlásenia ostanú.
+func set_cinematic(on: bool) -> void:
+	_cinematic = on
+	_battery.get_parent().visible = not on
+	_objective.visible = not on
+	show_weapon(true)
 
 
 func set_ult_charge(charge: int, needed: int) -> void:
