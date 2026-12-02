@@ -73,7 +73,7 @@ func _show_page(index: int) -> void:
 
 func _on_picked(text: String) -> void:
 	var question: Dictionary = _pages[_page]["question"]
-	# Koleso vracia zlomok ako text "a/b" (aj celé číslo 2 ako "2/1").
+	# Koleso vracia zlomok ako text "a/b" (celé číslo ako "2").
 	if text == str(Fraction.parse(question["choices"][question["answer"]])):
 		_solved = true
 		%Wheel.enabled = false

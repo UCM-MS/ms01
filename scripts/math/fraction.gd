@@ -59,5 +59,6 @@ func equals(other: Fraction) -> bool:
 	return num * other.den == other.num * den
 
 
+## Celé číslo bez "/1" (koleso odpovedí ukazovalo 1/1 a 2/1 pri 1/2 + 1/2).
 func _to_string() -> String:
-	return "%d/%d" % [num, den]
+	return str(num) if den == 1 else "%d/%d" % [num, den]
