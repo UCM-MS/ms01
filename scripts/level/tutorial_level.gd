@@ -378,7 +378,7 @@ func _sync_space_camera() -> void:
 	if eye != null:
 		_space_camera.global_transform = eye.global_transform
 		_space_camera.fov = eye.fov
-		_space_camera.far = eye.far
+		_space_camera.far = maxf(eye.far, 3000.0)  # planéty a čierna diera sú stovky metrov za oknom
 
 
 func _setup_space() -> void:
