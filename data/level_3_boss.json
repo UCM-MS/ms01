@@ -169,46 +169,6 @@
 		"#####aaaaa######",
 		"################"
 	],
-	"backdrop": [
-		{
-			"video": "res://assets/textures/space/singularity.ogv",
-			"at": [
-				8.0,
-				-18.0
-			],
-			"y": 10.0,
-			"size": [
-				112.0,
-				63.0
-			]
-		},
-		{
-			"video": "res://assets/textures/space/dark_galaxy.ogv",
-			"at": [
-				-12.0,
-				2.0
-			],
-			"y": 12.0,
-			"size": [
-				64.0,
-				36.0
-			],
-			"rot": 60
-		},
-		{
-			"video": "res://assets/textures/space/colorful_galaxy.ogv",
-			"at": [
-				28.0,
-				2.0
-			],
-			"y": 12.0,
-			"size": [
-				64.0,
-				36.0
-			],
-			"rot": -60
-		}
-	],
 	"enemies": {
 		"opravar": {
 			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
@@ -296,6 +256,40 @@
 				2.6
 			],
 			"scale": 1.6
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_black_hole.glb",
+			"sky": true,
+			"anim": false,
+			"at": [
+				8.0,
+				-170.0
+			],
+			"y": 170.0,
+			"scale": 9.0,
+			"tilt": 65
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_earthlike.glb",
+			"sky": true,
+			"at": [
+				-47.0,
+				-130.0
+			],
+			"y": 45.0,
+			"scale": 24.0,
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_ice_giant.glb",
+			"sky": true,
+			"at": [
+				68.0,
+				-120.0
+			],
+			"y": 35.0,
+			"scale": 0.35,
+			"rot": -40
 		}
 	],
 	"start": [
