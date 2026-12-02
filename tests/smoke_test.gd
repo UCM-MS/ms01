@@ -229,6 +229,7 @@ func _play(level: TutorialLevel) -> void:
 	var tested_spider := false
 	var shot_outro := false
 	var tested_meteor := false
+	var tested_cargo := false
 	var tested_repair := false
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
 		if not level._choices.is_empty() and not tested_choice:
@@ -385,6 +386,18 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("08_ult_fire")
 			await _wait(0.6)
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
+			continue
+		if level.target.config().has("drop") and not tested_cargo:  # nákladný robot: nabíja zhodenie, zásah ho preruší
+			tested_cargo = true
+			var cargo := level.target
+			var waited := 0.0
+			while cargo.is_active() and cargo.charge < 0.0 and waited < 15.0:
+				await _wait(0.2)
+				waited += 0.2
+			_check(cargo.charge >= 0.0 and cargo.hits_left == 3, "Nákladný robot nenabíja zhodenie alebo nemá 3 zásahy")
+			await _shot("20_cargo_charge")
+			level._on_answer(cargo.problem.solution())
+			_check(cargo.charge < 0.0 and cargo.hits_left == 2, "Zásah neprerušil nabíjanie nákladu")
 			continue
 		if Settings.assist:
 			# Šípkou doprava po kruhu k správnemu výseku a Enter (výseky idú od vrchu v smere hodín).

@@ -143,6 +143,9 @@ func _test_operations() -> void:
 		_expect(problem.answer.equals(expected) and problem.answer.is_reduced() and problem.answer.num > 0, "%s %s %s = %s" % [a, op, b, problem.answer])
 		_expect(problem.check(problem.solution()) == SimplifyProblem.Result.CORRECT, "riešenie prejde: " + problem.solution())
 		_expect(a.is_reduced() and b.is_reduced(), "zadanie v základnom tvare: %s %s %s" % [a, op, b])
+		if op in ["+", "−"]:  # bez papiera: spoločný menovateľ je väčší z dvoch, najviac 12
+			var big := maxi(a.den, b.den)
+			_expect(big % mini(a.den, b.den) == 0 and big <= 12 and (a.den == b.den or (i / 4) % 3 > 0), "priateľské menovatele: %s %s %s" % [a, op, b])
 		var options := problem.options(i % 3 + 3)
 		_expect(options.size() == i % 3 + 3, "počet možností %s" % op)
 		var right := options.filter(func(o: Fraction) -> bool: return o.equals(problem.answer)).size()

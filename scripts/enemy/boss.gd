@@ -101,6 +101,10 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 		_skeleton.add_child(anchor)
 		_anchors[key] = anchor
 		parts[key] = _make_part(key, _problem(_level))
+		if config.has("carry") and key != &"torso":  # žeriav: v každej ruke kontajner
+			var crate: Node3D = load(config["carry"]).instantiate()
+			anchor.add_child(crate)
+			crate.scale = Vector3.ONE * 0.12 * size / _model.scale.x  # kontajner asi 1/3 výšky strážcu
 	var light := OmniLight3D.new()
 	light.light_color = TINT.lerp(Color.WHITE, 0.45)
 	light.light_energy = 2.4

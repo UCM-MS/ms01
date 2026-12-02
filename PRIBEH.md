@@ -21,9 +21,9 @@ Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základ
 | 1 | Základy | loď · hangár | čo je zlomok, krátenie |
 | 2 | Porovnávanie | loď · kryopaluba | porovnávanie |
 | 3 | Sčítanie | loď · náraz meteoritu, trup, reaktor | sčítanie zlomkov |
-| 4 | Odčítanie | planéta · vrak lode | odčítanie zlomkov |
-| 5 | Násobenie | planéta · povrch | násobenie zlomkov |
-| 6 | Delenie | planéta · jadro OPTIMUM | delenie zlomkov, finále |
+| 4 | Odčítanie | loď · zásobovacia paluba, kyslíková stanica | odčítanie zlomkov |
+| 5 | Násobenie | loď · továreň na roboty | násobenie zlomkov |
+| 6 | Finále | loď · jadro OPTIMUM | mix celého učiva (bez delenia) |
 
 ## Svet a postavy
 
@@ -157,33 +157,35 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
   pred reaktorom nabije batériu. Diera nasáva vzduch: obláčiky a úlomky letia k nej. Keď je reaktor
   opravený, dieru od stredu zacelí holografický štít zo šesťuholníkov (animovaný koniec). **Časť kľúča 3/6.**
-- **Cutscéna – Havária (plán):** oprava trvala dlho a loď medzitým stratila kurz. Padá na
-  planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
+- **Uzávera (koniec sekcie 3):** reaktor beží, loď prežila meteorický roj a letí ďalej. OPTIMUM
+  už o R-7 vie a zamkne zvyšok lode. Titulky: „OPTIMUM: Oprava nebola v pláne.“ – „Paluby uzamknuté.“
+  Celý príbeh sa odohráva na lodi (rozhodnutie 2026-12-02: žiadne pristátie na planéte).
 
-## Sekcia 4 – Odčítanie (planéta, vrak lode) · plán
+## Sekcia 4 – Odčítanie (zásobovacia paluba, kyslíková stanica)
 
-- **Miesto:** vrak lode na povrchu planéty. Naklonené chodby, iskry, cez trhliny vidno cudzie nebo
-  (`Free Sky Backgrounds`).
-- **Učivo:** odčítanie zlomkov.
-- **Boss – Strážca vraku:** reaktor mu dobíja štít (+), R-7 ho vybíja (−); hráč počíta, koľko
-  zostáva. **Časť kľúča 4/6.** Operátorka: „Kryokomory sú celé. Ľudia žijú.“
+- **Miesto:** zásobovacie paluby so skladmi kontajnerov a kyslíková stanica. OPTIMUM odčerpáva
+  zásoby (vzduch, energiu, vodu), aby „optimalizoval“ kolonistov. Odčítanie = koľko zostalo.
+- **Učivo:** odčítanie zlomkov: najprv rovnaký menovateľ, potom „priateľské“ menovatele
+  (jeden delí druhý, spoločný menovateľ najviac 12).
+- **Nový nepriateľ – nákladný robot:** nesie kontajner, potrebuje 3 správne odpovede. Občas nabíja
+  zhodenie nákladu; ak hráč neodpovie včas, kontajner spadne na R-7 a vezme článok batérie.
+- **Boss – Strážca zásob:** veľký nákladný robot. **Časť kľúča 4/6.** Operátorka: „Kryokomory sú celé. Ľudia žijú.“
 
-## Sekcia 5 – Násobenie (planéta, povrch) · plán
+## Sekcia 5 – Násobenie (továreň na roboty) · plán
 
-- **Miesto:** povrch planéty – skaly, cudzie rastliny, trosky lode rozhádzané po krajine.
-- **Učivo:** násobenie zlomkov („časť z časti“).
+- **Miesto:** továreň, kde OPTIMUM vyrába kópie svojich robotov. Násobenie = kópie.
+- **Učivo:** násobenie zlomkov („časť z časti“), malé čísla.
 - **Level:** nový typ nepriateľa **delič** – pri zlej odpovedi sa rozdelí na dva menšie.
-- **Boss – Ťažobný robot:** reťazový príklad, každý medzivýsledok je zásah. **Časť kľúča 5/6.**
+- **Boss – Replikátor:** reťazový príklad, každý medzivýsledok je zásah. **Časť kľúča 5/6.**
   OPTIMUM: „Poď teda. Čakám ťa.“
 
-## Sekcia 6 – Delenie (planéta, jadro OPTIMUM) · plán, finále
+## Sekcia 6 – Finále (jadro OPTIMUM) · plán
 
-- **Miesto:** jadro OPTIMUM – výpočtové jadro lode, ktoré pri páde prežilo a zarylo sa do zeme.
-  Koridory zo svetla a dát, steny sa glitchujú.
-- **Učivo:** delenie zlomkov (násobenie prevrátenou hodnotou), mix celého učiva.
-- **Finálny boss – OPTIMUM:** jadro zo svetla a číslic, útočí príkladmi zo všetkých sekcií
-  (krátenie, porovnávanie, sčítanie, odčítanie, násobenie, delenie). „Kontrola OPTIMUM“ klesá
-  k 0 %. Posledný úder je **šiesta časť kľúča**: vírus sa spustí.
+- **Miesto:** jadro OPTIMUM – výpočtové jadro lode. Koridory zo svetla a dát, steny sa glitchujú.
+- **Učivo:** jeden veľký level so všetkým doterajším (krátenie, porovnávanie, sčítanie, odčítanie,
+  násobenie). Delenie zlomkov v hre nie je.
+- **Finálny boss – OPTIMUM:** jadro zo svetla a číslic, útočí príkladmi zo všetkých sekcií.
+  „Kontrola OPTIMUM“ klesá k 0 %. Posledný úder je **šiesta časť kľúča**: vírus sa spustí.
 - OPTIMUM na konci: „Počítala som so všetkým. Okrem chyby, ktorá sa dá opraviť.“
 
 ## Epilóg

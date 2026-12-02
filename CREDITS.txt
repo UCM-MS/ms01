@@ -174,3 +174,8 @@ assets/textures/space/nebula_sky.jpg
 audio/sfx/siren.wav
   SCIAlrm_Not A Drill (Wet) z balíka Glitch Noises od Vladislava Zharkova (https://vladislavzh.itch.io/glitch-noises).
   Licencia: CC0. Úpravy: mono 22 050 Hz, stíšené o 12 dB. Siréna po náraze meteoritu.
+
+assets/models/containers/*_container.tscn, containers.png
+  Shipping containers (balík containers.zip z priečinka multimedialneassets; autor ani zdroj v balíku nie sú uvedené).
+  Licencia: neuvedená (tím rozhodol použiť, licenciu doplní). Úpravy: zo 6 farebných kontajnerov iba najjednoduchšia
+  verzia LOD3, každý ako samostatná scéna; textúra zmenšená na 256x256. Kontajnery v sekcii 4 a náklad nákladného robota.

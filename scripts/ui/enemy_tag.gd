@@ -55,6 +55,10 @@ func _process(_delta: float) -> void:
 		return
 	if enemy is BossPart:
 		_title.text = (enemy as BossPart).label()
+	elif enemy.config().has("drop"):  # nákladný robot: zásahy, pri nabíjaní červený odpočet
+		var charging := enemy.charge >= 0.0
+		_title.text = "NÁKLAD PADÁ · %d s" % ceili(enemy.charge) if charging else "%s · %d×" % [enemy.problem.tag_title(), enemy.hits_left]
+		_title.add_theme_color_override("font_color", PARRY if charging else (TARGET if is_target else IDLE))
 	# Blízko hráča rámček bliká načerveno: o chvíľu dotyk a článok batérie.
 	var danger := enemy.danger()
 	if danger > 0.0:

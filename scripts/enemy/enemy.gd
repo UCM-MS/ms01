@@ -5,6 +5,8 @@ extends Node3D
 
 signal touched(enemy: Enemy)
 signal destroyed(enemy: Enemy)
+## Nákladný robot ("drop" v configu): hráč nestihol odpovedať počas nabíjania, kontajner padá na R-7.
+signal cargo_dropped(enemy: Enemy)
 
 enum State { SPAWN, WALK, GONE }
 
@@ -27,6 +29,8 @@ var hits_left := 1
 ## Násobok rýchlosti zo zastávky (útočníci pri obvode idú pomaly).
 var speed_scale := 1.0
 var height := 1.7
+## Nabíjanie zhodenia nákladu: zostávajúce sekundy, -1 = nenabíja.
+var charge := -1.0
 
 var _player: Node3D
 var _speed := 0.5
@@ -43,6 +47,11 @@ var _anim: AnimationPlayer = null
 var _inner: Node3D = null
 ## Výška modelu v pokoji (kývanie pri chôdzi okolo nej): hlavný robot má stred v strede tela, vlastné modely nohy na zemi.
 var _base_y := 0.0
+## Kontajner, ktorý nesie nákladný robot nad hlavou.
+var _cargo: Node3D = null
+var _drop_wait := 0.0
+## Červený kruh na podlahe pred R-7: sem spadne kontajner, ak hráč neodpovie včas.
+var _mark: MeshInstance3D = null
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -84,6 +93,12 @@ func _ready() -> void:
 	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0)) * speed_scale
 	_face_player()
 	_materialize()
+	if _config.has("drop"):
+		_drop_wait = float(_config["drop"]["every"])
+		_cargo = load(_config["drop"]["model"]).instantiate()
+		_cargo.scale = Vector3.ONE * 0.16  # kontajner 10 × 4 m → asi 1,6 m nad hlavou
+		_cargo.position.y = height + 0.1
+		add_child(_cargo)
 
 
 ## Model z configu ("model"): zmenší sa na výšku `height`, nohy na zemi, "turn" ho otočí čelom k hráčovi.
@@ -141,7 +156,7 @@ func _eye() -> Vector3:
 
 
 func head_position() -> Vector3:
-	return global_position + Vector3.UP * (height + 0.2)
+	return global_position + Vector3.UP * (height + (1.1 if _cargo != null else 0.2))  # štítok nad kontajnerom, nie cez neho
 
 
 func body_position() -> Vector3:
@@ -152,6 +167,8 @@ func body_position() -> Vector3:
 func danger() -> float:
 	if _state != State.WALK or is_repair() or Settings.student:
 		return 0.0
+	if charge >= 0.0:  # nabíja zhodenie nákladu: o chvíľu príde o článok
+		return clampf(1.0 - charge / float(_config["drop"]["time"]), 0.0, 1.0)
 	var to := (_eye() if is_meteor() else _player.global_position) - global_position
 	if not is_meteor():
 		to.y = 0.0
@@ -162,12 +179,58 @@ func is_active() -> bool:
 	return _state != State.GONE
 
 
+## Nákladný robot: počká "every" s, potom "time" s nabíja (kontajner sa dvíha a trasie); kto neodpovie, dostane náklad.
+func _tick_drop(delta: float) -> void:
+	if Settings.student:
+		return
+	if charge < 0.0:
+		_drop_wait -= delta
+		_cargo.position = Vector3(0, height + 0.1, 0)
+		if _drop_wait <= 0.0:
+			charge = float(_config["drop"]["time"])
+			Audio.sfx("ult_charge", 0.6)
+		return
+	charge -= delta
+	_cargo.position = Vector3(randf_range(-0.04, 0.04), height + 0.1 + 0.5 * (1.0 - charge / float(_config["drop"]["time"])), 0)
+	_show_mark(true)
+	if charge <= 0.0:
+		charge = -1.0
+		_drop_wait = float(_config["drop"]["every"])
+		_show_mark(false)
+		cargo_dropped.emit(self)
+
+
+## Kruh pod miestom dopadu (pred R-7, ako v TutorialLevel._on_cargo_dropped), bliká čoraz rýchlejšie.
+func _show_mark(on: bool) -> void:
+	if not on:
+		if _mark != null:
+			_mark.queue_free()
+			_mark = null
+		return
+	if _mark == null:
+		_mark = MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = 1.1
+		disc.bottom_radius = 1.1
+		disc.height = 0.03
+		_mark.mesh = disc
+		var red := StandardMaterial3D.new()
+		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		red.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mark.material_override = red
+		get_parent().add_child(_mark)
+	_mark.global_position = _player.global_position - _player.global_basis.z * 1.6 + Vector3.UP * 0.03
+	var left := charge / float(_config["drop"]["time"])
+	(_mark.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.15, 0.1, 0.35 + 0.35 * absf(sin(_time * lerpf(14.0, 4.0, left))))
+
+
 ## Zásah správnou odpoveďou alebo UCM Blasterom.
 func destroy(big := false) -> void:
 	if _state == State.GONE:
 		return
 	_state = State.GONE
 	destroyed.emit(self)
+	_show_mark(false)
 	if is_repair():
 		_repaired()
 		return
@@ -240,6 +303,10 @@ func _fix_part() -> void:
 ## Vyriešený jeden z príkladov obvodu: iskra, záblesk a nový príklad.
 func fix_step(new_problem: SimplifyProblem) -> void:
 	problem = new_problem
+	if _config.has("drop"):  # zásah preruší nabíjanie a odloží ďalšie
+		charge = -1.0
+		_show_mark(false)
+		_drop_wait = float(_config["drop"]["every"])
 	_fix_part()
 	_zap()
 	var tween := create_tween()
@@ -260,6 +327,7 @@ func _repaired() -> void:
 ## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.
 func glitch_away() -> void:
 	_state = State.GONE
+	_show_mark(false)
 	_overlay.set_shader_parameter("strength", 1.2)
 	var tween := create_tween()
 	for i in 4:
@@ -277,6 +345,8 @@ func _process(delta: float) -> void:
 			_zap()
 			Audio.sfx("spark", randf_range(0.8, 1.2))
 		return
+	if _cargo != null:
+		_tick_drop(delta)
 	if Settings.student:  # študentský režim: robot stojí, kým hráč neodpovie
 		if _anim != null:
 			_anim.pause()

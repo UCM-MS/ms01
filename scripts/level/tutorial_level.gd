@@ -192,7 +192,7 @@ func _begin() -> void:
 	stats.start()
 	if Campaign.god_mode:
 		_set_ult_charge(ULT_STREAK)
-	if _data.has("alarm") and _siren == null:
+	if _data.has("alarm") and _data.has("impact"):  # po náraze; bez nárazu sa zapla už v _ready
 		_start_alarm(_data["alarm"])
 	if _data.has("impact"):
 		await _impact(_data["impact"])
@@ -244,19 +244,22 @@ func _start_alarm(config: Dictionary) -> void:
 		lamp.mesh.height = 0.36
 		var glow := StandardMaterial3D.new()
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow.albedo_color = Color(1.0, 0.1, 0.05)
+		var tint := Color(config.get("color", "ff1a0d"))  # "color": iná farba majákov (sekcia 4: jantárová, tyrkysová)
+		glow.albedo_color = tint
 		lamp.material_override = glow
 		# Na najbližšej stene, najviac 4 m vysoko a pod stropom; predtým visela vo vzduchu uprostred miestnosti.
 		var height := minf(4.0, builder.ceiling_height(cell) - 0.4)
 		lamp.position = builder.to_world(builder.wall_point(cell), float(config.get("y", height)))
 		builder.add_child(lamp)
 		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.12, 0.08)
+		light.light_color = tint
 		light.omni_range = builder.cell_size * 2.5
 		lamp.add_child(light)
 		var pulse := light.create_tween().set_loops()
 		pulse.tween_property(light, "light_energy", 3.0, 0.6).from(0.2).set_trans(Tween.TRANS_SINE)
 		pulse.tween_property(light, "light_energy", 0.2, 0.6).set_trans(Tween.TRANS_SINE)
+	if not config.get("sound", true):  # len svetlá, bez sirény
+		return
 	_siren = AudioStreamPlayer.new()
 	_siren.stream = load("res://audio/sfx/siren.wav")
 	_siren.bus = &"Efekty"
@@ -829,6 +832,8 @@ func _on_parry_ended(part: BossPart, success: bool) -> void:
 		hud.log_line(_boss_config.get("stop_say", "útok odrazený"), Color(0.4, 0.9, 1.0))
 		return
 	_glitch_screen()
+	if _boss_config.has("carry"):  # žeriav: neodrazený útok = kontajner na R-7
+		_drop_crate(_boss_config["carry"], 0.22)
 	hud.log_line(_boss_config.get("hit_say", "úder strážcu! článok batérie stratený"), Color(1.0, 0.45, 0.45))
 	_lose_cell()
 
@@ -974,13 +979,14 @@ func _spawn(entry: Dictionary) -> void:
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(_problem(config, entry), config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
-	enemy.hits_left = int(entry.get("hits", 1))
+	enemy.hits_left = int(entry.get("hits", config.get("hits", 1)))
 	enemy.speed_scale = float(entry.get("speed", 1.0))
 	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
+	enemy.cargo_dropped.connect(_on_cargo_dropped)
 	_alive.append(enemy)
 	hud.add_tag(enemy)
 	Audio.sfx("enemy_glitch", 0.8)
@@ -1020,6 +1026,35 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	get_tree().create_timer(REPLACE_DELAY, false).timeout.connect(_spawn.bind(entry))
 
 
+## Nákladný robot zhodil kontajner: spadne pred R-7, otras, článok batérie preč.
+func _on_cargo_dropped(enemy: Enemy) -> void:
+	if _finished:
+		return
+	_drop_crate(enemy.config()["drop"]["model"], 0.16)
+	stats.reset_streak()
+	_set_ult_charge(0)
+	hud.log_line("náklad zhodený! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	_lose_cell()
+
+
+## Kontajner spadne pred R-7 a chvíľu tam leží ako prekážka (nákladný robot, žeriav strážcu zásob).
+func _drop_crate(model: String, size: float) -> void:
+	var crate: Node3D = load(model).instantiate()
+	crate.scale = Vector3.ONE * size
+	add_child(crate)
+	var front := rig.global_position - rig.global_basis.z * 1.6
+	crate.global_position = front + Vector3.UP * 7.0
+	crate.rotation.y = rig.rotation.y + randf_range(-0.4, 0.4)
+	var fall := create_tween()
+	fall.tween_property(crate, "global_position", front, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	fall.tween_callback(func() -> void:
+		Audio.sfx("explosion_debris")
+		rig.rumble(0.35))
+	fall.tween_interval(4.0)
+	fall.tween_property(crate, "scale", Vector3.ZERO, 0.3)
+	fall.tween_callback(crate.queue_free)
+
+
 func _forget(enemy: Enemy) -> void:
 	_alive.erase(enemy)
 	hud.remove_tag(enemy)
@@ -1051,7 +1086,7 @@ func _hit(enemy: Enemy, big := false) -> void:
 	hud.remove_tag(enemy)
 	hud.add_tag(enemy)
 	hud.set_target(target)
-	hud.log_line("kábel spojený · ešte %d" % enemy.hits_left, Color(1.0, 0.85, 0.4))
+	hud.log_line("%s · ešte %d" % ["kábel spojený" if enemy.is_repair() else "zásah", enemy.hits_left], Color(1.0, 0.85, 0.4))
 
 
 ## Príklad podľa configu nepriateľa ("kind": compare / + − · :, inak krátenie; "level"; zastávka môže "level" prepísať).
