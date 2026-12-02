@@ -50,6 +50,8 @@ var _base_y := 0.0
 ## Kontajner, ktorý nesie nákladný robot nad hlavou.
 var _cargo: Node3D = null
 var _drop_wait := 0.0
+## Červený kruh na podlahe pred R-7: sem spadne kontajner, ak hráč neodpovie včas.
+var _mark: MeshInstance3D = null
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -190,10 +192,36 @@ func _tick_drop(delta: float) -> void:
 		return
 	charge -= delta
 	_cargo.position = Vector3(randf_range(-0.04, 0.04), height + 0.1 + 0.5 * (1.0 - charge / float(_config["drop"]["time"])), 0)
+	_show_mark(true)
 	if charge <= 0.0:
 		charge = -1.0
 		_drop_wait = float(_config["drop"]["every"])
+		_show_mark(false)
 		cargo_dropped.emit(self)
+
+
+## Kruh pod miestom dopadu (pred R-7, ako v TutorialLevel._on_cargo_dropped), bliká čoraz rýchlejšie.
+func _show_mark(on: bool) -> void:
+	if not on:
+		if _mark != null:
+			_mark.queue_free()
+			_mark = null
+		return
+	if _mark == null:
+		_mark = MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = 1.1
+		disc.bottom_radius = 1.1
+		disc.height = 0.03
+		_mark.mesh = disc
+		var red := StandardMaterial3D.new()
+		red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		red.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mark.material_override = red
+		get_parent().add_child(_mark)
+	_mark.global_position = _player.global_position - _player.global_basis.z * 1.6 + Vector3.UP * 0.03
+	var left := charge / float(_config["drop"]["time"])
+	(_mark.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.15, 0.1, 0.35 + 0.35 * absf(sin(_time * lerpf(14.0, 4.0, left))))
 
 
 ## Zásah správnou odpoveďou alebo UCM Blasterom.
@@ -202,6 +230,7 @@ func destroy(big := false) -> void:
 		return
 	_state = State.GONE
 	destroyed.emit(self)
+	_show_mark(false)
 	if is_repair():
 		_repaired()
 		return
@@ -276,6 +305,7 @@ func fix_step(new_problem: SimplifyProblem) -> void:
 	problem = new_problem
 	if _config.has("drop"):  # zásah preruší nabíjanie a odloží ďalšie
 		charge = -1.0
+		_show_mark(false)
 		_drop_wait = float(_config["drop"]["every"])
 	_fix_part()
 	_zap()
@@ -297,6 +327,7 @@ func _repaired() -> void:
 ## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.
 func glitch_away() -> void:
 	_state = State.GONE
+	_show_mark(false)
 	_overlay.set_shader_parameter("strength", 1.2)
 	var tween := create_tween()
 	for i in 4:
