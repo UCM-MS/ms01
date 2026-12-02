@@ -58,6 +58,10 @@ func _ready() -> void:
 		await _shot("18_impact_meteor")
 		await _wait(1.3)
 		await _shot("18_impact_hit")
+		if OS.get_environment("ZK_BURST") == "1":  # odraz meteoritu po náraze
+			for frame in 4:
+				await _wait(0.3)
+				await _shot("18_impact_bounce_%d" % frame)
 		await _wait(1.3)
 		await _shot("18_impact_dark")
 		await _wait(3.0)
