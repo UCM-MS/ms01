@@ -50,7 +50,7 @@
 	"intro": [
 		{
 			"title": "Boss 3: Centrálny reaktor",
-			"text": "Meteorit prerazil trup pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority.\n\nKeď štíty nabehnú, oprav tri strany reaktora, každá má 5 príkladov. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nTab = ďalší cieľ · Esc = pauza"
+			"text": "Meteorit prerazil trup pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority.\n\nKeď štíty nabehnú, oprav tri strany reaktora, každá má 5 príkladov. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
 		},
 		{
 			"title": "Všetko je sčítanie",

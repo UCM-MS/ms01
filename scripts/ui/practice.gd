@@ -111,11 +111,12 @@ func _next_problem() -> void:
 
 
 ## Zadanie pre FractionStrip: zlomky pod sebou, za nimi "= ?" (pri porovnávaní je ? už v strede).
-static func strip_items(task: SimplifyProblem) -> Array:
+## `ask` = false: bez "= ?" (štítok nad nepriateľom).
+static func strip_items(task: SimplifyProblem, ask := true) -> Array:
 	var items: Array = []
 	for item: Variant in task.tag_items():
 		items.append(FractionStrip.fraction(item.num, item.den) if item is Fraction else item)
-	return items + ([] if task is CompareProblem else ["=", "?"])
+	return items + ([] if task is CompareProblem or not ask else ["=", "?"])
 
 
 func _on_answer(text: String) -> void:

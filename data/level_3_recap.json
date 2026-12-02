@@ -60,7 +60,7 @@
 	"intro": [
 		{
 			"title": "Sčítanie 1: Náraz",
-			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo, húkajú sirény a po chodbách blúdia opravárske roboty.\n\nV zbrojnici nájdeš plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom. Zbraň sa vymení sama.\n\nTab = ďalší cieľ · Esc = pauza"
+			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo, húkajú sirény a po chodbách blúdia opravárske roboty.\n\nV zbrojnici nájdeš plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom. Zbraň sa vymení sama.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
 		},
 		{
 			"title": "Sčítanie zlomkov",

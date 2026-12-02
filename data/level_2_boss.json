@@ -7,7 +7,7 @@
 	"intro": [
 		{
 			"title": "Boss 2: Strážca kryokomôr",
-			"text": "Hlavnú kryohalu stráži štvornohý bojový mech. Súboj má tri kolá a každé má dve časti.\n\n1. Z bočných šácht vylezú pavúky. Zlikviduj všetky, inak ťa dobehnú (S = najbližší pavúk).\n2. Strážca nabíja veľký výboj. Porovnaj červené zlomky včas a nabíjanie prerušíš: výboj mu utrhne ľavé alebo pravé delá, v poslednom kole zničí trup. Ak nestihneš, výboj zasiahne a stratíš článok.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Hlavnú kryohalu stráži štvornohý bojový mech. Súboj má tri kolá a každé má dve časti.\n\n1. Z bočných šácht vylezú pavúky. Zlikviduj všetky, inak ťa dobehnú (S = najbližší pavúk).\n2. Strážca nabíja veľký výboj. Porovnaj červené zlomky včas a nabíjanie prerušíš: výboj mu utrhne ľavé alebo pravé delá, v poslednom kole zničí trup. Ak nestihneš, výboj zasiahne a stratíš článok.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Backspace = oprava · Esc = pauza",
 			"items": [
 				[
 					3,

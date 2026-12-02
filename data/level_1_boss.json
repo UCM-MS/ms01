@@ -7,7 +7,7 @@
 	"intro": [
 		{
 			"title": "Boss 1: Strážca hangára",
-			"text": "Výťah ťa zviezol na spodnú palubu. Zámok brány drží ťažký nakladací robot v aréne za nakladacou halou. Cestou prejdeš popri veľkom okne do vesmíru, tam sa nedaj rozptýliť.\n\nVšetci tu útočia krátením.\n\nStrážca: A = ľavá ruka, W = trup, D = pravá ruka. Zničená ruka zraní aj trup. Keď sa napráhne, skráť červený zlomok včas, inak stratíš článok.",
+			"text": "Výťah ťa zviezol na spodnú palubu. Zámok brány drží ťažký nakladací robot v aréne za nakladacou halou. Cestou prejdeš popri veľkom okne do vesmíru, tam sa nedaj rozptýliť.\n\nVšetci tu útočia krátením.\n\nStrážca: A = ľavá ruka, W = trup, D = pravá ruka. Zničená ruka zraní aj trup. Keď sa napráhne, skráť červený zlomok včas, inak stratíš článok.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
 			"items": [[24, 36], "→", [12, 18], "→", [6, 9], "→", [2, 3, "red"]]
 		}
 	],
