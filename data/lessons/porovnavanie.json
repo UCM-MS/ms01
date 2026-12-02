@@ -1,31 +1,18 @@
 [
 	{
 		"title": "Rovnaký menovateľ",
-		"text": "Keď majú zlomky rovnaký menovateľ, väčší je ten s väčším čitateľom. Dieliky sú rovnako veľké, takže rozhoduje, koľko ich je.",
-		"bars": [
-			[
-				5,
-				3
-			],
-			[
-				5,
-				2,
-				"red"
-			]
-		],
-		"items": [
-			[
+		"text": "Dieliky sú rovnako veľké. Väčší je zlomok, pri ktorom svieti viac dielikov.",
+		"demo": {
+			"type": "compare",
+			"a": [
 				3,
-				5,
-				"cyan"
+				7
 			],
-			">",
-			[
-				2,
+			"b": [
 				5,
-				"red"
+				7
 			]
-		]
+		}
 	},
 	{
 		"title": "Skús to",
@@ -43,122 +30,54 @@
 	},
 	{
 		"title": "Rovnaký čitateľ",
-		"text": "Keď majú zlomky rovnaký čitateľ, väčší je ten s menším menovateľom. Celok rozdelený na menej dielikov má väčšie dieliky.",
-		"bars": [
-			[
-				3,
-				1
-			],
-			[
-				6,
-				1,
-				"red"
-			]
-		],
-		"items": [
-			[
-				1,
-				3,
-				"cyan"
-			],
-			">",
-			[
-				1,
-				6,
-				"red"
-			]
-		]
-	},
-	{
-		"title": "Rozširovanie",
-		"text": "Rozšíriť zlomok znamená vynásobiť čitateľa aj menovateľa tým istým číslom. Hodnota sa nezmení, len dieliky sú menšie.",
-		"bars": [
-			[
-				3,
-				2
-			],
-			[
-				6,
-				4,
-				"red"
-			]
-		],
-		"items": [
-			[
+		"text": "Svieti rovnako veľa dielikov, ale dieliky sú rôzne veľké.",
+		"demo": {
+			"type": "compare",
+			"a": [
 				2,
 				3
 			],
-			"=",
-			[
-				"2 · 2",
-				"3 · 2",
-				"cyan"
-			],
-			"=",
-			[
-				4,
-				6,
-				"red"
+			"b": [
+				2,
+				5
 			]
-		]
+		}
 	},
 	{
-		"title": "Skús to",
-		"text": "Rozšír 2/5 tak, aby mal menovateľ 10.",
-		"bars": [
-			[
-				5,
-				2
-			]
-		],
-		"question": {
-			"choices": [
-				"4/10",
-				"2/10",
-				"5/10",
-				"7/10"
+		"title": "Rozširovanie = rozrezanie",
+		"text": "Rozšíriť zlomok znamená rozrezať každý dielik na rovnaké menšie. Nabité zostane rovnako veľa.",
+		"demo": {
+			"type": "expand",
+			"fraction": [
+				2,
+				5
 			],
-			"answer": 0,
-			"hint": "5 · 2 = 10, takže aj čitateľa vynásob dvomi."
+			"targets": [
+				8,
+				10,
+				12
+			]
 		}
 	},
 	{
 		"title": "Rôzne menovatele",
-		"text": "Pri rôznych menovateľoch rozšír oba zlomky na spoločný menovateľ. Pre 3/4 a 2/3 je to 12. Potom už stačí porovnať čitateľov: 9/12 > 8/12.",
-		"bars": [
-			[
-				4,
-				3
-			],
-			[
-				3,
-				2,
-				"red"
-			]
-		],
-		"items": [
-			[
+		"text": "Najprv rozrež oba články na rovnaké dieliky. Potom už stačí porovnať, koľko ich svieti.",
+		"demo": {
+			"type": "compare",
+			"a": [
 				3,
 				4
 			],
-			"=",
-			[
-				9,
-				12,
-				"cyan"
-			],
-			">",
-			[
-				8,
-				12,
-				"red"
-			],
-			"=",
-			[
+			"b": [
 				2,
 				3
+			],
+			"targets": [
+				7,
+				10,
+				12
 			]
-		]
+		}
 	},
 	{
 		"title": "Skús to",

@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/prologue.gd" id="1_prologue"]
 [ext_resource type="Script" path="res://scripts/ui/fraction_strip.gd" id="2_strip"]
 [ext_resource type="Script" path="res://scripts/ui/answer_wheel.gd" id="3_wheel"]
 [ext_resource type="Shader" path="res://assets/shaders/display_backdrop.gdshader" id="4_backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/fraction_demo.gd" id="5_demo"]
 
 [sub_resource type="ShaderMaterial" id="lesson_backdrop"]
 shader = ExtResource("4_backdrop")
@@ -69,6 +70,14 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_strip")
+
+[node name="Demo" type="Control" parent="Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(820, 280)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("5_demo")
 
 [node name="Text" type="Label" parent="Column"]
 unique_name_in_owner = true
