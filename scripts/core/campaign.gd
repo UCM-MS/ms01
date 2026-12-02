@@ -51,6 +51,7 @@ var topic := "scitanie"
 ## Lekcia, ktorú otvorí prológ, a kam sa po nej ide.
 var lesson := FIRST_LESSON
 var after_lesson := HOMEBASE
+var after_fractal_lab := "res://scenes/ui/main_menu.tscn"
 ## Kde R-7 stál v základni pred odchodom: [x, z, otočenie].
 var base_spot: Variant = null
 ## Kód „unlockall“ zo skrinky: všetky misie sú otvorené.
@@ -93,6 +94,11 @@ func open_lesson(path: String) -> void:
 	lesson = path
 	after_lesson = HOMEBASE
 	Settings.go_to(PROLOGUE)
+
+
+func open_fractal_lab(return_scene: String) -> void:
+	after_fractal_lab = return_scene
+	Settings.go_to("res://scenes/ui/fractal_lab.tscn")
 
 
 ## Prax alebo arkáda k téme terminálu; po Esc sa vráti do základne.

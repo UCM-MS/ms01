@@ -1,15 +1,27 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" path="res://assets/shaders/pixelate.gdshader" id="2_pixel"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="3_logo"]
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSans.ttf" id="4_regular"]
+[ext_resource type="Shader" path="res://assets/shaders/display_backdrop.gdshader" id="5_backdrop"]
 
 [sub_resource type="ShaderMaterial" id="pixel_material"]
 shader = ExtResource("2_pixel")
 shader_parameter/color_levels = 18.0
 shader_parameter/dither_amount = 0.55
 shader_parameter/glitch = 0.0
+
+[sub_resource type="ShaderMaterial" id="stage_backdrop"]
+shader = ExtResource("5_backdrop")
+
+[sub_resource type="StyleBoxFlat" id="button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.91, 1.0, 1)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -19,6 +31,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("stage_backdrop")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Showcase" type="SubViewportContainer" parent="."]
 texture_filter = 1
@@ -33,6 +53,7 @@ stretch = true
 stretch_shrink = 3
 
 [node name="SubViewport" type="SubViewport" parent="Showcase"]
+transparent_bg = true
 handle_input_locally = false
 size = Vector2i(426, 240)
 render_target_update_mode = 4
@@ -66,7 +87,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 0
 offset_left = 60.0
-offset_top = 300.0
+offset_top = 272.0
 offset_right = 480.0
 offset_bottom = 560.0
 theme_override_constants/separation = 12
@@ -74,24 +95,35 @@ theme_override_constants/separation = 12
 [node name="PlayButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/focus = SubResource("button_focus")
 text = "Základňa"
 alignment = 0
 
 [node name="CampaignButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/focus = SubResource("button_focus")
 text = "Kampaň"
+alignment = 0
+
+[node name="LabButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("button_focus")
+text = "Fraktálové laboratórium"
 alignment = 0
 
 [node name="SettingsButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/focus = SubResource("button_focus")
 text = "Nastavenia"
 alignment = 0
 
 [node name="QuitButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/focus = SubResource("button_focus")
 text = "Koniec"
 alignment = 0
 

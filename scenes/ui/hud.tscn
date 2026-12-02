@@ -245,6 +245,13 @@ layout_mode = 2
 script = ExtResource("4_strip")
 font_size = 40
 
+[node name="IntroBars" type="VBoxContainer" parent="Root/Intro/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 7
+
 [node name="Footer" type="HBoxContainer" parent="Root/Intro/Box"]
 layout_mode = 2
 theme_override_constants/separation = 12

@@ -6,6 +6,7 @@ extends Node
 
 const DATA := "res://data/homebase.json"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
+const HOLOGRAM: PackedScene = preload("res://scenes/ui/fractal_hologram.tscn")
 const FONT: Font = preload("res://assets/ui/font_bold.tres")
 const SPEED := 4.0
 const TURN_SPEED := 2.4
@@ -59,6 +60,8 @@ func _ready() -> void:
 	builder.build(_data)
 	for station: Dictionary in _stations:
 		_add_sign(station)
+		if station.get("fractal_lab", false):
+			_add_lab_hologram(station)
 	var spot: Array = Campaign.base_spot if Campaign.base_spot != null else [_data["start"][0], _data["start"][1], 0.0]
 	rig.global_position = builder.to_world([spot[0], spot[1]])
 	_yaw = spot[2]
@@ -184,6 +187,8 @@ func use_station(station: Dictionary) -> void:
 		_open_panel(station["name"], [["Späť", _close_panel]], why)
 	elif station.get("mission", false):
 		_open_missions()
+	elif station.get("fractal_lab", false):
+		_leave(Campaign.open_fractal_lab.bind(scene_file_path))
 	elif station.has("practice"):
 		_leave(Campaign.open_topic.bind(Campaign.PRACTICE, station["practice"]))
 	elif station.has("arcade"):
@@ -209,6 +214,11 @@ func _station_props(station: Dictionary) -> Array:
 	var rot: float = station.get("rot", 0.0)
 	var side := Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(rot)) * 0.25
 	var at: Array = station["at"]
+	if station.get("fractal_lab", false):
+		return [
+			{"model": "metal_desk", "at": at, "rot": rot + 180.0},
+			{"model": "desk_radio", "at": at, "rot": rot, "y": 0.78},
+		]
 	return [
 		{"model": "metal_desk", "at": at, "rot": rot + 180.0},
 		{"model": "crt_monitor", "at": at, "rot": rot, "y": 0.78},
@@ -230,7 +240,9 @@ func _add_sign(station: Dictionary) -> void:
 	var done: bool = station.has("lesson") and station["lesson"] in Campaign.lessons_done
 	var locked := is_locked(station)
 	label.text = station["name"] + ("\nhotovo" if done else ("\nzamknuté" if locked else ""))
-	if done:
+	if station.get("fractal_lab", false):
+		label.modulate = Color("#82f3ff")
+	elif done:
 		label.modulate = DONE_COLOR
 	elif locked:
 		label.modulate = LOCKED_COLOR
@@ -238,6 +250,14 @@ func _add_sign(station: Dictionary) -> void:
 		label.modulate = builder.light_at(label.position).lerp(Color.WHITE, 0.4)
 	builder.add_child(label)
 	_signs.append(label)
+
+
+func _add_lab_hologram(station: Dictionary) -> void:
+	var hologram: MeshInstance3D = HOLOGRAM.instantiate()
+	hologram.position = builder.to_world(station["at"], 1.55)
+	hologram.rotation_degrees.y = station["rot"]
+	hologram.scale = Vector3.ONE * 1.5
+	builder.add_child(hologram)
 
 
 # ---------------------------------------------------------------- Rozhranie

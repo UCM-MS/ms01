@@ -22,7 +22,7 @@ const P_SHEETS := {
 	"firework": ["res://assets/ui/prank/firework-burst.png", Vector2i(240, 248), 11, 109, false, Vector2i(120, 100)],
 }
 const WHEEL_SIZE := 280.0
-const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
+const COLORS := FractionBar.COLORS
 
 var camera: Camera3D
 
@@ -130,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- Úvod tutoriálu
 
-## Strany úvodu: [{"title", "text", "items"}]. Položka v items je text alebo [čitateľ, menovateľ, farba].
+## Strany úvodu môžu mať vzorec (items) aj nákres článkov (bars: [dieliky, nabité, farba]).
 func show_intro(pages: Array) -> void:
 	_intro_pages = pages
 	_page = 0
@@ -152,6 +152,7 @@ func _show_page() -> void:
 			items.append(item)
 	_intro_strip.items = items
 	_intro_strip.visible = not items.is_empty()
+	FractionBar.show_examples(%IntroBars, page.get("bars", []), Vector2(440, 36))
 	_intro_page.text = "%d / %d" % [_page + 1, _intro_pages.size()]
 	%BackButton.disabled = _page == 0
 	%NextButton.text = "Štart" if _page == _intro_pages.size() - 1 else "Ďalej"
