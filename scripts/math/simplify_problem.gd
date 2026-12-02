@@ -112,5 +112,15 @@ func tag_items() -> Array:
 	return [question]
 
 
+## Vyriešený príklad v jednom riadku ("3/6 = 1/2", "3/4 > 2/3") na spätnú väzbu a zopakovanie.
+func summary() -> String:
+	var parts: Array = tag_items().map(func(item: Variant) -> String: return str(item))
+	if parts.has("?"):
+		parts[parts.find("?")] = solution()
+	else:
+		parts.append_array(["=", solution()])
+	return " ".join(parts)
+
+
 func format_hint() -> String:
 	return "Napíš zlomok v tvare 3/4."

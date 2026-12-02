@@ -51,26 +51,35 @@
 	"intro": [
 		{
 			"title": "Boss 3: Centrálny reaktor",
-			"text": "Meteorit prerazil trup priamo pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 pretrhnutých káblov. Kým štíty nebežia, cez dieru idú opravárske roboty (kanón) aj meteority (plazmová puška).\n\nKeď štíty nabehnú, diera sa zatvorí a meteority prestanú. Potom oprav tri strany reaktora, každá má 5 príkladov; roboty idú ďalej. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Meteorit prerazil trup pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority.\n\nKeď štíty nabehnú, oprav tri strany reaktora, každá má 5 príkladov. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nTab = ďalší cieľ · Esc = pauza"
+		},
+		{
+			"title": "Všetko je sčítanie",
+			"text": "Uzly a strany reaktora: rôzny menovateľ. Najprv spoločný menovateľ, potom sčítaj čitateľov a skráť.\n\nRoboty: rovnaký menovateľ. Meteority: porovnávanie, < čiarkou, > bodkou.",
 			"items": [
-				[
-					4,
-					8
-				],
-				"=",
 				[
 					1,
 					2
 				],
-				"  ",
+				"+",
 				[
-					2,
+					1,
 					3
 				],
-				"<",
+				"=",
 				[
 					3,
-					4
+					6
+				],
+				"+",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					5,
+					6
 				]
 			]
 		}
@@ -204,12 +213,13 @@
 		"opravar": {
 			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
 			"height": 1.8,
-			"level": 1,
+			"level": 0,
 			"tint": [
 				1.0,
 				0.55,
 				0.1
-			]
+			],
+			"kind": "+"
 		},
 		"meteorit": {
 			"model": "res://assets/models/space_kit_kenney/meteor.glb",
@@ -236,7 +246,8 @@
 				0.3,
 				0.7,
 				1.0
-			]
+			],
+			"kind": "+"
 		},
 		"strana": {
 			"model": "res://scenes/enemy/hull_breach.tscn",
@@ -246,7 +257,7 @@
 			"height": 0.4,
 			"scale": 1.5,
 			"level": 1,
-			"kind": "compare",
+			"kind": "+",
 			"tint": [
 				1.0,
 				0.3,

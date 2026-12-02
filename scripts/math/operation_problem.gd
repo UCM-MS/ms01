@@ -134,4 +134,6 @@ func explanation() -> String:
 
 
 func hint() -> String:
+	if op in ["+", "−"] and left.den == right.den:
+		return "%s čitateľov, menovateľ ostáva" % ("sčítaj" if op == "+" else "odčítaj")
 	return {"+": "spoločný menovateľ", "−": "spoločný menovateľ", "·": "čitateľ · čitateľ", ":": "násob prevráteným"}[op]

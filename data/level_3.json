@@ -7,26 +7,35 @@
 	"intro": [
 		{
 			"title": "Sčítanie 2: Trup lode",
-			"text": "R-7 kráča po chrbte obrovskej kolonizačnej lode Erizon. Meteority prederavili trup. V každej diere sú 4 pretrhnuté káble a uniká z nej vzduch. Pri diere sa kamera nakloní priamo nad ňu: každý príklad spojí jeden kábel. Oprava diery sa do času nepočíta.\n\nZa druhou dierou sa trup delí na tri pruhy: krátky stredný, ľavý a dlhý pravý s najviac dierami. Kontrolné body sú pri druhej a pri poslednej diere.\n\nPočas opravy po tebe idú opravárske roboty (kanón) a letia meteority (plazmová puška). Tab = prepni na nepriateľa.\n\nZatiaľ: krátenie a porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "R-7 kráča po trupe lode Erizon. Meteority v ňom prerazili diery. Pri diere sa kamera nakloní nad ňu a každý správny príklad spojí jeden kábel. Oprava sa do času nepočíta.\n\nZa druhou dierou si vyberieš jeden z troch pruhov. Kontrolné body sú pri druhej a pri poslednej diere.\n\nTab = ďalší cieľ · Esc = pauza"
+		},
+		{
+			"title": "Sčítanie s rôznym menovateľom",
+			"text": "Káble: oba zlomky rozšír na spoločný menovateľ, sčítaj čitateľov a výsledok skráť.\n\nRoboty (kanón): rovnaký menovateľ. Meteority (puška): porovnávanie, < čiarkou, > bodkou.",
 			"items": [
-				[
-					4,
-					8
-				],
-				"=",
 				[
 					1,
 					2
 				],
-				"  ",
+				"+",
 				[
-					2,
+					1,
 					3
 				],
-				"<",
+				"=",
 				[
 					3,
-					4
+					6
+				],
+				"+",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					5,
+					6
 				]
 			]
 		}
@@ -240,12 +249,13 @@
 		"opravar": {
 			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
 			"height": 1.8,
-			"level": 1,
+			"level": 0,
 			"tint": [
 				1.0,
 				0.55,
 				0.1
-			]
+			],
+			"kind": "+"
 		},
 		"meteorit": {
 			"model": "res://assets/models/space_kit_kenney/meteor.glb",
@@ -271,7 +281,8 @@
 				1.0,
 				0.3,
 				0.1
-			]
+			],
+			"kind": "+"
 		}
 	},
 	"start": [

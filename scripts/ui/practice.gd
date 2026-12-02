@@ -124,7 +124,7 @@ func _on_answer(text: String) -> void:
 			correct += 1
 			streak += 1
 			Audio.sfx("correct")
-			_say("Správne! %s" % problem.solution(), RIGHT)
+			_say("Správne! %s" % problem.summary(), RIGHT)
 			_next_problem()
 		SimplifyProblem.Result.NOT_REDUCED:
 			_field.clear()
@@ -135,7 +135,7 @@ func _on_answer(text: String) -> void:
 			wrong += 1
 			streak = 0
 			Audio.sfx("bzzt")
-			_say("Nie. Správne je %s.\n%s" % [problem.solution(), problem.explanation()], WRONG)
+			_say("Nie. Správne je %s.\n%s" % [problem.summary(), problem.explanation()], WRONG)
 			_next_problem()
 
 

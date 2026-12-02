@@ -61,16 +61,25 @@
 	"intro": [
 		{
 			"title": "Sčítanie 1: Náraz",
-			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo a húkajú sirény. Opravárske roboty blúdia po chodbách.\n\nV zbrojnici nájdeš novú zbraň: plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom; zbraň sa vymení sama podľa cieľa.\n\nZatiaľ: roboty = krátenie, meteority = porovnávanie.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo, húkajú sirény a po chodbách blúdia opravárske roboty.\n\nV zbrojnici nájdeš plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom. Zbraň sa vymení sama.\n\nTab = ďalší cieľ · Esc = pauza"
+		},
+		{
+			"title": "Sčítanie s rovnakým menovateľom",
+			"text": "Roboty: sčítaj čitateľov, menovateľ ostáva. Výsledok vždy skráť.\n\nMeteority: porovnaj zlomky. < píš čiarkou, > bodkou.",
 			"items": [
 				[
-					4,
-					8
+					1,
+					5
+				],
+				"+",
+				[
+					2,
+					5
 				],
 				"=",
 				[
-					1,
-					2
+					3,
+					5
 				],
 				"  ",
 				[
@@ -285,12 +294,13 @@
 		"opravar": {
 			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
 			"height": 1.8,
-			"level": 1,
+			"level": 0,
 			"tint": [
 				1.0,
 				0.55,
 				0.1
-			]
+			],
+			"kind": "+"
 		},
 		"meteorit": {
 			"model": "res://assets/models/space_kit_kenney/meteor.glb",
@@ -447,7 +457,8 @@
 						"delay": 3.0
 					}
 				]
-			]
+			],
+			"hint": true
 		},
 		{
 			"go_say": "Operátorka: Zbrojnica je hneď na sever.",

@@ -7,6 +7,8 @@ var wrong := 0
 var streak := 0
 var best_streak := 0
 var ult_kills := 0
+## Zle vyriešené príklady so správnym výsledkom, na záverečnú obrazovku (čo si zopakovať).
+var mistakes: Array[String] = []
 
 var _start_msec := 0
 
