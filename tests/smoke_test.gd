@@ -26,6 +26,8 @@ func _ready() -> void:
 	# Vlastný súbor postupu, aby test neprepísal hráčov postup.
 	Campaign.save_path = "user://campaign_test.cfg"
 	Campaign.reset()
+	_test_campaign()
+	Campaign.reset()
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
@@ -651,6 +653,19 @@ func _key(keycode: Key) -> void:
 	event.pressed = false  # inak šípky zostanú "držané" a otáčajú voľný pohľad
 	Input.parse_input_event(event)
 	await get_tree().process_frame
+
+
+## Odomykanie misií a najlepšia známka (postup dieťaťa sa nesmie zhoršiť ani zamknúť).
+func _test_campaign() -> void:
+	var first: String = Campaign.MISSIONS[0]["scene"]
+	_check(not Campaign.unlocked(0), "Misia je otvorená bez lekcie")
+	Campaign.complete_lesson(Campaign.MISSIONS[0]["lesson"])
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Po lekcii sa má otvoriť len prvá misia")
+	Campaign.complete_mission(first, "B")
+	Campaign.complete_mission(first, "C")
+	_check(Campaign.ranks[first] == "B", "Horšia známka prepísala lepšiu")
+	Campaign.complete_mission(first, "P")
+	_check(Campaign.ranks[first] == "P" and Campaign.unlocked(1), "Lepšia známka sa neuložila alebo sa neotvorila ďalšia misia")
 
 
 func _scene() -> Node:
