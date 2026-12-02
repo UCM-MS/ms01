@@ -395,6 +395,39 @@ func _char(x: int, y: int) -> String:
 
 
 ## Výška stropu bunky v dlaždiciach; 0 = stena.
+## Výška stropu nad bunkou v metroch (siréna visí zo stropu svojej miestnosti).
+func ceiling_height(cell: Array) -> float:
+	return _tiles(floori(cell[0]), floori(cell[1])) * _tile_height()
+
+
+## Bod tesne pri najbližšej stene (do 3 buniek) v osi x alebo z, napr. siréna na stene; bez steny bunka ostane.
+func wall_point(cell: Array) -> Array:
+	var at := Vector2(float(cell[0]), float(cell[1]))
+	var best := at
+	var best_distance := INF
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var c := Vector2i(floori(at.x), floori(at.y))
+		for step in 3:
+			if not _is_floor(c.x + dir.x, c.y + dir.y):
+				var edge := at
+				var inset := 0.2 / cell_size  # guľa sirény sa dotkne steny
+				if dir.x != 0:
+					edge.x = c.x + (1.0 - inset if dir.x > 0 else inset)
+				else:
+					edge.y = c.y + (1.0 - inset if dir.y > 0 else inset)
+				if edge.distance_to(at) < best_distance:
+					best_distance = edge.distance_to(at)
+					best = edge
+				break
+			c += dir
+	return [best.x, best.y]
+
+
+## Výška jedného poschodia steny: v dlaždicovom leveli bunka, KitBuilder má vlastnú.
+func _tile_height() -> float:
+	return cell_size
+
+
 func _tiles(x: int, y: int) -> int:
 	return _rooms[_char(x, y)]["tiles"] if _is_floor(x, y) else 0
 

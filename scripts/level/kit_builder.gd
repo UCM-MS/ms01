@@ -165,3 +165,7 @@ func _piece(piece: String, at: Vector3, degrees: float, room: String, parent: No
 			if _tinted.has(key):
 				mesh.set_surface_override_material(i, _tinted[key])
 	return node
+
+
+func _tile_height() -> float:
+	return LEVEL_HEIGHT

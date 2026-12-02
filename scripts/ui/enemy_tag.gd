@@ -22,6 +22,7 @@ var _hint := Label.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false  # HUD ho ukáže, až keď ho postaví nad nepriateľa (inak prvú snímku svieti v rohu)
 	_style.bg_color = Color(0.01, 0.01, 0.02, 0.9)
 	_style.set_border_width_all(2)
 	_style.set_content_margin_all(8)

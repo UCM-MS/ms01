@@ -244,7 +244,9 @@ func _start_alarm(config: Dictionary) -> void:
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		glow.albedo_color = Color(1.0, 0.1, 0.05)
 		lamp.material_override = glow
-		lamp.position = builder.to_world(cell, float(config.get("y", 3.6)))
+		# Na najbližšej stene, najviac 4 m vysoko a pod stropom; predtým visela vo vzduchu uprostred miestnosti.
+		var height := minf(4.0, builder.ceiling_height(cell) - 0.4)
+		lamp.position = builder.to_world(builder.wall_point(cell), float(config.get("y", height)))
 		builder.add_child(lamp)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.12, 0.08)
