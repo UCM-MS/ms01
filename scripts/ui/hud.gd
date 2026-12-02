@@ -184,7 +184,7 @@ func set_ult_charge(charge: int, needed: int) -> void:
 	for i in pips.size():
 		(pips[i] as ColorRect).color = Color(0.3, 0.75, 1.0) if i < charge else Color(0.12, 0.12, 0.16)
 	_ult_ready = charge >= needed
-	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "nabíjanie: ešte %d %s" % [needed - charge, "správna" if needed - charge == 1 else "správne"]
+	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "ešte %d %s" % [needed - charge, "správna" if needed - charge == 1 else "správne"]  # krátke: dlhší text vbehol pod úvodný panel
 	_ult_hint.add_theme_color_override("font_color", Color(0.4, 0.9, 1.0) if _ult_ready else Color(0.55, 0.58, 0.65))
 	if not _ult_ready:
 		_ult_hint.modulate.a = 1.0
