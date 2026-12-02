@@ -184,7 +184,7 @@ func set_ult_charge(charge: int, needed: int) -> void:
 	for i in pips.size():
 		(pips[i] as ColorRect).color = Color(0.3, 0.75, 1.0) if i < charge else Color(0.12, 0.12, 0.16)
 	_ult_ready = charge >= needed
-	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "%d správne za sebou" % needed
+	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "nabíjanie: ešte %d %s" % [needed - charge, "správna" if needed - charge == 1 else "správne"]
 	_ult_hint.add_theme_color_override("font_color", Color(0.4, 0.9, 1.0) if _ult_ready else Color(0.55, 0.58, 0.65))
 	if not _ult_ready:
 		_ult_hint.modulate.a = 1.0
@@ -541,9 +541,10 @@ func _place_tags() -> void:
 		var head := enemy.head_position()
 		var behind := camera.is_position_behind(head)
 		var point := camera.unproject_position(head) * to_hud
-		var off := behind or not Rect2(Vector2.ZERO, _root.size).has_point(point)
+		# Hlava kúsok nad okrajom (blízky vysoký robot) sa ešte ráta: štítok sa pritlačí k okraju.
+		var off := behind or not Rect2(-_root.size * 0.25, _root.size * 1.5).has_point(point)
 		_point_arrow(enemy, head, off and not get_tree().paused)
-		tag.visible = not behind and (not off or tag.is_target)  # mimo záberu len cieľ, ostatných ukáže šípka
+		tag.visible = not off  # mimo záberu ukáže smer šípka (štítok pri okraji by zakryl HUD)
 		if not tag.visible:
 			continue
 		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
@@ -575,6 +576,6 @@ func _point_arrow(enemy: Enemy, head: Vector3, show: bool) -> void:
 	arrow.position = _root.size / 2.0 + dir * reach
 	arrow.rotation = dir.angle()
 	var near := enemy.danger()
-	arrow.scale = Vector2.ONE * lerpf(0.8, 1.6, near)
+	arrow.scale = Vector2.ONE * lerpf(1.2, 2.0, near)
 	arrow.color = (EnemyTag.TARGET if _tags.has(enemy) and _tags[enemy].is_target else EnemyTag.IDLE.lerp(EnemyTag.PARRY, near))
 	arrow.modulate.a = 1.0 if near < 0.6 else 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.008))
