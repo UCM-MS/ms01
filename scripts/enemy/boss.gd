@@ -65,6 +65,8 @@ var _timer := Timer.new()
 var _anchors: Dictionary = {}
 var _kind: Dictionary
 var _compare := false
+## "+", "−", "·", ":" = príklady na operácie (sekcie 3–6), inak krátenie / porovnávanie.
+var _op := ""
 var _orb: MeshInstance3D = null
 
 
@@ -77,6 +79,7 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	health = BossHealth.new(BossHealth.PER_PART[Settings.difficulty])
 	_kind = MODELS[config.get("model", "mech_type3")]
 	_compare = config.get("kind") == "compare"
+	_op = config.get("kind", "") if config.get("kind", "") in OperationProblem.OPS else ""
 	charge = config.get("charge", false)
 	phased = config.get("phases", false)
 	_parry_time = float(config.get("charge_time", _parry_time))
@@ -315,7 +318,15 @@ func _flash() -> void:
 	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.9, 0.0, 0.3)
 
 
+## Po zlej odpovedi: vysvetlenie prezradilo výsledok, časť dostane nový príklad.
+func reroll(part: BossPart) -> void:
+	part.problem = _problem(_level)
+	part_changed.emit(part)
+
+
 func _problem(level: int) -> SimplifyProblem:
+	if _op != "":
+		return OperationProblem.make(_op, level, _rng)
 	return CompareProblem.make(level, _rng) if _compare else SimplifyProblem.generate(level, _rng)
 
 

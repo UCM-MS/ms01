@@ -558,12 +558,16 @@ func _wrong(problem: SimplifyProblem) -> void:
 	_lose_cell()
 	# Vysvetlenie prezradí výsledok: nepriateľ dostane nový príklad rovnakej úrovne, aby dieťa postup
 	# skúsilo samo a neopisovalo (a pri kolese neskúšalo všetky možnosti postupne).
-	if not _finished and target != null and target.is_active() and not (target is BossPart):
+	if _finished or target == null or not target.is_active():
+		return
+	if target is BossPart:
+		_boss.reroll(target as BossPart)  # štítok postaví _on_boss_part_changed
+	else:
 		target.problem = _problem(target.config(), target.spawn_entry)
 		hud.remove_tag(target)
 		hud.add_tag(target)
 		hud.set_target(target)
-		hud.log_line("nový príklad · použi rovnaký postup", Color(1.0, 0.85, 0.4))
+	hud.log_line("nový príklad · použi rovnaký postup", Color(1.0, 0.85, 0.4))
 
 
 func _lose_cell() -> void:
