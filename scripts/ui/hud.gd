@@ -536,7 +536,11 @@ func _place_tags() -> void:
 		board.position = camera.unproject_position(path[1]) * to_hud - board.size / 2.0
 	if _crosshair != null:
 		_crosshair.position = (_root.size - _crosshair.size) / 2.0
-	for enemy: Enemy in _tags:
+	# Cieľ ide prvý, ostatné štítky sa od neho (a od seba) odsunú bokom, aby sa príklady neprekrývali.
+	var order: Array = _tags.keys()
+	order.sort_custom(func(a: Enemy, b: Enemy) -> bool: return _tags[a].is_target and not _tags[b].is_target)
+	var placed: Array[Rect2] = []
+	for enemy: Enemy in order:
 		var tag: EnemyTag = _tags[enemy]
 		var head := enemy.head_position()
 		var behind := camera.is_position_behind(head)
@@ -551,7 +555,15 @@ func _place_tags() -> void:
 		if tag_beside and enemy.is_repair():
 			pos = point + Vector2(_root.size.y * 0.3, -tag.size.y / 2.0)
 		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
-		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, bottom))
+		var low := Vector2(8, 70)
+		var high := _root.size - tag.size - Vector2(8, bottom)
+		pos = pos.clamp(low, high)
+		for other in placed:  # shortcut: jeden prechod, pri troch a viac štítkoch na kope sa môžu ešte dotýkať
+			var rect := Rect2(pos, tag.size)
+			if rect.intersects(other):
+				pos.x = other.end.x + 6.0 if rect.get_center().x >= other.get_center().x else other.position.x - tag.size.x - 6.0
+		tag.position = pos.clamp(low, high)
+		placed.append(Rect2(tag.position, tag.size))
 
 
 func _point_arrow(enemy: Enemy, head: Vector3, show: bool) -> void:
