@@ -136,7 +136,12 @@ assets/models/colonists/ (Character_30, Character_06, Character_29_Female, Chara
   Characters PSX 1.2, verzie No-Rig (autor, URL a licencia: DOPLNIŤ, balík neobsahuje licenciu).
   Úpravy: žiadne; textúra 512x512 priradená v kóde. Spiaci kolonisti v kryokomorách.
 
-assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
+audio/music/*.ogg
+  Soundtrack Fraktality od Jakuba Kerúľa (Sh4D), séria C01–C10 zo zvukového archívu dodaného tímom.
+  Verzie: C01–C09 z archívov označených (1), C10 z archívu označeného (4).
+  Úpravy: vyrovnaná hlasitosť, prevod zo stereo WAV do Ogg Vorbis.
+
+assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio/sfx (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
 
 assets/models/space_kit_quaternius/ (Rock_*, Rock_Large_*, Tree_Lava_*, Tree_Spikes_*, Plant_*, Grass_*, Bush_*)

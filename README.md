@@ -154,7 +154,7 @@ godot --path . res://tests/lesson_demo_test.tscn
 
 - Sekcie 5 Násobenie a 6 Finále sú v kampani zamknuté; v základni je zatiaľ len lekcia
   a prax násobenia.
-- Hudba v `audio/music` je dočasný podklad; soundtrack od Jakuba (Sh4D) sa ešte vkladá.
+- Soundtrack od Jakuba (Sh4D) je v `audio/music`. Menu, základňa a štyri sekcie kampane majú vlastné skladby. Súboje so strážcami a časovaný MELTDOWN používajú samostatné skladby. Výhra a prehra prehrajú krátku jednorazovú znelku.
 - Pri niektorých assetoch v `CREDITS.txt` treba doplniť autora, zdroj alebo licenciu.
 
 ## Licencie
