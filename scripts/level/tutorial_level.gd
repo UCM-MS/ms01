@@ -190,6 +190,8 @@ func save_checkpoint() -> void:
 func _begin() -> void:
 	if _data.has("impact") and _stop < 0:  # z kontrolného bodu bez úvodného záberu
 		await _impact_scene()
+	if _data.has("airlock") and _stop < 0:
+		await _airlock(true)
 	stats.start()
 	if Campaign.god_mode:
 		_set_ult_charge(ULT_STREAK)
@@ -222,6 +224,35 @@ func _impact_scene() -> void:
 	scene.queue_free()
 	rig.camera.current = true
 	await create_tween().tween_property(fade, "color:a", 0.0, 0.4).finished
+	fade.queue_free()
+
+
+## Záber zvonka na prielez v trupe (AirlockScene): R-7 ním vyjde na trup (`out`), alebo sa vráti do lode a level skončí.
+func _airlock(out: bool) -> void:
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 1.0 if out else 0.0)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fade)
+	var config: Dictionary = _data["airlock"]
+	var scene := AirlockScene.new()
+	builder.add_child(scene)
+	scene.global_position = builder.to_world(config["out" if out else "in"])
+	hud.log_line("Enter = preskočiť", Color(0.6, 0.65, 0.7))
+	_impact_playing = true
+	hud.set_cinematic(true)
+	var since := Time.get_ticks_msec()
+	await scene.play(out, rig, fade, config["say_out" if out else "say_in"], func(line: String) -> void:
+		hud.log_line(line)
+		Audio.sfx("voice"))
+	_impact_playing = false
+	Engine.time_scale = 1.0
+	hud.set_cinematic(false)
+	if not out:
+		stats.skip(Time.get_ticks_msec() - since)  # záber sa do času nepočíta
+		_finish(true)
+		return
+	rig.camera.current = true
 	fade.queue_free()
 
 
@@ -651,6 +682,8 @@ func _on_arrived() -> void:
 	if _leaving:
 		if _data.has("elevator"):
 			_ride_elevator()
+		elif _data.has("airlock"):
+			_airlock(false)
 		else:
 			_victory()
 		return

@@ -66,6 +66,16 @@ func _ready() -> void:
 		await _shot("18_impact_dark")
 		await _wait(3.0)
 		_check(level.rig.camera.current, "Po zábere nárazu sa kamera nevrátila do R-7")
+	if level._data.has("airlock") and OS.get_environment("ZK_CHECKPOINT") == "":  # R-7 vyjde prielezom na trup
+		await _wait(1.2)
+		_check(not level.rig.camera.current, "Prielez sa neukázal zvonka")
+		await _shot("20_airlock_open")
+		await _wait(1.3)
+		await _shot("20_airlock_float")
+		await _wait(1.3)
+		await _shot("20_airlock_clamp")
+		await _wait(2.0)
+		_check(level.rig.camera.current, "Po prieleze sa kamera nevrátila do R-7")
 	await _wait(0.6)
 	await _shot("04_walk")
 	_check(not level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď je vidieť bez nepriateľa")
@@ -228,6 +238,7 @@ func _play(level: TutorialLevel) -> void:
 	var tested_choice := false
 	var tested_spider := false
 	var shot_outro := false
+	var shot_airlock := false
 	var tested_meteor := false
 	var tested_cargo := false
 	var tested_repair := false
@@ -270,6 +281,15 @@ func _play(level: TutorialLevel) -> void:
 			shot_tower = true
 			await _wait(0.5)
 			await _shot("21_tower")
+		if level._leaving and level._impact_playing and not shot_airlock:  # návrat prielezom do lode
+			shot_airlock = true
+			await _wait(1.4)
+			await _shot("21_airlock_open")
+			await _wait(1.0)
+			await _shot("21_airlock_float")
+			await _wait(1.0)
+			await _shot("21_airlock_sink")
+			continue
 		if level._riding and not shot_lift:
 			shot_lift = true
 			await _shot("09_lift_door")
@@ -434,7 +454,7 @@ func _play(level: TutorialLevel) -> void:
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
-	_check(level.outro != null and level.outro.camera.current, "Chýba animovaný koniec levelu")
+	_check(shot_airlock or (level.outro != null and level.outro.camera.current), "Chýba animovaný koniec levelu")
 	_check(tested_ult or OS.get_environment("ZK_CHECKPOINT") != "", "UCM Blaster sa nenabil")  # z kontrolného bodu ostáva málo cieľov
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
 		var fork: int = level._data["stops"].find_custom(func(st: Dictionary) -> bool: return st.has("choice"))
