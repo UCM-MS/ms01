@@ -413,7 +413,7 @@
 				"win_say": "uzol 1 beží · ešte jeden",
 				"timed": true,
 				"top_back": 4.5,
-				"meltdown": 360
+				"meltdown": 540
 			}
 		},
 		{
@@ -568,7 +568,7 @@
 				"win_say": "veža 1 chladí · reaktor trochu vychladol",
 				"timed": true,
 				"top_back": 4.5,
-				"meltdown": 420
+				"meltdown": 600
 			}
 		},
 		{
