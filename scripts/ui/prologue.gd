@@ -3,7 +3,7 @@ extends Control
 ## a menovateľ, rovnaká hodnota, krátenie); ďalšie sa otvárajú z terminálov v základni (Campaign.lesson).
 ## Na stranách s otázkou sa odpovedá kolesom (1–4) a ďalej sa ide až po správnej
 ## odpovedi; zlá odpoveď nič nestojí, len ukáže radu. Enter = ďalej, Esc = preskočiť.
-const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
+const COLORS := FractionBar.COLORS
 const RIGHT := Color(0.4, 1.0, 0.55)
 
 var _pages: Array = JSON.parse_string(FileAccess.get_file_as_string(Campaign.lesson))
@@ -14,6 +14,8 @@ var _leaving := false
 
 func _ready() -> void:
 	%Wheel.picked.connect(_on_picked)
+	%Next.pressed.connect(_next)
+	%Skip.pressed.connect(_leave)
 	_show_page(0)
 
 
@@ -39,19 +41,14 @@ func _show_page(index: int) -> void:
 	%Title.text = page["title"]
 	%Text.text = page["text"]
 	%Feedback.text = ""
+	%Feedback.visible = false
 	%Page.text = "%d / %d" % [index + 1, _pages.size()]
-	%Hint.text = "Vyber odpoveď šípkami a Enterom alebo klávesom 1–%d" % question["choices"].size() if not _solved else "Enter – ďalej    Esc – preskočiť"
-	for child in %Bars.get_children():
-		child.queue_free()
-	for spec: Array in page.get("bars", []):
-		var bar := FractionBar.new()
-		bar.custom_minimum_size = Vector2(600, 64)  # vždy rovnaký celok, aby sa dalo porovnávať
-		bar.parts = spec[0]
-		bar.filled = spec[1]
-		bar.color = COLORS[spec[2] if spec.size() > 2 else "cyan"]
-		bar.reveal = 0.0
-		%Bars.add_child(bar)
-		create_tween().tween_property(bar, "reveal", 1.0, 0.15 * spec[1]).set_delay(0.2)
+	%Hint.visible = not _solved
+	if not _solved:
+		%Hint.text = "Vyber odpoveď šípkami a Enterom alebo klávesom 1–%d." % question["choices"].size()
+	%Next.visible = _solved
+	%Next.text = "Dokončiť   →" if index == _pages.size() - 1 else "Ďalej   →"
+	FractionBar.show_examples(%Bars, page.get("bars", []), Vector2(600, 60), _solved)
 	var items: Array = []
 	for item: Variant in page.get("items", []):
 		if item is Array:
@@ -63,16 +60,24 @@ func _show_page(index: int) -> void:
 	%Wheel.visible = not _solved
 	%Wheel.enabled = not _solved
 	if not _solved:
+		if %Skip.has_focus():
+			%Skip.release_focus()
 		var choices: Array[Fraction] = []
 		for text: String in question["choices"]:
 			choices.append(Fraction.parse(text))
 		await get_tree().process_frame  # koleso kreslí výseky podľa svojej veľkosti
 		%Wheel.set_choices(choices)
+	else:
+		%Next.grab_focus()
 	Audio.sfx("voice")
 
 
 func _on_picked(text: String) -> void:
+	if _solved or _leaving:
+		return
+	var index := _page
 	var question: Dictionary = _pages[_page]["question"]
+	%Feedback.visible = true
 	# Koleso vracia zlomok ako text "a/b" (celé číslo ako "2").
 	if text == str(Fraction.parse(question["choices"][question["answer"]])):
 		_solved = true
@@ -81,7 +86,8 @@ func _on_picked(text: String) -> void:
 		%Feedback.text = "Správne!"
 		Audio.sfx("correct")
 		await get_tree().create_timer(0.9).timeout
-		_next()
+		if _page == index:
+			_next()
 	else:
 		%Feedback.modulate = COLORS["red"]
 		%Feedback.text = "Ešte nie. " + question["hint"]

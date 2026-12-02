@@ -17,6 +17,7 @@
 	"start": [8.0, 17.3],
 	"stations": [
 		{"at": [8.0, 2.45], "rot": 0, "mission": true, "name": "KAMPAŇ", "info": "výťah k misiám"},
+		{"at": [9.6, 15.45], "rot": -65, "fractal_lab": true, "name": "FRAKTÁLY", "info": "vyskúšaj tri rastúce vzory"},
 		{"at": [2.45, 13.5], "rot": 90, "lesson": "res://data/prologue.json", "name": "ZÁKLADY", "info": "čo je zlomok, krátenie", "topic": "zaklady"},
 		{"at": [3.5, 12.45], "rot": 0, "practice": "zaklady", "needs": "res://data/prologue.json", "name": "PRAX", "info": "generátor príkladov · krátenie"},
 		{"at": [3.5, 14.55], "rot": 180, "arcade": "zaklady", "needs": "res://data/prologue.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · krátenie"},
