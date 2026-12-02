@@ -3,7 +3,7 @@
 	"short_title": "Boss 3 · Centrálny reaktor",
 	"result_title": "REAKTOR OPRAVENÝ",
 	"par_time": 600,
-	"boot_line": "R-7 · reaktorová hala · cieľ: nahodiť štíty a opraviť tri strany reaktora",
+	"boot_line": "R-7 · reaktorová hala · cieľ: nahodiť štíty a opraviť tri chladiace veže, kým sa reaktor neroztaví",
 	"alarm": {
 		"sirens": [
 			[
@@ -50,11 +50,11 @@
 	"intro": [
 		{
 			"title": "Boss 3: Centrálny reaktor",
-			"text": "Meteorit prerazil trup pri centrálnom reaktore. Najprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority.\n\nKeď štíty nabehnú, oprav tri strany reaktora, každá má 5 príkladov. Kontrolný bod je pred súbojom a po nahodení štítov.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
+			"text": "Meteorit prerazil trup pri centrálnom reaktore a chladenie nefunguje. Reaktor sa prehrieva: hore beží MELTDOWN, keď dôjde na nulu, reaktor sa roztaví.\n\nNajprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority. Potom oprav tri chladiace veže, každá má 5 káblov. Každá oprava pridá 30 sekúnd.\n\nKontrolný bod je pred štítmi a pred vežami.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
 		},
 		{
 			"title": "Všetko je sčítanie",
-			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nUzly, strany reaktora aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nUzly, veže aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
 			"items": [
 				[
 					1,
@@ -208,8 +208,8 @@
 			],
 			"kind": "+"
 		},
-		"strana": {
-			"model": "res://scenes/enemy/hull_breach.tscn",
+		"veza": {
+			"model": "res://scenes/enemy/cooling_tower.tscn",
 			"repair": true,
 			"hole": false,
 			"turn": 90.0,
@@ -412,7 +412,8 @@
 				],
 				"win_say": "uzol 1 beží · ešte jeden",
 				"timed": true,
-				"top_back": 4.5
+				"top_back": 4.5,
+				"meltdown": 360
 			}
 		},
 		{
@@ -501,18 +502,26 @@
 			}
 		},
 		{
-			"go_say": "Operátorka: Reaktor má tri ramená. Oprav vedenie v každom.",
+			"go_say": "Operátorka: Štíty držia, ale reaktor sa prehrieva. Chladiace veže sú pokazené, oprav ich.",
 			"path": [
 				[
-					10.25,
-					4.7
+					9.7,
+					5.4
+				],
+				[
+					9.8,
+					6.2
+				],
+				[
+					10.2,
+					6.2
 				]
 			],
 			"look": [
-				9.5,
-				5.1
+				11.4,
+				6.2
 			],
-			"say": "REAKTOR · strana 1 · roboty idú z lode",
+			"say": "CHLADENIE · veža 1 · roboty idú z lode",
 			"circuit": {
 				"count": 1,
 				"checkpoint": true,
@@ -521,16 +530,16 @@
 				"max": 3,
 				"top_view": true,
 				"top_high": 9.0,
-				"what": "reaktor · strana 1",
+				"what": "chladenie · veža 1",
 				"repairs": [
 					{
-						"type": "strana",
+						"type": "veza",
 						"at": [
-							9.5,
-							5.12
+							11.4,
+							6.2
 						],
 						"hits": 5,
-						"say": "strana reaktora 1 · 5 príkladov"
+						"say": "chladiaca veža 1 · 5 káblov"
 					}
 				],
 				"attackers": [
@@ -556,28 +565,102 @@
 						]
 					}
 				],
-				"win_say": "strana 1 opravená · reaktor sa prebúdza",
+				"win_say": "veža 1 chladí · reaktor trochu vychladol",
+				"timed": true,
+				"top_back": 4.5,
+				"meltdown": 420
+			}
+		},
+		{
+			"go_say": "Operátorka: Druhá veža je pri dverách.",
+			"path": [
+				[
+					9.4,
+					7.4
+				],
+				[
+					9.9,
+					7.9
+				]
+			],
+			"look": [
+				10.8,
+				8.8
+			],
+			"say": "CHLADENIE · veža 2",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "chladenie · veža 2",
+				"repairs": [
+					{
+						"type": "veza",
+						"at": [
+							10.8,
+							8.8
+						],
+						"hits": 5,
+						"say": "chladiaca veža 2 · 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "veža 2 chladí · ešte jedna",
 				"timed": true,
 				"top_back": 4.5
 			}
 		},
 		{
-			"go_say": "Operátorka: Ďalšie rameno, smerom k dverám.",
+			"go_say": "Operátorka: Posledná veža. Drž sa, ide to o celú loď.",
 			"path": [
-				[
-					10.8,
-					7.4
-				],
 				[
 					8.0,
-					8.6
+					8.4
+				],
+				[
+					6.2,
+					7.6
+				],
+				[
+					6.2,
+					6.2
+				],
+				[
+					5.8,
+					6.2
 				]
 			],
 			"look": [
-				8.0,
-				7.75
+				4.6,
+				6.2
 			],
-			"say": "REAKTOR · strana 2",
+			"say": "CHLADENIE · veža 3",
 			"circuit": {
 				"count": 1,
 				"checkpoint": false,
@@ -586,16 +669,16 @@
 				"max": 3,
 				"top_view": true,
 				"top_high": 9.0,
-				"what": "reaktor · strana 2",
+				"what": "chladenie · veža 3",
 				"repairs": [
 					{
-						"type": "strana",
+						"type": "veza",
 						"at": [
-							8.0,
-							7.75
+							4.6,
+							6.2
 						],
 						"hits": 5,
-						"say": "strana reaktora 2 · 5 príkladov"
+						"say": "chladiaca veža 3 · posledných 5 káblov"
 					}
 				],
 				"attackers": [
@@ -621,76 +704,13 @@
 						]
 					}
 				],
-				"win_say": "strana 2 opravená · ešte jedna",
+				"win_say": "Operátorka: Všetky veže chladia! Reaktor je stabilný, loď má znova plný výkon.",
 				"timed": true,
-				"top_back": 4.5
-			}
-		},
-		{
-			"go_say": "Operátorka: Posledné rameno. Drž sa, ide to o celú loď.",
-			"path": [
-				[
-					5.2,
-					7.4
-				],
-				[
-					5.75,
-					4.7
-				]
-			],
-			"look": [
-				6.5,
-				5.1
-			],
-			"say": "REAKTOR · strana 3",
-			"circuit": {
-				"count": 1,
-				"checkpoint": false,
-				"every": 7.0,
-				"first": 4.0,
-				"max": 3,
-				"top_view": true,
-				"top_high": 9.0,
-				"what": "reaktor · strana 3",
-				"repairs": [
-					{
-						"type": "strana",
-						"at": [
-							6.5,
-							5.12
-						],
-						"hits": 5,
-						"say": "strana reaktora 3 · posledných 5 príkladov"
-					}
-				],
-				"attackers": [
-					{
-						"type": "opravar",
-						"at": [
-							7.5,
-							10.6
-						]
-					},
-					{
-						"type": "opravar",
-						"at": [
-							3.6,
-							9.4
-						]
-					},
-					{
-						"type": "opravar",
-						"at": [
-							12.4,
-							9.4
-						]
-					}
-				],
-				"win_say": "Operátorka: Reaktor beží! Loď má znova plný výkon.",
-				"timed": true,
-				"top_back": 4.5
+				"top_back": 4.5,
+				"meltdown_stop": true
 			}
 		}
 	],
-	"repairs_label": "opravené diely"
+	"repairs_label": "opravené diely",
+	"meltdown_bonus": 30
 }
