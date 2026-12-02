@@ -53,7 +53,7 @@
 		{"model": "oil_barrel_rust", "at": [13.1, 12.7]},
 		{"model": "jersey_barrier", "at": [20.5, 5.4]},
 		{"model": "wooden_pallet", "at": [21.4, 12.4]},
-		{"model": "wooden_crate", "at": [21.4, 12.4], "rot": -12},
+		{"model": "wooden_crate", "at": [21.4, 12.4], "y": 0.12, "rot": -12},
 		{"model": "metal_locker", "at": [12.3, 6.5], "rot": 90},
 		{"model": "metal_locker", "at": [12.3, 7.1], "rot": 90}
 	],

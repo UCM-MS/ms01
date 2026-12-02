@@ -84,7 +84,7 @@
 		{"model": "jersey_barrier", "at": [3.8, 1.3]},
 		{"model": "wooden_crate", "at": [13.4, 1.5], "rot": 20},
 		{"model": "wooden_pallet", "at": [10.8, 8.0]},
-		{"model": "wooden_crate", "at": [10.8, 8.0], "rot": -15},
+		{"model": "wooden_crate", "at": [10.8, 8.0], "y": 0.12, "rot": -15},
 		{"model": "wooden_crate", "at": [20.9, 7.8], "rot": 30},
 		{"model": "oil_barrel_rust", "at": [21.2, 9.5]},
 		{"model": "oil_barrel_rust", "at": [20.7, 10.1]},
