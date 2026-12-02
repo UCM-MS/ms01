@@ -974,13 +974,14 @@ func _spawn(entry: Dictionary) -> void:
 	var enemy: Enemy = ENEMY_SCENE.instantiate()
 	enemy.setup(_problem(config, entry), config, rig, _stops[_stop].get("hint", false))
 	enemy.spawn_entry = entry
-	enemy.hits_left = int(entry.get("hits", 1))
+	enemy.hits_left = int(entry.get("hits", config.get("hits", 1)))
 	enemy.speed_scale = float(entry.get("speed", 1.0))
 	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
+	enemy.cargo_dropped.connect(_on_cargo_dropped)
 	_alive.append(enemy)
 	hud.add_tag(enemy)
 	Audio.sfx("enemy_glitch", 0.8)
@@ -1018,6 +1019,30 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	var entry := enemy.spawn_entry.duplicate()
 	entry["delay"] = 0.0
 	get_tree().create_timer(REPLACE_DELAY, false).timeout.connect(_spawn.bind(entry))
+
+
+## Nákladný robot zhodil kontajner: spadne pred R-7, otras, článok batérie preč.
+func _on_cargo_dropped(enemy: Enemy) -> void:
+	if _finished:
+		return
+	var crate: Node3D = load(enemy.config()["drop"]["model"]).instantiate()
+	crate.scale = Vector3.ONE * 0.16
+	add_child(crate)
+	var front := rig.global_position - rig.global_basis.z * 1.6
+	crate.global_position = front + Vector3.UP * 7.0
+	crate.rotation.y = rig.rotation.y + randf_range(-0.4, 0.4)
+	var fall := create_tween()
+	fall.tween_property(crate, "global_position", front, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	fall.tween_callback(func() -> void:
+		Audio.sfx("explosion_debris")
+		rig.rumble(0.35))
+	fall.tween_interval(1.6)
+	fall.tween_property(crate, "scale", Vector3.ZERO, 0.3)
+	fall.tween_callback(crate.queue_free)
+	stats.reset_streak()
+	_set_ult_charge(0)
+	hud.log_line("náklad zhodený! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	_lose_cell()
 
 
 func _forget(enemy: Enemy) -> void:

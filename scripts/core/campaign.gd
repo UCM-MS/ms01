@@ -9,7 +9,7 @@ const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
-## Zatiaľ sekcie 1 (Základy), 2 (Porovnávanie) a 3 (Sčítanie); ďalšie sú naplánované v PRIBEH.md. Názvy misií sú v SECTIONS.
+## Zatiaľ sekcie 1 (Základy), 2 (Porovnávanie), 3 (Sčítanie) a 4 (Odčítanie); ďalšie sú naplánované v PRIBEH.md. Názvy misií sú v SECTIONS.
 const MISSIONS := [
 	{"scene": "res://scenes/levels/tutorial_1.tscn", "lesson": "res://data/prologue.json"},
 	{"scene": "res://scenes/levels/level_1.tscn", "lesson": "res://data/prologue.json"},
@@ -20,15 +20,18 @@ const MISSIONS := [
 	{"scene": "res://scenes/levels/level_3_recap.tscn", "lesson": "res://data/lessons/scitanie.json"},
 	{"scene": "res://scenes/levels/level_3.tscn", "lesson": "res://data/lessons/scitanie.json"},
 	{"scene": "res://scenes/levels/level_3_boss.tscn", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_4_recap.tscn", "lesson": "res://data/lessons/odcitanie.json"},
+	{"scene": "res://scenes/levels/level_4.tscn", "lesson": "res://data/lessons/odcitanie.json"},
+	{"scene": "res://scenes/levels/level_4_boss.tscn", "lesson": "res://data/lessons/odcitanie.json"},
 ]
 ## Mapa kampane: všetkých 6 sekcií podľa PRIBEH.md. Misie bez scény v MISSIONS sú zatiaľ zástupné dlaždice.
 const SECTIONS := [
 	{"name": "Základy", "titles": ["Kalibrácia", "Hangár", "Strážca hangára"]},
 	{"name": "Porovnávanie", "titles": ["Kryosklad", "Kryopaluba", "Strážca kryokomôr"]},
 	{"name": "Sčítanie", "titles": ["Náraz", "Trup lode", "Centrálny reaktor"]},
-	{"name": "Odčítanie", "titles": ["Opakovanie", "Vrak lode", "Strážca vraku"]},
-	{"name": "Násobenie", "titles": ["Opakovanie", "Povrch planéty", "Ťažobný robot"]},
-	{"name": "Delenie", "titles": ["Opakovanie", "Jadro OPTIMUM", "OPTIMUM"]},
+	{"name": "Odčítanie", "titles": ["Zásoby", "Kyslíková stanica", "Strážca zásob"]},
+	{"name": "Násobenie", "titles": ["Montáž", "Továreň", "Replikátor"]},
+	{"name": "Finále", "titles": ["Uzávera", "Jadro OPTIMUM", "OPTIMUM"]},
 ]
 ## P = perfektné (všetky tri známky S), lepšie ako S.
 const GRADES := ["P", "S", "A", "B", "C", "D"]
