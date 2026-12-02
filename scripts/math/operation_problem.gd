@@ -129,7 +129,7 @@ func solution() -> String:
 
 
 func tag_title() -> String:
-	return {"+": "SČÍTAJ", "−": "ODČÍTAJ", "·": "VYNÁSOB", ":": "VYDEĽ"}[op]
+	return {"+": "SČÍTAJ", "−": "ZOSTANE?", "·": "VYNÁSOB", ":": "VYDEĽ"}[op]
 
 
 func tag_items() -> Array:

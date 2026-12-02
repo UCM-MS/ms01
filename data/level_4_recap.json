@@ -30,119 +30,6 @@
 			]
 		}
 	],
-	"cell_size": 4.0,
-	"wall_tiles": 1,
-	"kit": {
-		"floor": [
-			"Platform_Simple",
-			"Platform_Simple2",
-			"Platform_CenterPlate",
-			"Platform_Squares"
-		],
-		"ceiling": "Platform_Simple",
-		"wall": [
-			"WallBand_Straight",
-			"WallAstra_Straight_Flat"
-		],
-		"top": "TopSimple_Straight",
-		"column": "Column_Round"
-	},
-	"rooms": {
-		"a": {
-			"top": [
-				0.85,
-				0.95,
-				1.0
-			],
-			"bottom": [
-				0.4,
-				0.5,
-				0.6
-			]
-		},
-		"b": {
-			"top": [
-				0.7,
-				0.9,
-				1.0
-			],
-			"bottom": [
-				0.3,
-				0.42,
-				0.55
-			]
-		},
-		"c": {
-			"top": [
-				0.75,
-				0.95,
-				1.0
-			],
-			"bottom": [
-				0.25,
-				0.4,
-				0.55
-			],
-			"wall_tiles": 2,
-			"kit": {
-				"wall": [
-					"WallAstra_Straight",
-					"WallAstra_Straight_Divided"
-				],
-				"top": "TopPlastic_Straight"
-			}
-		},
-		"d": {
-			"top": [
-				0.6,
-				0.8,
-				1.0
-			],
-			"bottom": [
-				0.2,
-				0.3,
-				0.5
-			]
-		},
-		"e": {
-			"top": [
-				0.95,
-				0.95,
-				1.0
-			],
-			"bottom": [
-				0.45,
-				0.45,
-				0.6
-			],
-			"kit": {
-				"top": "TopCables_Straight",
-				"floor": [
-					"Platform_Metal",
-					"Platform_Metal2",
-					"Platform_3Plates",
-					"Platform_X"
-				]
-			}
-		}
-	},
-	"map": [
-		"###################",
-		"#ccccccccc###eeeee#",
-		"#ccccccccc###eeeee#",
-		"#cccccccccdddeeeee#",
-		"#ccccccccc###eeeee#",
-		"#ccccccccc###eeeee#",
-		"#ccccccccc###eeeee#",
-		"####b##############",
-		"####b##############",
-		"####b##############",
-		"##aaaaa############",
-		"##aaaaa############",
-		"##aaaaa############",
-		"##aaaaa############",
-		"###################"
-	],
 	"enemies": {
 		"jednotka": {
 			"height": 2.1,
@@ -185,374 +72,972 @@
 			]
 		}
 	},
+	"cell_size": 4.0,
+	"wall_tiles": 2,
+	"kit": {
+		"floor": [
+			"Platform_DarkPlates",
+			"Platform_3Plates",
+			"Platform_Metal2"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallBand_Straight_Broken",
+			"WallAstra_Straight_Divided"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"s": {
+			"top": [
+				1.0,
+				0.68,
+				0.3
+			],
+			"bottom": [
+				0.32,
+				0.17,
+				0.06
+			]
+		}
+	},
+	"map": [
+		"####################",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"#ssssssssssssssssss#",
+		"####################"
+	],
+	"alarm": {
+		"color": "ffa31a",
+		"sound": false,
+		"sirens": [
+			[
+				1,
+				1
+			],
+			[
+				9,
+				1
+			],
+			[
+				18,
+				1
+			],
+			[
+				1,
+				8
+			],
+			[
+				10,
+				8
+			],
+			[
+				18,
+				8
+			]
+		]
+	},
 	"props": [
 		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
+			"model": "res://assets/models/containers/yellow_container.tscn",
 			"at": [
-				1.35,
-				1.6
+				4.5,
+				1.3
 			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				1.35,
-				2.6
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				1.35,
-				3.6
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				1.35,
-				4.6
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				1.35,
-				5.6
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				9.65,
-				1.6
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				9.65,
-				4.6
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				9.65,
-				5.6
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				2.6,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				3.6,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				5.4,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				6.4,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				7.4,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				8.4,
-				1.35
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				13.35,
-				1.6
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/cryopod/cryo_pod.tscn",
-			"at": [
-				13.35,
-				5.4
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Computer.gltf",
-			"at": [
-				2.6,
-				10.4
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Computer.gltf",
-			"at": [
-				6.4,
-				10.4
-			],
-			"rot": 0
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
 		},
 		{
 			"model": "res://assets/models/containers/blue_container.tscn",
 			"at": [
-				6.5,
-				13.5
-			],
-			"rot": 20,
-			"scale": 0.15
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
-			"at": [
-				2.4,
-				13.6
-			],
-			"rot": 0
-		},
-		{
-			"model": "res://assets/models/megakit/Decal_2.gltf",
-			"at": [
 				4.5,
-				4.0
+				1.3
 			],
-			"rot": 0,
-			"y": 0.02,
-			"scale": 2.0
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
 		},
 		{
 			"model": "res://assets/models/containers/red_container.tscn",
 			"at": [
-				17.4,
-				1.5
+				4.5,
+				2.25
 			],
-			"rot": 10,
-			"scale": 0.15
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				4.5,
+				2.25
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
 		},
 		{
 			"model": "res://assets/models/containers/orange_container.tscn",
 			"at": [
-				17.5,
-				6.4
+				4.5,
+				3.2
 			],
-			"rot": -15,
-			"scale": 0.15
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				4.5,
+				3.2
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
 		},
 		{
 			"model": "res://assets/models/containers/black_container.tscn",
 			"at": [
-				16.8,
-				6.5
+				4.5,
+				3.2
 			],
-			"rot": 40,
-			"scale": 0.15
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
 		},
 		{
-			"model": "res://assets/models/megakit/Prop_Barrel_Large.gltf",
+			"model": "res://assets/models/containers/green_container.tscn",
 			"at": [
-				14.0,
-				6.5
+				4.5,
+				4.15
 			],
-			"rot": 0
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
 		},
 		{
-			"model": "res://assets/models/megakit/Prop_ItemHolder.gltf",
+			"model": "res://assets/models/containers/red_container.tscn",
 			"at": [
-				15.5,
+				4.5,
+				4.15
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				4.5,
+				4.15
+			],
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				4.5,
+				5.1
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				4.5,
+				5.1
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				4.5,
+				5.1
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				4.5,
+				6.05
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				4.5,
+				6.05
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				8.5,
+				3.0
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				8.5,
+				3.0
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				8.5,
+				3.95
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				8.5,
+				3.95
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				8.5,
+				4.9
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				8.5,
+				4.9
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				8.5,
+				4.9
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				8.5,
+				5.85
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				8.5,
+				5.85
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				8.5,
+				5.85
+			],
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				8.5,
+				6.8
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				8.5,
+				6.8
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				8.5,
+				6.8
+			],
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				8.5,
+				7.75
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				8.5,
+				7.75
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				8.5,
+				7.75
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				12.5,
 				1.3
 			],
-			"rot": 0
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				12.5,
+				1.3
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				12.5,
+				2.25
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				12.5,
+				2.25
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				12.5,
+				3.2
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				12.5,
+				3.2
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				12.5,
+				4.15
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				12.5,
+				4.15
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				12.5,
+				4.15
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				12.5,
+				5.1
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				12.5,
+				5.1
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				12.5,
+				5.1
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				12.5,
+				6.05
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				12.5,
+				6.05
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				16.5,
+				3.0
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				16.5,
+				3.0
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				16.5,
+				3.95
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				16.5,
+				3.95
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				16.5,
+				3.95
+			],
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				16.5,
+				4.9
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				16.5,
+				4.9
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				16.5,
+				5.85
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				16.5,
+				5.85
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				16.5,
+				5.85
+			],
+			"y": 2.94,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				16.5,
+				6.8
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				16.5,
+				6.8
+			],
+			"y": 1.47,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				16.5,
+				6.8
+			],
+			"y": 2.94,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				16.5,
+				7.75
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				16.5,
+				7.75
+			],
+			"y": 1.47,
+			"rot": 90,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				1.3,
+				1.3
+			],
+			"y": 0.0,
+			"rot": 180,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				1.3,
+				1.3
+			],
+			"y": 1.47,
+			"rot": 0,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				1.3,
+				1.3
+			],
+			"y": 2.94,
+			"rot": 0,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				18.6,
+				8.6
+			],
+			"y": 0.0,
+			"rot": 180,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				18.6,
+				8.6
+			],
+			"y": 1.47,
+			"rot": 180,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				18.6,
+				8.6
+			],
+			"y": 2.94,
+			"rot": 0,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				10.5,
+				8.7
+			],
+			"y": 0.0,
+			"rot": 180,
+			"scale": 0.35
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				10.5,
+				8.7
+			],
+			"y": 1.47,
+			"rot": 0,
+			"scale": 0.35
 		}
 	],
 	"start": [
-		4.5,
-		13.7
+		2.5,
+		8.6
 	],
 	"stops": [
 		{
 			"path": [
 				[
-					4.5,
-					12.0
+					2.5,
+					7.6
 				]
 			],
 			"look": [
-				4.5,
-				8
+				2.5,
+				2.0
 			],
-			"say": "sklad zásob · pavúky medzi regálmi",
+			"say": "sklad zásob · uličky medzi kontajnermi",
 			"hint": true,
 			"waves": [
 				[
 					{
 						"type": "jednotka",
 						"at": [
-							4.5,
-							7.6
+							2.5,
+							2.2
 						],
 						"level": 0
 					}
 				],
 				[
 					{
-						"type": "pavuk",
+						"type": "naklad",
 						"at": [
-							3.2,
-							10.6
+							2.5,
+							1.4
 						]
-					},
-					{
-						"type": "pavuk",
-						"at": [
-							5.8,
-							10.6
-						],
-						"delay": 3.0
 					}
 				]
 			]
 		},
 		{
-			"go_say": "Operátorka: Zásoby ešte nie sú stratené. Choď ďalej.",
+			"go_say": "Operátorka: Uličkou doprava. Pozor na nákladné roboty.",
 			"path": [
 				[
-					4.5,
-					8.0
+					6.5,
+					7.6
 				],
 				[
-					4.5,
-					6.0
+					6.5,
+					6.8
 				]
 			],
 			"look": [
-				4.5,
-				2
+				6.5,
+				2.0
 			],
-			"say": "rad kontajnerov · pozor na rýchle pavúky",
+			"say": "druhá ulička",
 			"waves": [
 				[
 					{
-						"type": "jednotka",
+						"type": "naklad",
 						"at": [
-							3.0,
-							2.3
+							6.0,
+							1.6
 						]
 					},
 					{
-						"type": "pavuk",
+						"type": "jednotka",
 						"at": [
 							7.0,
-							2.3
+							1.4
 						],
 						"delay": 3.0
-					}
-				],
-				[
-					{
-						"type": "naklad",
-						"at": [
-							4.5,
-							2.2
-						]
-					},
-					{
-						"type": "pavuk",
-						"at": [
-							8.4,
-							3.2
-						],
-						"delay": 4.0
 					}
 				]
 			]
 		},
 		{
-			"go_say": "Operátorka: Výdajňa je na východ.",
+			"go_say": "Operátorka: Dva nákladné naraz. Vyber si, koho zastavíš prvého.",
 			"path": [
 				[
-					4.5,
-					3.5
+					6.5,
+					1.8
 				],
 				[
-					13.6,
-					3.5
+					10.5,
+					1.8
+				],
+				[
+					10.5,
+					2.6
 				]
 			],
 			"look": [
-				16.0,
-				3.5
+				10.5,
+				7.5
 			],
-			"say": "výdajňa zásob · nákladný robot",
+			"say": "tretia ulička · dva nákladné roboty",
 			"waves": [
 				[
 					{
-						"type": "jednotka",
+						"type": "naklad",
 						"at": [
-							16.5,
-							2.2
-						]
-					},
-					{
-						"type": "jednotka",
-						"at": [
-							16.5,
-							4.8
-						],
-						"delay": 3.0
-					}
-				],
-				[
-					{
-						"type": "pavuk",
-						"at": [
-							15.6,
-							3.0
+							10.0,
+							8.0
 						]
 					},
 					{
 						"type": "naklad",
 						"at": [
-							17.0,
-							3.8
+							11.0,
+							8.4
 						],
-						"delay": 2.0
+						"delay": 2.5
+					}
+				]
+			]
+		},
+		{
+			"path": [
+				[
+					10.5,
+					7.6
+				],
+				[
+					14.5,
+					7.6
+				],
+				[
+					14.5,
+					6.8
+				]
+			],
+			"look": [
+				14.5,
+				2.0
+			],
+			"say": "regály s vodou",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							14.0,
+							1.5
+						]
+					}
+				],
+				[
+					{
+						"type": "naklad",
+						"at": [
+							14.5,
+							1.2
+						]
+					},
+					{
+						"type": "jednotka",
+						"at": [
+							15.2,
+							1.8
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Výdajňa je na konci skladu.",
+			"path": [
+				[
+					14.5,
+					1.8
+				],
+				[
+					17.6,
+					1.8
+				],
+				[
+					17.6,
+					2.8
+				]
+			],
+			"look": [
+				17.6,
+				8.0
+			],
+			"say": "výdajňa zásob · posledná stráž",
+			"waves": [
+				[
+					{
+						"type": "naklad",
+						"at": [
+							17.3,
+							8.3
+						]
+					},
+					{
+						"type": "naklad",
+						"at": [
+							17.9,
+							8.6
+						],
+						"delay": 3.0
+					},
+					{
+						"type": "jednotka",
+						"at": [
+							17.6,
+							7.5
+						],
+						"delay": 6.0
 					}
 				]
 			]
