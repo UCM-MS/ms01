@@ -153,10 +153,11 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   sa vráti nad dieru. Roboty a meteority sa blížia pomaly
   (Tab = zamerať útočníka). Pri 2. a 3. diere je kontrolný bod.
   Na konci ho kamera obletí.
-- **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore. R-7 opraví 6 dielov
-  reaktora jeden po druhom, zatiaľ čo cez dieru chodia roboty a letia meteority. Kontrolný bod
-  pred reaktorom nabije batériu. Diera nasáva vzduch: obláčiky a úlomky letia k nej. Keď je reaktor
-  opravený, dieru od stredu zacelí holografický štít zo šesťuholníkov (animovaný koniec). **Časť kľúča 3/6.**
+- **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore a chladenie vypadlo. Hore beží
+  MELTDOWN (6:00 na štíty, 7:00 na chladenie, každá oprava +30 s; v študentskom režime stojí); na nule
+  sa reaktor roztaví a level je prehratý. R-7 najprv opraví káble dvoch uzlov štítov, zatiaľ čo cez dieru
+  chodia roboty a letia meteority; štíty dieru zacelia. Potom opraví káble troch pokazených chladiacich
+  veží (z prasklín uniká para, svetlo zozelenie). Kontrolné body pred štítmi a pred vežami. **Časť kľúča 3/6.**
 - **Cutscéna – Havária (plán):** oprava trvala dlho a loď medzitým stratila kurz. Padá na
   planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
 
