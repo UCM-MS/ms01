@@ -122,6 +122,7 @@ func _ready() -> void:
 	hud.answer_submitted.connect(_on_answer)
 	hud.next_target.connect(_cycle_target)
 	hud.ult_requested.connect(_fire_ult)
+	hud.meltdown.melted.connect(_on_meltdown)
 	hud.intro_done.connect(_begin)
 	hud.retry_pressed.connect(func() -> void:
 		save_checkpoint()
@@ -868,6 +869,8 @@ func _start_reactor(config: Dictionary) -> void:
 		hud.log_line("kontrolný bod uložený", Color(0.4, 0.9, 1.0))
 	_update_objective()
 	_circuit_since = Time.get_ticks_msec()
+	if config.has("meltdown"):  # boss 3: časový limit, obnoví sa na kontrolnom bode
+		hud.meltdown.start(float(config["meltdown"]))
 	if _holes.has(config):
 		_holes[config].queue_free()
 		_holes.erase(config)
@@ -923,6 +926,11 @@ func _on_reactor_repaired() -> void:
 	for enemy in _alive.duplicate():
 		enemy.glitch_away()
 		_forget(enemy)
+	if _reactor.get("meltdown_stop", false):
+		hud.meltdown.stop()
+	elif hud.meltdown.active and _data.has("meltdown_bonus"):
+		hud.meltdown.add(float(_data["meltdown_bonus"]))
+		hud.log_line("chladenie · +%d s" % int(_data["meltdown_bonus"]), Color(0.4, 0.9, 1.0))
 	if _reactor.has("win_say"):
 		hud.log_line(_reactor["win_say"])
 		Audio.sfx("voice")
@@ -943,6 +951,13 @@ func _on_reactor_repaired() -> void:
 	var hole: Dictionary = _reactor["hole"]
 	await _start_outro().seal(builder.to_world(hole["at"], float(hole.get("y", 4.0))), Vector2(hole["size"][0], hole["size"][1]), float(hole.get("rot", 0.0)))
 	_finish(true)
+
+
+## MELTDOWN na nule: reaktor sa roztavil, level je prehratý.
+func _on_meltdown() -> void:
+	hud.log_line("MELTDOWN · reaktor sa roztavil", Color(1.0, 0.3, 0.2))
+	hud.lose_title = "REAKTOR SA ROZTAVIL"
+	_finish(false)
 
 
 ## Holografický štít zacelí dieru v trupe počas levelu (kamera ostáva hráčovi) a vzduch ju prestane ťahať.
@@ -1260,6 +1275,7 @@ func _finish(won: bool) -> void:
 		_boss.process_mode = Node.PROCESS_MODE_DISABLED  # po konci už neútočí (časovač aj odraz)
 	if _reactor_timer != null:
 		_reactor_timer.stop()
+	hud.meltdown.stop()
 	if _siren != null:
 		_siren.stop()
 	Audio.stop_music()

@@ -231,6 +231,9 @@ func _play(level: TutorialLevel) -> void:
 	var tested_meteor := false
 	var tested_cargo := false
 	var tested_repair := false
+	var shot_meltdown := false
+	var shot_tower := false
+	var shot_towers: Array[int] = []
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
 		if not level._choices.is_empty() and not tested_choice:
 			tested_choice = true
@@ -256,6 +259,17 @@ func _play(level: TutorialLevel) -> void:
 				await _wait(2.2)
 				await _shot("17_hole_sealed")  # záplaty cez dieru v trupe
 			continue
+		if level.hud.meltdown.visible and not shot_meltdown:
+			shot_meltdown = true
+			await _shot("21_meltdown")
+		if not level._stop in shot_towers and level.rig.is_walking and level._stop >= 3 and level._data.has("meltdown_bonus"):
+			shot_towers.append(level._stop)
+			await _wait(1.2)
+			await _shot("21_towers_walk_%d" % level._stop)
+		if not shot_tower and level.target != null and level.target._inner is CoolingTower:
+			shot_tower = true
+			await _wait(0.5)
+			await _shot("21_tower")
 		if level._riding and not shot_lift:
 			shot_lift = true
 			await _shot("09_lift_door")
@@ -436,6 +450,10 @@ func _play(level: TutorialLevel) -> void:
 	if not reactor.is_empty():
 		_check(level._repaired == int(reactor[0]["reactor"]["count"]), "Reaktor sa neopravil")
 		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
+	if level._data.has("meltdown_bonus"):
+		_check(shot_meltdown, "MELTDOWN sa neukázal")
+		_check(shot_tower, "Chladiaca veža sa neopravovala")
+		_check(not level.hud.meltdown.active, "MELTDOWN beží aj po výhre")
 	if tested_boss:
 		_check(level._boss.health.dead(), "Strážca neumrel")
 		_check(shot_arm, "Strážca nestratil pravú ruku")

@@ -43,6 +43,10 @@ var _paths: Array = []
 var _crosshair: Label = null
 ## Opravovaný diel zhora: štítok s príkladom vedľa diery, nech nezakrýva káble.
 var tag_beside := false
+## Časový limit bossa 3 (MELTDOWN) pod cieľom levelu; skrytý, kým ho level nespustí.
+var meltdown := MeltdownBar.new()
+## Nadpis výsledkov pri prehre (roztavený reaktor ho zmení).
+var lose_title := "BATÉRIA VYBITÁ"
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -85,6 +89,11 @@ func _ready() -> void:
 		_message.offset_top -= WHEEL_SIZE - 126.0
 		_message.offset_bottom -= WHEEL_SIZE - 126.0
 	_root.add_child(_wheel)
+	_root.add_child(meltdown)
+	meltdown.visibility_changed.connect(func() -> void:  # hlásenia vpravo hore pod pás, nech ho dlhé riadky neprekryjú
+		var shift := 40.0 if meltdown.visible else 0.0
+		_log.offset_top = 56.0 + shift
+		_log.offset_bottom = 180.0 + shift)
 	%NextButton.pressed.connect(_next_page)
 	%BackButton.pressed.connect(_previous_page)
 	%ResumeButton.pressed.connect(_toggle_pause)
@@ -185,6 +194,7 @@ func set_cinematic(on: bool) -> void:
 	_cinematic = on
 	_battery.get_parent().visible = not on
 	_objective.visible = not on
+	meltdown.visible = meltdown.active and not on
 	show_weapon(true)
 
 
@@ -272,7 +282,8 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	_message.visible = false
 	_tags_layer.visible = false
 	_result.visible = true
-	_result_title.text = win_title if won else "BATÉRIA VYBITÁ"
+	meltdown.visible = false
+	_result_title.text = win_title if won else lose_title
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
 	var rank_label: Label = %Rank
 	rank_label.visible = not rank.is_empty()
