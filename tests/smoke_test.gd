@@ -305,7 +305,7 @@ func _play(level: TutorialLevel) -> void:
 			_check(level.hud.get_node("%Battery").cells == 2, "Zlá odpoveď neubrala článok")
 			await _wait(0.6)
 			if not Settings.assist and not target.problem is CompareProblem:
-				await _type(str(target.problem.question))
+				await _type("%d/%d" % [target.problem.answer.num * 2, target.problem.answer.den * 2])  # neskrátený správny tvar
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
@@ -326,6 +326,7 @@ func _play(level: TutorialLevel) -> void:
 				_check(Vector2(over.x, over.z).length() < 1.0 and over.y > 2.0, "Pri spájaní káblov kamera nie je nad dierou")
 				var along := Vector3(target.global_basis.z.x, 0.0, target.global_basis.z.z).normalized()
 				_check(level.rig.global_basis.z.normalized().dot(along) > 0.99, "Káble nie sú zhora zvislé")
+				_check(level.rig.camera.global_basis.z.y > 0.9, "Kamera sa pri spájaní káblov nepozerá kolmo dole")
 				await _shot("16_cables_top")
 			var meteor_due: bool = level._reactor.get("attackers", []).any(func(a: Dictionary) -> bool: return a["type"] == "meteorit") and not tested_meteor
 			for i in (160 if meteor_due else 0):  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7

@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_lessons()
 	_test_operations()
 	_test_boss_health()
+	_test_summary()
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -210,3 +211,12 @@ func _test_boss_health() -> void:
 	boss.hit(&"left")
 	boss.hit(&"left")
 	_expect(boss.dead() and boss.torso == 0, "trup nejde pod nulu")
+
+
+func _test_summary() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var simple := SimplifyProblem.generate(1, rng)
+	_expect(simple.summary() == "%s = %s" % [simple.question, simple.answer], "zhrnutie krátenia: " + simple.summary())
+	var compare := CompareProblem.make(1, rng)
+	_expect(compare.summary() == "%s %s %s" % [compare.left, compare.sign, compare.right], "zhrnutie porovnania: " + compare.summary())
