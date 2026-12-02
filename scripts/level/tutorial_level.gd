@@ -133,7 +133,7 @@ func _ready() -> void:
 	hud.set_ult_charge(0, ULT_STREAK)
 	_update_objective()
 	hud.show_intro(_data["intro"])
-	Audio.music("level")
+	Audio.music(_data.get("music", "section_1"))
 	_base_fov = rig.camera.fov
 	_setup_space()
 	if _data.has("alarm") and not _data.has("impact"):  # po náraze sa siréna zapne až v _begin
@@ -719,6 +719,7 @@ func _on_arrived() -> void:
 ## Súboj so strážcom: časti bossa sú v `_alive` ako nepriatelia, A/W/D vyberie časť.
 func _start_boss(config: Dictionary) -> void:
 	_boss_config = config
+	Audio.music("boss")
 	hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
 	_cells = MAX_CELLS
 	hud.set_cells(_cells)
@@ -905,6 +906,7 @@ func _start_reactor(config: Dictionary) -> void:
 	_circuit_since = Time.get_ticks_msec()
 	if config.has("meltdown"):  # boss 3: časový limit, obnoví sa na kontrolnom bode
 		hud.meltdown.start(float(config["meltdown"]))
+		Audio.music("meltdown")
 	if _holes.has(config):
 		_holes[config].queue_free()
 		_holes.erase(config)
@@ -1315,8 +1317,7 @@ func _finish(won: bool) -> void:
 	hud.meltdown.stop()
 	if _siren != null:
 		_siren.stop()
-	Audio.stop_music()
-	Audio.sfx("win" if won else "lose")
+	Audio.result_music(won)
 	var seconds := int(stats.seconds())
 	var accuracy := 0.0 if stats.correct + stats.wrong == 0 else stats.accuracy() * 100.0
 	# Čas pod limitom levelu je S; dvojnásobok limitu je ešte C.

@@ -70,7 +70,7 @@ func _ready() -> void:
 	_build_ui()
 	_update_status()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	Audio.music("menu")
+	Audio.music("home_base")
 	if not Campaign.base_tutorial_done:
 		show_tutorial()
 
