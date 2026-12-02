@@ -241,6 +241,7 @@ func _play(level: TutorialLevel) -> void:
 	var shot_airlock := false
 	var tested_meteor := false
 	var tested_cargo := false
+	var tested_hauler := false
 	var tested_repair := false
 	var shot_meltdown := false
 	var shot_tower := false
@@ -420,6 +421,14 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("08_ult_fire")
 			await _wait(0.6)
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
+			continue
+		if level.target.is_hauler() and not tested_hauler:  # zásobovač letí k prielezu, nie k hráčovi
+			tested_hauler = true
+			var hauler := level.target
+			var before := hauler.global_position.distance_to(hauler.haul_to)
+			await _wait(1.0)
+			_check(not hauler.is_active() or hauler.global_position.distance_to(hauler.haul_to) < before, "Zásobovač neletí k prielezu")
+			await _shot("21_hauler")
 			continue
 		if level.target.config().has("drop") and not tested_cargo:  # nákladný robot: nabíja zhodenie, zásah ho preruší
 			tested_cargo = true
