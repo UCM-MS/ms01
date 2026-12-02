@@ -31,10 +31,7 @@
 		{"at": [12.5, 10.55], "rot": 180, "arcade": "odcitanie", "needs": "res://data/lessons/odcitanie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · odčítanie"},
 		{"at": [2.45, 5.5], "rot": 90, "lesson": "res://data/lessons/nasobenie.json", "name": "NÁSOBENIE", "info": "násobenie zlomkov", "topic": "nasobenie"},
 		{"at": [3.5, 4.45], "rot": 0, "practice": "nasobenie", "needs": "res://data/lessons/nasobenie.json", "name": "PRAX", "info": "generátor príkladov · násobenie"},
-		{"at": [3.5, 6.55], "rot": 180, "arcade": "nasobenie", "needs": "res://data/lessons/nasobenie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · násobenie"},
-		{"at": [13.55, 5.5], "rot": -90, "lesson": "res://data/lessons/delenie.json", "name": "DELENIE", "info": "delenie zlomkov", "topic": "delenie"},
-		{"at": [12.5, 4.45], "rot": 0, "practice": "delenie", "needs": "res://data/lessons/delenie.json", "name": "PRAX", "info": "generátor príkladov · delenie"},
-		{"at": [12.5, 6.55], "rot": 180, "arcade": "delenie", "needs": "res://data/lessons/delenie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · delenie"}
+		{"at": [3.5, 6.55], "rot": 180, "arcade": "nasobenie", "needs": "res://data/lessons/nasobenie.json", "name": "ARKÁDA", "info": "lietaj cez správnu odpoveď · násobenie"}
 	],
 	"props": [
 		{"model": "server_rack", "at": [6.3, 2.3], "rot": 0, "r": 0.5},
