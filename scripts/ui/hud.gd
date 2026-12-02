@@ -47,6 +47,9 @@ var tag_beside := false
 var meltdown := MeltdownBar.new()
 ## Nadpis výsledkov pri prehre (roztavený reaktor ho zmení).
 var lose_title := "BATÉRIA VYBITÁ"
+## Životy strážcu hore v strede: rovnaká batéria ako R-7, jeden článok = jedna správna odpoveď.
+var _boss_box: VBoxContainer = null
+var _boss_battery: Battery = null
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -90,10 +93,7 @@ func _ready() -> void:
 		_message.offset_bottom -= WHEEL_SIZE - 126.0
 	_root.add_child(_wheel)
 	_root.add_child(meltdown)
-	meltdown.visibility_changed.connect(func() -> void:  # hlásenia vpravo hore pod pás, nech ho dlhé riadky neprekryjú
-		var shift := 40.0 if meltdown.visible else 0.0
-		_log.offset_top = 56.0 + shift
-		_log.offset_bottom = 180.0 + shift)
+	meltdown.visibility_changed.connect(_shift_log)
 	%NextButton.pressed.connect(_next_page)
 	%BackButton.pressed.connect(_previous_page)
 	%ResumeButton.pressed.connect(_toggle_pause)
@@ -181,6 +181,41 @@ func set_cells(value: int, spark := false) -> void:
 	_battery.set_cells(value, spark)
 
 
+## Batéria strážcu (prvé volanie ju postaví); value = koľko správnych odpovedí ešte treba.
+func set_boss(title: String, value: int, total: int) -> void:
+	if _boss_box == null:
+		_boss_box = VBoxContainer.new()
+		_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_boss_box.offset_left = -MeltdownBar.WIDTH / 2.0
+		_boss_box.offset_right = MeltdownBar.WIDTH / 2.0
+		_boss_box.offset_top = 50.0
+		_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_boss_box.add_theme_constant_override("separation", 2)
+		var label := Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 20)
+		label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+		_boss_box.add_child(label)
+		_boss_battery = Battery.new()
+		_boss_battery.bar = Vector2(MeltdownBar.WIDTH - 14.0, 16)
+		_boss_battery.max_cells = total
+		_boss_battery.cells = total
+		_boss_box.add_child(_boss_battery)
+		_root.add_child(_boss_box)
+		_boss_box.visibility_changed.connect(_shift_log)
+		_shift_log()
+	(_boss_box.get_child(0) as Label).text = title
+	if value != _boss_battery.cells:
+		_boss_battery.set_cells(value)
+
+
+## Hlásenia vpravo hore pod pás strážcu alebo MELTDOWN, nech ho dlhé riadky neprekryjú.
+func _shift_log() -> void:
+	var shift := 40.0 if meltdown.visible or (_boss_box != null and _boss_box.visible) else 0.0
+	_log.offset_top = 56.0 + shift
+	_log.offset_bottom = 180.0 + shift
+
+
 func set_objective(text: String) -> void:
 	_objective.text = text
 
@@ -195,6 +230,8 @@ func set_cinematic(on: bool) -> void:
 	_battery.get_parent().visible = not on
 	_objective.visible = not on
 	meltdown.visible = meltdown.active and not on
+	if _boss_box != null:
+		_boss_box.visible = not on
 	show_weapon(true)
 
 
@@ -283,6 +320,8 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	_tags_layer.visible = false
 	_result.visible = true
 	meltdown.visible = false
+	if _boss_box != null:
+		_boss_box.visible = false
 	_result_title.text = win_title if won else lose_title
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
 	var rank_label: Label = %Rank
@@ -575,7 +614,7 @@ func _place_tags() -> void:
 		if tag_beside and enemy.is_repair():
 			pos = point + Vector2(_root.size.y * 0.3, -tag.size.y / 2.0)
 		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
-		var low := Vector2(8, 70)
+		var low := Vector2(8, 110 if meltdown.visible or (_boss_box != null and _boss_box.visible) else 70)  # pod batériu strážcu / MELTDOWN
 		var high := _root.size - tag.size - Vector2(8, bottom)
 		pos = pos.clamp(low, high)
 		for other in placed:  # shortcut: jeden prechod, pri troch a viac štítkoch na kope sa môžu ešte dotýkať

@@ -19,6 +19,8 @@ var _was_danger := false
 var _strip := FractionStrip.new()
 var _title := Label.new()
 var _hint := Label.new()
+## Životy časti strážcu ako malá batéria (null pri ostatných).
+var _lives: Battery = null
 
 
 func _ready() -> void:
@@ -35,6 +37,14 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_font_size_override("font_size", 16)
 	box.add_child(_title)
+	if enemy is BossPart and (enemy as BossPart).part != &"parry":
+		var part := enemy as BossPart
+		_lives = Battery.new()
+		_lives.bar = Vector2(110, 12)
+		_lives.max_cells = part.boss.health.per_part * (3 if part.part == &"torso" else 1)
+		_lives.cells = _lives.max_cells
+		_lives.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(_lives)
 	_strip.font_size = 32
 	_strip.items = Practice.strip_items(enemy.problem, false)
 	box.add_child(_strip)
@@ -55,6 +65,8 @@ func _process(_delta: float) -> void:
 		return
 	if enemy is BossPart:
 		_title.text = (enemy as BossPart).label()
+		if _lives != null and _lives.cells != (enemy as BossPart).boss.health.get((enemy as BossPart).part):
+			_lives.set_cells((enemy as BossPart).boss.health.get((enemy as BossPart).part))
 	elif enemy.config().has("drop"):  # nákladný robot: zásahy, pri nabíjaní červený odpočet
 		var charging := enemy.charge >= 0.0
 		_title.text = "NÁKLAD PADÁ · %d s" % ceili(enemy.charge) if charging else "%s · %d×" % [enemy.problem.tag_title(), enemy.hits_left]

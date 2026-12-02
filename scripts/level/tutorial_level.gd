@@ -796,6 +796,7 @@ func _check_spiders_done() -> void:
 ## Strážca padol: pavúky prestanú chodiť a tie, čo zostali, zmiznú v glitchi.
 func _on_boss_part_destroyed(part: BossPart) -> void:
 	_forget(part)
+	_update_objective()  # ruka padla: batéria strážcu klesne o N článkov
 	if not _boss.health.dead() or not _boss_config.has("spiders"):
 		return
 	if _spider_timer != null:
@@ -1226,6 +1227,7 @@ func _nearest(small_only := false) -> Enemy:
 func _update_objective() -> void:
 	if _boss != null:
 		hud.set_objective("%s · strážca: trup %d / %d" % [_data.get("short_title", ""), _boss.health.torso, 3 * _boss.health.per_part])
+		hud.set_boss(str(_data.get("short_title", "")).get_slice(" · ", 1).to_upper(), _boss.health.remaining(), 3 * _boss.health.per_part)
 		return
 	if not _reactor.is_empty():
 		var what: String = _reactor.get("what", "reaktor" if _reactor.has("hole") else "diera v trupe")
