@@ -514,8 +514,11 @@ func _test_phases(level: TutorialLevel) -> void:
 	# Pavúky test zlikviduje hneď, nabíjanie musí prísť až po poslednom.
 	while boss.parry == null:
 		if level.target != null and level.target.is_active() and not level.target is BossPart:
-			await _type(level.target.problem.solution())
-			await _key(KEY_ENTER)
+			if Settings.assist:  # s asistenciou sa nepíše, odpoveď ide rovno (koleso testuje iná časť)
+				level._on_answer(level.target.problem.solution())
+			else:
+				await _type(level.target.problem.solution())
+				await _key(KEY_ENTER)
 		await _wait(0.4)
 	_check(level._alive.all(func(e: Enemy) -> bool: return e is BossPart), "Strážca nabíja, kým žijú pavúky")
 	_check(level.target == boss.parry and boss._orb != null, "Nabíjanie sa nestalo cieľom")
@@ -533,8 +536,11 @@ func _test_phases(level: TutorialLevel) -> void:
 	# Ďalšie kolo: pavúky a prerušené nabíjanie zničí celé delá.
 	while boss.parry == null:
 		if level.target != null and level.target.is_active() and not level.target is BossPart:
-			await _type(level.target.problem.solution())
-			await _key(KEY_ENTER)
+			if Settings.assist:  # s asistenciou sa nepíše, odpoveď ide rovno (koleso testuje iná časť)
+				level._on_answer(level.target.problem.solution())
+			else:
+				await _type(level.target.problem.solution())
+				await _key(KEY_ENTER)
 		await _wait(0.4)
 	var arm := boss.parry_arm
 	await _wait(0.6)
