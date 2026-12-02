@@ -2,7 +2,7 @@
 	"title": "Boss 3: Centrálny reaktor",
 	"short_title": "Boss 3 · Centrálny reaktor",
 	"result_title": "REAKTOR OPRAVENÝ",
-	"par_time": 420,
+	"par_time": 600,
 	"boot_line": "R-7 · reaktorová hala · cieľ: nahodiť štíty a opraviť tri strany reaktora",
 	"alarm": {
 		"sirens": [
@@ -55,7 +55,7 @@
 		},
 		{
 			"title": "Všetko je sčítanie",
-			"text": "Uzly a strany reaktora: rôzny menovateľ. Najprv spoločný menovateľ, potom sčítaj čitateľov a skráť.\n\nRoboty: rovnaký menovateľ. Meteority: porovnávanie, < čiarkou, > bodkou.",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nUzly, strany reaktora aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
 			"items": [
 				[
 					1,

@@ -64,8 +64,8 @@
 			"text": "Do lode narazil meteorit. Svieti len núdzové svetlo, húkajú sirény a po chodbách blúdia opravárske roboty.\n\nV zbrojnici nájdeš plazmovú pušku. Na meteority strieľaš puškou, na roboty kanónom. Zbraň sa vymení sama.\n\nTab = ďalší cieľ · Esc = pauza"
 		},
 		{
-			"title": "Sčítanie s rovnakým menovateľom",
-			"text": "Roboty: sčítaj čitateľov, menovateľ ostáva. Výsledok vždy skráť.\n\nMeteority: porovnaj zlomky. < píš čiarkou, > bodkou.",
+			"title": "Sčítanie zlomkov",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nRoboty (kanón) = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
 			"items": [
 				[
 					1,

@@ -10,8 +10,8 @@
 			"text": "R-7 kráča po trupe lode Erizon. Meteority v ňom prerazili diery. Pri diere sa kamera nakloní nad ňu a každý správny príklad spojí jeden kábel. Oprava sa do času nepočíta.\n\nZa druhou dierou si vyberieš jeden z troch pruhov. Kontrolné body sú pri druhej a pri poslednej diere.\n\nTab = ďalší cieľ · Esc = pauza"
 		},
 		{
-			"title": "Sčítanie s rôznym menovateľom",
-			"text": "Káble: oba zlomky rozšír na spoločný menovateľ, sčítaj čitateľov a výsledok skráť.\n\nRoboty (kanón): rovnaký menovateľ. Meteority (puška): porovnávanie, < čiarkou, > bodkou.",
+			"title": "Sčítanie zlomkov",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nKáble aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
 			"items": [
 				[
 					1,
