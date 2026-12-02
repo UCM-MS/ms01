@@ -154,7 +154,7 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   (Tab = zamerať útočníka). Pri 2. a 3. diere je kontrolný bod.
   Na konci ho kamera obletí.
 - **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore a chladenie vypadlo. Hore beží
-  MELTDOWN (6:00 na štíty, 7:00 na chladenie, každá oprava +30 s; v študentskom režime stojí); na nule
+  MELTDOWN (9:00 na štíty, 10:00 na chladenie, každá oprava +30 s; v študentskom režime stojí); na nule
   sa reaktor roztaví a level je prehratý. R-7 najprv opraví káble dvoch uzlov štítov, zatiaľ čo cez dieru
   chodia roboty a letia meteority; štíty dieru zacelia. Potom opraví káble troch pokazených chladiacich
   veží (z prasklín uniká para, svetlo zozelenie). Kontrolné body pred štítmi a pred vežami. **Časť kľúča 3/6.**

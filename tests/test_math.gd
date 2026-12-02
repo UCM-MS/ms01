@@ -189,7 +189,9 @@ func _test_boss_health() -> void:
 	_expect(BossHealth.PER_PART[Settings.Difficulty.HARD] == 3, "boss hard 3")
 	var boss := BossHealth.new(2)
 	boss.hit(&"left")
+	_expect(boss.remaining() == 5, "batéria strážcu: zásah ruky uberie článok")
 	boss.hit(&"left")
+	_expect(boss.remaining() == 4, "batéria strážcu: padnutá ruka sa neráta dvakrát")
 	_expect(not boss.alive(&"left") and boss.torso == 4, "ruka padla, trup -N")
 	boss.hit(&"right")
 	boss.hit(&"right")
@@ -198,6 +200,7 @@ func _test_boss_health() -> void:
 	_expect(not boss.dead(), "trup ešte žije")
 	boss.hit(&"torso")
 	_expect(boss.dead(), "N + N + N zásahov zabije bossa")
+	_expect(boss.remaining() == 0, "batéria mŕtveho strážcu je prázdna")
 	boss = BossHealth.new(3)
 	for i in 8:
 		boss.hit(&"torso")
