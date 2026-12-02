@@ -43,6 +43,8 @@ var _total := 0
 var _defeated := 0
 var _ult_charge := 0
 var _ult_busy := false
+## Záber nárazu beží; Enter/medzerník ho zrýchli (preskočí) cez Engine.time_scale.
+var _impact_playing := false
 var _leaving := false
 var _riding := false
 var _finished := false
@@ -209,7 +211,11 @@ func _impact_scene() -> void:
 	add_child(fade)
 	var scene := ImpactScene.new()
 	builder.add_child(scene)
+	hud.log_line("Enter = preskočiť", Color(0.6, 0.65, 0.7))
+	_impact_playing = true
 	await scene.play(fade, func(line: String) -> void: hud.log_line(line, Color(1.0, 0.4, 0.35)))
+	_impact_playing = false
+	Engine.time_scale = 1.0
 	scene.queue_free()
 	rig.camera.current = true
 	await create_tween().tween_property(fade, "color:a", 0.0, 0.4).finished
@@ -405,6 +411,7 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0  # odchod počas zrýchleného záberu nárazu
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -540,14 +547,23 @@ func _correct() -> void:
 
 func _wrong(problem: SimplifyProblem) -> void:
 	stats.record(false)
+	stats.mistakes.append(problem.summary())
 	Audio.sfx("bzzt")
 	_glitch_screen()
-	hud.show_error(problem.explanation())
+	hud.show_error("%s\n%s" % [problem.summary(), problem.explanation()])  # zadanie hore: štítok už ukazuje nový príklad
 	_set_ult_charge(0)
 	if _boss != null and target == _boss.parry:
 		_boss.fail_parry()  # úder strážcu vezme článok, druhý by bol navyše
-	else:
-		_lose_cell()
+		return
+	_lose_cell()
+	# Vysvetlenie prezradí výsledok: nepriateľ dostane nový príklad rovnakej úrovne, aby dieťa postup
+	# skúsilo samo a neopisovalo (a pri kolese neskúšalo všetky možnosti postupne).
+	if not _finished and target != null and target.is_active() and not (target is BossPart):
+		target.problem = _problem(target.config(), target.spawn_entry)
+		hud.remove_tag(target)
+		hud.add_tag(target)
+		hud.set_target(target)
+		hud.log_line("nový príklad · použi rovnaký postup", Color(1.0, 0.85, 0.4))
 
 
 func _lose_cell() -> void:
@@ -747,6 +763,10 @@ func _on_boss_part_destroyed(part: BossPart) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _impact_playing and event.is_action_pressed(&"ui_accept"):
+		Engine.time_scale = 8.0
+		get_viewport().set_input_as_handled()
+		return
 	if _boss == null or _finished or get_tree().paused or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if (event as InputEventKey).physical_keycode == KEY_S and _boss_config.has("spiders"):
@@ -1026,11 +1046,14 @@ func _hit(enemy: Enemy, big := false) -> void:
 	hud.log_line("kábel spojený · ešte %d" % enemy.hits_left, Color(1.0, 0.85, 0.4))
 
 
-## Príklad podľa configu nepriateľa ("kind", "level"; zastávka môže "level" prepísať).
+## Príklad podľa configu nepriateľa ("kind": compare / + − · :, inak krátenie; "level"; zastávka môže "level" prepísať).
 func _problem(config: Dictionary, entry: Dictionary = {}) -> SimplifyProblem:
 	var level: int = int(entry.get("level", config.get("level", 1))) + Settings.MATH_SHIFT[Settings.difficulty]
 	level = clampi(level, 0, SimplifyProblem.LEVELS.size() - 1)
-	return CompareProblem.make(level, _rng) if config.get("kind") == "compare" else SimplifyProblem.generate(level, _rng)
+	var kind: String = config.get("kind", "")
+	if kind in OperationProblem.OPS:  # "+", "−", "·", ":" (sekcie 3–6)
+		return OperationProblem.make(kind, level, _rng)
+	return CompareProblem.make(level, _rng) if kind == "compare" else SimplifyProblem.generate(level, _rng)
 
 
 func _select(enemy: Enemy) -> void:
@@ -1046,6 +1069,7 @@ func _set_top_view(on: bool) -> void:
 	if on == _top_view:
 		return
 	_top_view = on
+	rig.top_view = on
 	if _r7_body == null:
 		_r7_body = Outro.ROBOT.instantiate()
 		_r7_body.scale = Vector3.ONE * Outro.HEIGHT
@@ -1099,7 +1123,9 @@ func _nearest(small_only := false) -> Enemy:
 	for enemy in _alive:
 		if small_only and enemy is BossPart:
 			continue
-		var distance := enemy.global_position.distance_squared_to(rig.global_position)
+		# Vzdialenosť + trest za otočenie: ďalší cieľ radšej ten, ku ktorému sa kamera netočí cez pol miestnosti.
+		var to := enemy.global_position - rig.global_position
+		var distance := to.length() + 6.0 * absf(Vector2(-rig.global_basis.z.x, -rig.global_basis.z.z).angle_to(Vector2(to.x, to.z))) - 20.0 * enemy.danger()  # kto je o chvíľu pri R-7, ide prvý
 		if distance < best_distance:
 			best = enemy
 			best_distance = distance
@@ -1221,7 +1247,7 @@ func _finish(won: bool) -> void:
 		if graded.all(func(letter: String) -> bool: return letter == "S") and path_tier in ["", "hard"] and not Settings.student:
 			rank = "P"
 		Campaign.complete_mission(scene_file_path, rank)
-	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank)
+	hud.show_results(won, rows, _data.get("result_title", "KALIBRÁCIA DOKONČENÁ"), won, rank, stats.mistakes)
 
 
 func _cells_to_points(cells: Array) -> PackedVector3Array:

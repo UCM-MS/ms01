@@ -7,7 +7,12 @@ signal arrived
 
 const EYE_HEIGHT := 1.6
 const WALK_SPEED := 4.0
-const TURN_SPEED := 5.0
+## Plynulé otáčanie: čas dorovnania a strop uhlovej rýchlosti, aby záber neskákal pri zmene cieľa.
+const TURN_TIME := 0.3
+const MAX_TURN := 3.5
+## Sklon pri sledovaní cieľa: zblízka sa nepozerá kolmo pod nohy ani do stropu.
+const PITCH_MIN := -0.75
+const PITCH_MAX := 1.1
 const BLASTER_SCENE: PackedScene = preload("res://assets/models/ucm_blaster_9000.glb")
 ## Uzly v GLB, ktoré nie sú súčasťou zbrane (kamery z pôvodnej scény)
 const BLASTER_KEEP := "Big Fucking gun_28"
@@ -28,12 +33,16 @@ var is_walking := false
 var look_point: Variant = null
 ## Voľné rozhliadanie myšou a šípkami (rozcestie); dráha a look_point sa vtedy neotáčajú.
 var free_look := false
+## Pohľad zhora pri oprave diery: sklon kamery bez obmedzenia (pozerá kolmo dole).
+var top_view := false
 ## Odkiaľ letia výstrely v pohľade zhora (hruď tela R-7); null = z hlavne zbrane pri kamere.
 var shot_from: Variant = null
 
 var _path: PackedVector3Array = []
 var _yaw := 0.0
 var _pitch := 0.0
+var _yaw_speed := 0.0
+var _pitch_speed := 0.0
 var _bob := 0.0
 var _last_step := 0
 var _shake := 0.0
@@ -92,6 +101,7 @@ func walk_path(points: PackedVector3Array) -> void:
 func face(point: Vector3) -> void:
 	var dir := point - camera.global_position
 	_yaw = atan2(-dir.x, -dir.z)
+	_yaw_speed = 0.0
 	rotation.y = _yaw
 
 
@@ -183,6 +193,8 @@ func _aim(delta: float) -> void:
 	if free_look:
 		_yaw -= Input.get_axis(&"ui_left", &"ui_right") * KEY_TURN * delta
 		_pitch = clampf(_pitch - Input.get_axis(&"ui_up", &"ui_down") * KEY_TURN * delta, -1.3, 1.3)
+		_yaw_speed = 0.0
+		_pitch_speed = 0.0
 		rotation.y = _yaw
 		camera.rotation.x = _pitch
 		return
@@ -194,9 +206,15 @@ func _aim(delta: float) -> void:
 		dir.y = 0.0
 	if dir.length_squared() < 0.01:
 		return
-	var weight := 1.0 - exp(-TURN_SPEED * delta)
-	_yaw = lerp_angle(_yaw, atan2(-dir.x, -dir.z), weight)
-	_pitch = lerp_angle(_pitch, atan2(dir.y, Vector2(dir.x, dir.z).length()), weight)
+	var goal_pitch := atan2(dir.y, Vector2(dir.x, dir.z).length())
+	if not top_view:  # pohľad zhora (kamera nad R-7) sa smie pozerať strmo dole
+		goal_pitch = clampf(goal_pitch, PITCH_MIN, PITCH_MAX)
+	var y := _damp_angle(_yaw, atan2(-dir.x, -dir.z), _yaw_speed, delta)
+	var p := _damp_angle(_pitch, goal_pitch, _pitch_speed, delta)
+	_yaw = y.x
+	_yaw_speed = y.y
+	_pitch = p.x
+	_pitch_speed = p.y
 	rotation.y = _yaw
 	camera.rotation.x = _pitch
 
@@ -227,6 +245,16 @@ func _lance(from: Vector3, to: Vector3, size: float) -> void:
 	var tween := lance.create_tween()
 	tween.tween_interval(1.2)
 	tween.tween_callback(lance.queue_free)
+
+
+## Kriticky tlmená pružina (ako SmoothDamp): rozbehne sa a dobrzdí bez preskočenia. Vracia (uhol, rýchlosť).
+static func _damp_angle(current: float, goal: float, speed: float, delta: float) -> Vector2:
+	var omega := 2.0 / TURN_TIME
+	var x := omega * delta
+	var decay := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var change := clampf(wrapf(current - goal, -PI, PI), -MAX_TURN * TURN_TIME, MAX_TURN * TURN_TIME)
+	var temp := (speed + omega * change) * delta
+	return Vector2(current - change + (change + temp) * decay, (speed - omega * temp) * decay)
 
 
 func _flash_beam(mesh: MeshInstance3D, from: Vector3, to: Vector3, time: float) -> void:

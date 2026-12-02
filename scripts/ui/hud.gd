@@ -27,6 +27,8 @@ const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "wh
 var camera: Camera3D
 
 var _tags: Dictionary = {}
+## Šípky na okraji obrazovky k nepriateľom mimo záberu (aj za chrbtom); čím bližšie, tým väčšie a červenšie.
+var _arrows: Dictionary = {}
 var _intro_pages: Array = []
 var _page := 0
 var _intro_open := false
@@ -215,6 +217,9 @@ func remove_tag(enemy: Enemy) -> void:
 	if _tags.has(enemy):
 		_tags[enemy].queue_free()
 		_tags.erase(enemy)
+	if _arrows.has(enemy):
+		_arrows[enemy].queue_free()
+		_arrows.erase(enemy)
 
 
 func set_target(enemy: Enemy) -> void:
@@ -250,7 +255,7 @@ func show_notice(title: String, body: String) -> void:
 ## Riadky: [názov, číslo, druh ("percent" | "time" | "count"), známka S–D alebo ""].
 ## Riadky naskakujú po jednom, číslo sa napočíta a pri ňom sa vrazí známka.
 ## `can_continue` ukáže tlačidlo Pokračovať; `rank` je celkové hodnotenie na konci.
-func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "") -> void:
+func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "", mistakes: Array[String] = []) -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
@@ -267,6 +272,15 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	rank_label.add_theme_color_override("font_color", RANK_COLORS.get(rank, Color.WHITE))
 	rank_label.modulate.a = 0.0
 	%ContinueButton.visible = can_continue
+	if not mistakes.is_empty():  # zopakovanie: posledné chyby so správnym výsledkom
+		var review := Label.new()
+		review.text = "Zopakuj si:  " + "   ·   ".join(mistakes.slice(-3))
+		review.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		review.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		review.add_theme_font_size_override("font_size", 17)
+		review.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+		%ContinueButton.get_parent().add_child(review)
+		review.get_parent().move_child(review, %ContinueButton.get_index())
 	(%ContinueButton if can_continue else %RetryButton).grab_focus()
 	var tween := create_tween()
 	for row: Array in rows:
@@ -525,12 +539,42 @@ func _place_tags() -> void:
 	for enemy: Enemy in _tags:
 		var tag: EnemyTag = _tags[enemy]
 		var head := enemy.head_position()
-		tag.visible = not camera.is_position_behind(head)
+		var behind := camera.is_position_behind(head)
+		var point := camera.unproject_position(head) * to_hud
+		var off := behind or not Rect2(Vector2.ZERO, _root.size).has_point(point)
+		_point_arrow(enemy, head, off and not get_tree().paused)
+		tag.visible = not behind and (not off or tag.is_target)  # mimo záberu len cieľ, ostatných ukáže šípka
 		if not tag.visible:
 			continue
-		var point := camera.unproject_position(head) * to_hud
 		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
 		if tag_beside and enemy.is_repair():
 			pos = point + Vector2(_root.size.y * 0.3, -tag.size.y / 2.0)
 		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
 		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, bottom))
+
+
+func _point_arrow(enemy: Enemy, head: Vector3, show: bool) -> void:
+	var arrow: Polygon2D = _arrows.get(enemy)
+	if arrow == null:
+		if not show:
+			return
+		arrow = Polygon2D.new()
+		arrow.polygon = PackedVector2Array([Vector2(16, 0), Vector2(-9, -11), Vector2(-4, 0), Vector2(-9, 11)])
+		_tags_layer.add_child(arrow)
+		_arrows[enemy] = arrow
+	arrow.visible = show
+	if not show:
+		return
+	var local := camera.to_local(head)
+	var dir := Vector2(local.x, -local.y)
+	if local.z > 0.0 and absf(dir.x) < 0.01:  # presne za chrbtom: šípka dole
+		dir = Vector2.DOWN
+	dir = dir.normalized()
+	var half := _root.size / 2.0 - Vector2(36, 90)
+	var reach := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
+	arrow.position = _root.size / 2.0 + dir * reach
+	arrow.rotation = dir.angle()
+	var near := enemy.danger()
+	arrow.scale = Vector2.ONE * lerpf(0.8, 1.6, near)
+	arrow.color = (EnemyTag.TARGET if _tags.has(enemy) and _tags[enemy].is_target else EnemyTag.IDLE.lerp(EnemyTag.PARRY, near))
+	arrow.modulate.a = 1.0 if near < 0.6 else 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.008))

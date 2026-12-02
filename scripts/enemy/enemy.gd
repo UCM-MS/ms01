@@ -148,6 +148,16 @@ func body_position() -> Vector3:
 	return global_position + Vector3.UP * (height * (0.72 if is_repair() else 0.55))
 
 
+## 0 = ďaleko, 1 = o chvíľu dotyk: posledné ~4 s cesty (pre výstražnú šípku a blikanie štítku).
+func danger() -> float:
+	if _state != State.WALK or is_repair() or Settings.student:
+		return 0.0
+	var to := (_eye() if is_meteor() else _player.global_position) - global_position
+	if not is_meteor():
+		to.y = 0.0
+	return clampf(1.0 - (to.length() - REACH) / _speed / 4.0, 0.0, 1.0)
+
+
 func is_active() -> bool:
 	return _state != State.GONE
 

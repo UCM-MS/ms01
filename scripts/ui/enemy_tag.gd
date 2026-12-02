@@ -14,6 +14,7 @@ var is_target := false:
 		_restyle()
 
 var _style := StyleBoxFlat.new()
+var _was_danger := false
 var _strip := FractionStrip.new()
 var _title := Label.new()
 var _hint := Label.new()
@@ -51,8 +52,17 @@ func _ready() -> void:
 
 ## Časti bossa majú v nadpise životy a odraz odpočet.
 func _process(_delta: float) -> void:
-	if enemy is BossPart and is_instance_valid(enemy):
+	if not is_instance_valid(enemy):
+		return
+	if enemy is BossPart:
 		_title.text = (enemy as BossPart).label()
+	# Blízko hráča rámček bliká načerveno: o chvíľu dotyk a článok batérie.
+	var danger := enemy.danger()
+	if danger > 0.0:
+		_style.border_color = (TARGET if is_target else IDLE).lerp(PARRY, danger * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012)))
+	elif _was_danger:
+		_restyle()
+	_was_danger = danger > 0.0
 
 
 func _restyle() -> void:
