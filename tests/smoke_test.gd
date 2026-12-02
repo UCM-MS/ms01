@@ -228,7 +228,7 @@ func _play(level: TutorialLevel) -> void:
 	var tested_repair := false
 	var shot_meltdown := false
 	var shot_tower := false
-	var shot_towers := false
+	var shot_towers: Array[int] = []
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
 		if not level._choices.is_empty() and not tested_choice:
 			tested_choice = true
@@ -257,10 +257,10 @@ func _play(level: TutorialLevel) -> void:
 		if level.hud.meltdown.visible and not shot_meltdown:
 			shot_meltdown = true
 			await _shot("21_meltdown")
-		if not shot_towers and level.rig.is_walking and level._stop >= 3 and level._data.has("meltdown_bonus"):
-			shot_towers = true
+		if not level._stop in shot_towers and level.rig.is_walking and level._stop >= 3 and level._data.has("meltdown_bonus"):
+			shot_towers.append(level._stop)
 			await _wait(1.2)
-			await _shot("21_towers_walk")
+			await _shot("21_towers_walk_%d" % level._stop)
 		if not shot_tower and level.target != null and level.target._inner is CoolingTower:
 			shot_tower = true
 			await _wait(0.5)
