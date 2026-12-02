@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/section_4/container-1.glb" id="1"]
+
+[node name="CargoContainer" type="Node3D"]
+
+[node name="Container" parent="." instance=ExtResource("1")]
+position = Vector3(0, 1.4245, 0)
+scale = Vector3(0.55, 0.55, 0.55)
