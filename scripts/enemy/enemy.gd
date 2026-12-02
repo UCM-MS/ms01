@@ -31,6 +31,8 @@ var speed_scale := 1.0
 var height := 1.7
 ## Nabíjanie zhodenia nákladu: zostávajúce sekundy, -1 = nenabíja.
 var charge := -1.0
+## Zásobovač: cieľ cesty (prielez), kam odváža zásoby; INF = ide k hráčovi.
+var haul_to := Vector3.INF
 
 var _player: Node3D
 var _speed := 0.5
@@ -52,6 +54,8 @@ var _cargo: Node3D = null
 var _drop_wait := 0.0
 ## Červený kruh na podlahe pred R-7: sem spadne kontajner, ak hráč neodpovie včas.
 var _mark: MeshInstance3D = null
+## Zásobovač: blikajúci kruh na prieleze, kam letí.
+var _exit_ring: MeshInstance3D = null
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -90,6 +94,8 @@ func _ready() -> void:
 		_overlay.set_shader_parameter("strength", 0.04)
 	# Rýchlosť tak, aby k hráčovi došiel presne za nastavený čas (meteorit letí aj nahor/nadol)
 	var distance := (_eye() - global_position).length() - REACH if is_meteor() else _flat_distance() - REACH
+	if is_hauler():
+		distance = (haul_to - global_position).length()
 	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0)) * speed_scale
 	_face_player()
 	_materialize()
@@ -99,6 +105,8 @@ func _ready() -> void:
 		_cargo.scale = Vector3.ONE * 0.16  # kontajner 10 × 4 m → asi 1,6 m nad hlavou
 		_cargo.position.y = height + 0.1
 		add_child(_cargo)
+	if is_hauler():
+		_add_haul()
 
 
 ## Model z configu ("model"): zmenší sa na výšku `height`, nohy na zemi, "turn" ho otočí čelom k hráčovi.
@@ -146,6 +154,38 @@ func is_meteor() -> bool:
 	return _config.get("fly", false)
 
 
+## Zásobovač ("to" v zázname vlny): letí s nákladom k prielezu; kto ho nezastaví včas, príde o zásoby aj článok.
+func is_hauler() -> bool:
+	return haul_to != Vector3.INF
+
+
+## Bedňa v klepetách a kruh na prieleze, kam ju zásobovač odnáša.
+func _add_haul() -> void:
+	var crate: Node3D = load(_config.get("carry", "res://assets/models/containers/blue_container.tscn")).instantiate()
+	crate.scale = Vector3.ONE * 0.09
+	crate.position = Vector3(0, height * 0.72, -height * 0.3)  # na chrbte za hlavou
+	add_child(crate)
+	_exit_ring = MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.03
+	_exit_ring.mesh = disc
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_exit_ring.material_override = mat
+	get_parent().add_child(_exit_ring)
+	_exit_ring.global_position = haul_to + Vector3.UP * 0.03
+
+
+func _clear_marks() -> void:
+	_show_mark(false)
+	if _exit_ring != null:
+		_exit_ring.queue_free()
+		_exit_ring = null
+
+
 ## Pokazený diel lode ("repair"): stojí, iskrí a správna odpoveď ho opraví namiesto výbuchu.
 func is_repair() -> bool:
 	return _config.get("repair", false)
@@ -169,10 +209,10 @@ func danger() -> float:
 		return 0.0
 	if charge >= 0.0:  # nabíja zhodenie nákladu: o chvíľu príde o článok
 		return clampf(1.0 - charge / float(_config["drop"]["time"]), 0.0, 1.0)
-	var to := (_eye() if is_meteor() else _player.global_position) - global_position
+	var to := (_eye() if is_meteor() else (haul_to if is_hauler() else _player.global_position)) - global_position
 	if not is_meteor():
 		to.y = 0.0
-	return clampf(1.0 - (to.length() - REACH) / _speed / 4.0, 0.0, 1.0)
+	return clampf(1.0 - (to.length() - (0.0 if is_hauler() else REACH)) / _speed / 4.0, 0.0, 1.0)
 
 
 func is_active() -> bool:
@@ -230,7 +270,7 @@ func destroy(big := false) -> void:
 		return
 	_state = State.GONE
 	destroyed.emit(self)
-	_show_mark(false)
+	_clear_marks()
 	if is_repair():
 		_repaired()
 		return
@@ -327,7 +367,7 @@ func _repaired() -> void:
 ## Nepriateľ sa dotkol hráča: zmizne v glitchi a level pošle nového.
 func glitch_away() -> void:
 	_state = State.GONE
-	_show_mark(false)
+	_clear_marks()
 	_overlay.set_shader_parameter("strength", 1.2)
 	var tween := create_tween()
 	for i in 4:
@@ -360,9 +400,11 @@ func _process(delta: float) -> void:
 			return
 		global_position += to_eye.normalized() * _speed * delta
 		return
-	var to_player := _player.global_position - global_position
+	var to_player := (haul_to if is_hauler() else _player.global_position) - global_position
 	to_player.y = 0.0
-	if to_player.length() <= REACH:
+	if _exit_ring != null:  # kruh na prieleze bliká tým rýchlejšie, čím je zásobovač bližšie
+		(_exit_ring.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.75, 0.1, 0.3 + 0.4 * absf(sin(_time * lerpf(10.0, 3.0, minf(to_player.length() / 8.0, 1.0)))))
+	if to_player.length() <= (0.3 if is_hauler() else REACH):
 		_state = State.GONE
 		touched.emit(self)
 		return
@@ -381,7 +423,7 @@ func _process(delta: float) -> void:
 
 
 func _face_player() -> void:
-	var target := _player.global_position
+	var target := haul_to if is_hauler() else _player.global_position
 	target.y = global_position.y
 	if global_position.distance_to(target) > 0.01:
 		look_at(target, Vector3.UP, true)

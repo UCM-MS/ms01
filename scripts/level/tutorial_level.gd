@@ -1031,6 +1031,8 @@ func _spawn(entry: Dictionary) -> void:
 	enemy.speed_scale = float(entry.get("speed", 1.0))
 	# Pozícia pred add_child: _ready nepriateľa z nej počíta rýchlosť chôdze. "y" = výška (meteorit, diel na reaktore).
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
+	if entry.has("to"):
+		enemy.haul_to = builder.to_world(entry["to"])
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
@@ -1063,7 +1065,7 @@ func _on_enemy_touched(enemy: Enemy) -> void:
 	_forget(enemy)
 	stats.reset_streak()
 	_set_ult_charge(0)
-	hud.log_line("kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
+	hud.log_line("zásoby odvezené! článok batérie stratený" if enemy.is_hauler() else "kontakt! článok batérie stratený", Color(1.0, 0.45, 0.45))
 	_lose_cell()
 	if _finished or _boss != null or not _reactor.is_empty():  # pri strážcovi a reaktore posiela nepriateľov časovač
 		_check_spiders_done()
