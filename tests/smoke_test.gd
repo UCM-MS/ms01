@@ -92,6 +92,7 @@ func _menu_to_tutorial() -> void:
 	Settings.go_to("res://scenes/ui/main_menu.tscn")
 	await _wait(1.0)
 	await _shot("01_menu")
+	await _fractal_lab()
 	(_scene().get_node("%SettingsButton") as Button).pressed.emit()
 	await _wait(0.4)
 	await _shot("02_settings")
@@ -143,8 +144,24 @@ func _homebase() -> void:
 	_check(not Settings.student, "Návod zapol študentský režim bez voľby")
 	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
 	await _shot("03_homebase")
-	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
+	var lab: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("fractal_lab", false))[0]
 	var start := base.rig.global_position
+	base.rig.global_position = base.builder.to_world([8.7, 16.0])
+	base._yaw = -0.85
+	await _wait(0.3)
+	var lab_spot := base.rig.global_position
+	_check(base._near == lab and base._prompt.visible, "Základňa neukázala výzvu pri laboratóriu")
+	await _shot("03_homebase_lab")
+	await _key(KEY_E)
+	await _wait(0.7)
+	_check(_scene().name == "FractalLab", "E pri projektore neotvorilo laboratórium")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	base = _scene() as Homebase
+	_check(base != null and base.rig.global_position.is_equal_approx(lab_spot), "Laboratórium nevrátilo R-7 k projektoru")
+	base.rig.global_position = start
+	base._yaw = 0.0
+	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
 	await _hold(KEY_W, 0.8)
 	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
 	for i in 30:
@@ -222,6 +239,35 @@ func _homebase() -> void:
 	_check(Campaign.lessons_complete() and Campaign.unlocked(0) and Campaign.unlocked(Campaign.MISSIONS.size() - 1), "Kód unlockall neodomkol lekcie a všetky misie")
 	base.start_mission(0)
 	await _wait(1.2)
+
+
+func _fractal_lab() -> void:
+	_scene().get_node("%LabButton").pressed.emit()
+	await _wait(0.4)
+	var lab := _scene()
+	_check(lab.name == "FractalLab", "Menu neotvorilo laboratórium")
+	if lab.name != "FractalLab":
+		return
+	var diagram: Control = lab.get_node("%Diagram")
+	var previous: Button = lab.get_node("%Previous")
+	var next: Button = lab.get_node("%Next")
+	var counts := {"Triangle": 243, "Snowflake": 769, "Tree": 62}
+	for pattern: String in counts:
+		var tab: Button = lab.get_node("%" + pattern)
+		tab.grab_focus()
+		await _hold(KEY_ENTER, 0.05)
+		_check(tab.button_pressed, "Vzor sa nedá vybrať klávesnicou: " + pattern)
+		_check(previous.disabled and not next.disabled, "Vzor nezačína krokom 0")
+		for i in 4:
+			next.pressed.emit()
+		_check(next.disabled and diagram._current.size() == counts[pattern], "Nesprávny počet bodov fraktálu: " + pattern)
+		await _wait(0.45)
+		await _shot("01_lab_" + pattern.to_lower())
+		previous.pressed.emit()
+		_check(not next.disabled and lab.get_node("%Progress").value == 3, "Nedá sa vrátiť o jeden krok")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	_check(_scene().name == "MainMenu", "Esc z laboratória sa nevrátilo do menu")
 
 
 func _play(level: TutorialLevel) -> void:
