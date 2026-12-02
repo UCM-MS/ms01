@@ -3,631 +3,131 @@
 	"music": "section_4",
 	"short_title": "Level 4 · Kyslíková stanica",
 	"result_title": "KYSLÍK ZACHRÁNENÝ",
-	"par_time": 120,
+	"par_time": 145,
 	"boot_line": "R-7 · cieľ: ventily kyslíkovej stanice",
 	"intro": [
-		{
-			"title": "Level 4: Kyslíková stanica",
-			"text": "Kyslíková stanica. OPTIMUM zatvára ventily a odpočítava kolonistom vzduch. Prebi sa k ventilom.\n\nNový robot: NÁKLADNÝ. Nesie kontajner a potrebuje 3 správne odpovede. Keď nad ním svieti NÁKLAD s odpočtom, odpovedz včas, inak kontajner spadne na R-7.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
-		},
-		{
-			"title": "Odčítanie zlomkov",
-			"text": "Rovnaký menovateľ: odčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.",
-			"items": [
-				[
-					3,
-					4
-				],
-				"−",
-				[
-					1,
-					2
-				],
-				"=",
-				[
-					3,
-					4
-				],
-				"−",
-				[
-					2,
-					4
-				],
-				"=",
-				[
-					1,
-					4
-				]
-			]
-		}
+		{"title":"Level 4: Kyslíková stanica","text":"V sklade si zastavil odvoz zásob. Teraz obnov prívod kyslíka do kryokomôr. Prejdi cez filtre a čerpadlá až k regulátoru.\n\nNa konci spoj tri káble. Každý správny výsledok opraví jeden. Pri oprave sleduj aj stráž; Tab prepína cieľ.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"},
+		{"title":"Odčítanie zlomkov","text":"Rovnaké dieliky odčítaj priamo. Pri rôznych menovateľoch najprv nájdi spoločný. Výsledok skráť.","items":[[5,6],"−",[1,3],"=",[5,6],"−",[2,6,"cyan"],"=",[1,2,"red"]]}
 	],
 	"enemies": {
-		"jednotka": {
-			"height": 2.1,
-			"level": 1,
-			"kind": "−",
-			"tint": [
-				1.0,
-				0.1,
-				0.65
-			]
-		},
-		"naklad": {
-			"height": 2.1,
-			"level": 0,
-			"kind": "−",
-			"hits": 3,
-			"tint": [
-				1.0,
-				0.6,
-				0.1
-			],
-			"speed": 0.6,
-			"drop": {
-				"every": 9.0,
-				"time": 7.0,
-				"model": "res://assets/models/containers/orange_container.tscn"
-			}
-		},
-		"zasobovac": {
-			"model": "res://assets/models/rover/rover.tscn",
-			"height": 1.8,
-			"level": 1,
-			"kind": "−",
-			"tint": [
-				0.2,
-				0.85,
-				1.0
-			],
-			"speed": 1.5
-		}
+		"jednotka": {"height":1.75,"level":1,"kind":"−","tint":[0.68,0.37,1],"model":"res://assets/models/maintenance_robot/space_maintenance_robot.glb"},
+		"naklad": {"height":2.1,"level":0,"kind":"−","hits":3,"tint":[1,0.6,0.1],"speed":0.48,"drop":{"every":8,"time":9,"model":"res://assets/models/section_4/cargo_container.tscn"}},
+		"zasobovac": {"model":"res://assets/models/rover/rover.tscn","height":1.8,"level":1,"kind":"−","tint":[0.2,0.85,1],"speed":1},
+		"regulator": {"model":"res://scenes/enemy/cooling_tower.tscn","repair":true,"hole":false,"height":0.55,"scale":1.1,"level":0,"tint":[0.16,0.95,0.66],"kind":"−"}
 	},
-	"cell_size": 2.0,
-	"wall_tiles": 2,
+	"cell_size": 2,
+	"wall_tiles": 1,
 	"kit": {
-		"floor": [
-			"Platform_DarkPlates",
-			"Platform_3Plates",
-			"Platform_Metal2"
-		],
+		"floor": ["Platform_Metal","Platform_Metal2"],
 		"ceiling": "Platform_DarkPlates",
-		"wall": [
-			"WallBand_Straight_Broken",
-			"WallAstra_Straight_Divided"
-		],
+		"wall": "WallBand_Straight",
 		"top": "TopCables_Straight",
 		"column": "Column_Hollow"
 	},
 	"rooms": {
-		"d": {
-			"top": [
-				1.0,
-				0.68,
-				0.3
-			],
-			"bottom": [
-				0.32,
-				0.17,
-				0.06
-			]
-		},
-		"a": {
-			"top": [
-				0.35,
-				1.0,
-				0.85
-			],
-			"bottom": [
-				0.03,
-				0.25,
-				0.24
-			]
-		},
-		"c": {
-			"top": [
-				0.7,
-				0.48,
-				0.22
-			],
-			"bottom": [
-				0.14,
-				0.07,
-				0.03
-			]
-		},
-		"b": {
-			"top": [
-				1.0,
-				0.68,
-				0.3
-			],
-			"bottom": [
-				0.32,
-				0.17,
-				0.06
-			]
-		},
-		"e": {
-			"top": [
-				0.35,
-				1.0,
-				0.85
-			],
-			"bottom": [
-				0.03,
-				0.25,
-				0.24
-			]
-		}
+		"a": {"top":[0.6,0.79,0.96],"bottom":[0.19,0.25,0.36]},
+		"b": {"top":[0.5,0.95,0.84],"bottom":[0.14,0.28,0.31]},
+		"c": {"top":[0.6,0.79,0.96],"bottom":[0.19,0.25,0.36]},
+		"d": {"top":[0.5,0.95,0.84],"bottom":[0.14,0.28,0.31],"wall_tiles":2},
+		"e": {"top":[0.66,0.97,0.85],"bottom":[0.22,0.31,0.33]}
 	},
 	"map": [
-		"#####################",
-		"#aaaaaa#######bbbbbb#",
-		"#aaaaaa#######bbbbbb#",
-		"#aaaaaacccccccbbbbbb#",
-		"#aaaaaa#######bbbbbb#",
-		"###a##########bbbbbb#",
-		"###a############b####",
-		"###a############b####",
-		"#ddddddd#####eeeeeee#",
-		"#ddddddd#####eeeeeee#",
-		"#ddddddd#####eeeeeee#",
-		"#ddddddd#####eeeeeee#",
-		"#####################"
+		"###################",
+		"#############eeeee#",
+		"#############eeeee#",
+		"###########ddeeeee#",
+		"###########ddddddd#",
+		"##bbbbbbb##ddddddd#",
+		"##bbbbbbcccddddddd#",
+		"##bbbbbbcccddddddd#",
+		"##bbbbbbcccddddddd#",
+		"##bbbbbbb##ddddddd#",
+		"##bbbbbbb##ddddddd#",
+		"##aaaaaaa##########",
+		"##aaaaaaa##########",
+		"##aaaaaaa##########",
+		"##aaaaaaa##########",
+		"##aaaaaaa##########",
+		"###################"
 	],
-	"alarm": {
-		"color": "33ffd9",
-		"sound": false,
-		"y": 3.0,
-		"sirens": [
-			[
-				1,
-				1
-			],
-			[
-				6,
-				1
-			],
-			[
-				1,
-				4
-			],
-			[
-				13,
-				8
-			],
-			[
-				19,
-				11
-			],
-			[
-				19,
-				8
-			],
-			[
-				13,
-				11
-			]
-		]
-	},
 	"props": [
-		{
-			"model": "res://assets/models/megakit/Prop_Vent_Big.gltf",
-			"at": [
-				1.5,
-				8.5
-			]
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_PipeHolder.gltf",
-			"at": [
-				7.4,
-				9.0
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_PipeHolder.gltf",
-			"at": [
-				7.4,
-				10.5
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Vent_Wide.gltf",
-			"at": [
-				6.4,
-				1.3
-			]
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_PipeHolder.gltf",
-			"at": [
-				1.3,
-				2.5
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Vent_Big.gltf",
-			"at": [
-				19.4,
-				4.4
-			]
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_PipeHolder.gltf",
-			"at": [
-				19.6,
-				9.5
-			],
-			"rot": -90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_PipeHolder.gltf",
-			"at": [
-				13.4,
-				9.5
-			],
-			"rot": 90
-		},
-		{
-			"model": "res://assets/models/megakit/Prop_Vent_Wide.gltf",
-			"at": [
-				16.5,
-				11.6
-			],
-			"rot": 180
-		},
-		{
-			"model": "res://assets/models/containers/yellow_container.tscn",
-			"at": [
-				19.2,
-				1.4
-			],
-			"y": 0.0,
-			"rot": 180,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/yellow_container.tscn",
-			"at": [
-				19.2,
-				1.4
-			],
-			"y": 0.84,
-			"rot": 0,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/red_container.tscn",
-			"at": [
-				14.8,
-				1.4
-			],
-			"y": 0.0,
-			"rot": 270,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/green_container.tscn",
-			"at": [
-				14.8,
-				1.4
-			],
-			"y": 0.84,
-			"rot": 90,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/orange_container.tscn",
-			"at": [
-				14.8,
-				1.4
-			],
-			"y": 1.68,
-			"rot": 90,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/green_container.tscn",
-			"at": [
-				1.6,
-				11.2
-			],
-			"y": 0.0,
-			"rot": 180,
-			"scale": 0.2
-		},
-		{
-			"model": "res://assets/models/containers/green_container.tscn",
-			"at": [
-				1.6,
-				11.2
-			],
-			"y": 0.84,
-			"rot": 180,
-			"scale": 0.2
-		}
+		{"model":"res://assets/models/section_4/vent_duct.glb","at":[3,12],"scale":1.5,"rot":90,"y":2.6},
+		{"model":"res://assets/models/section_4/vent_duct.glb","at":[7.98,12],"scale":1.5,"rot":-90,"y":2.6},
+		{"model":"res://assets/models/megakit/Prop_PipeHolder.gltf","at":[10,7.48],"scale":1,"rot":90},
+		{"model":"res://assets/models/megakit/Prop_Vent_Big.gltf","at":[3.3,5.3],"scale":1,"rot":0},
+		{"model":"res://assets/models/megakit/Prop_Vent_Big.gltf","at":[7.4,5.3],"scale":1,"rot":0},
+		{"model":"server_rack","at":[13.35,2.1],"scale":1.4,"rot":0},
+		{"model":"server_rack","at":[16.3,2.1],"scale":1.4,"rot":0},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[3.3,7.1],"scale":3.1,"rot":20},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[7.45,7.15],"scale":3.1,"rot":20},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[12,8.65],"scale":3.1,"rot":20},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[15.9,8.9],"scale":3.1,"rot":20},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[16.65,8.9],"scale":3.1,"rot":20},
+		{"model":"res://assets/models/section_4/propane_tank.glb","at":[16.65,6.45],"scale":3.1,"rot":20}
 	],
-	"start": [
-		6.0,
-		11.4
-	],
+	"start": [5.5,14.7],
 	"stops": [
 		{
-			"path": [
-				[
-					5.0,
-					10.4
-				],
-				[
-					3.5,
-					9.6
-				]
-			],
-			"look": [
-				3.5,
-				6.0
-			],
-			"say": "čerpacia hala · OPTIMUM zatvára ventily",
+			"path": [[5.5,12.65]],
+			"look": [5.5,10.3],
+			"say": "Prívod · vstupná stráž blokuje rozvod.",
 			"waves": [
-				[
-					{
-						"type": "jednotka",
-						"at": [
-							3.5,
-							5.5
-						],
-						"level": 0
-					}
-				],
-				[
-					{
-						"type": "naklad",
-						"at": [
-							3.5,
-							4.2
-						]
-					}
-				]
+				[{"type":"jednotka","at":[5.5,10.4]}],
+				[{"type":"jednotka","at":[6.6,10.1]}]
 			]
 		},
 		{
-			"go_say": "Operátorka: K filtrom vzduchu. Zásobovače odnášajú kyslík k prielezom, nepusť ich tam.",
-			"path": [
-				[
-					3.5,
-					8.5
-				],
-				[
-					3.5,
-					5.0
-				],
-				[
-					3.5,
-					3.5
-				]
-			],
-			"look": [
-				3.5,
-				1.5
-			],
-			"say": "filtre vzduchu",
+			"path": [[5.5,8.55]],
+			"look": [6.1,6.05],
+			"say": "Filtre · zastav odvoz kyslíkových fliaš.",
 			"waves": [
-				[
-					{
-						"type": "naklad",
-						"at": [
-							1.8,
-							1.5
-						]
-					},
-					{
-						"type": "naklad",
-						"at": [
-							5.5,
-							1.5
-						],
-						"delay": 3.0
-					}
-				],
-				[
-					{
-						"type": "jednotka",
-						"at": [
-							4.5,
-							1.2
-						]
-					}
-				],
-				[
-					{
-						"type": "zasobovac",
-						"at": [
-							1.6,
-							1.4
-						],
-						"to": [
-							6.0,
-							1.5
-						]
-					}
-				]
+				[{"type":"zasobovac","at":[3.35,6.35],"to":[7.8,6.35]}],
+				[{"type":"naklad","at":[5.55,5.55]}]
 			]
 		},
 		{
-			"go_say": "Operátorka: Potrubnou chodbou na východ.",
-			"path": [
-				[
-					6.5,
-					3.5
-				]
-			],
-			"look": [
-				13.0,
-				3.5
-			],
-			"say": "potrubná chodba",
+			"path": [[8,7.4],[13.2,7.4]],
+			"look": [15.4,5.5],
+			"say": "Čerpadlá · chráň potrubie, kým stúpne tlak.",
 			"waves": [
-				[
-					{
-						"type": "jednotka",
-						"at": [
-							12.5,
-							3.5
-						]
-					}
-				],
-				[
-					{
-						"type": "naklad",
-						"at": [
-							13.2,
-							3.5
-						]
-					}
-				]
+				[{"type":"jednotka","at":[15.8,5.3]},{"type":"jednotka","at":[15.9,8.4],"delay":1.9}],
+				[{"type":"zasobovac","at":[12.1,4.9],"to":[16.9,5.2]},{"type":"jednotka","at":[16.4,7.75],"delay":2.8}]
 			]
 		},
 		{
-			"path": [
-				[
-					10.5,
-					3.5
-				],
-				[
-					15.0,
-					3.5
-				]
-			],
-			"look": [
-				18.0,
-				2.5
-			],
-			"say": "čerpadlá kyslíka",
-			"checkpoint": true,
-			"waves": [
-				[
-					{
-						"type": "naklad",
-						"at": [
-							18.5,
-							1.5
-						]
-					},
-					{
-						"type": "jednotka",
-						"at": [
-							18.5,
-							4.5
-						],
-						"delay": 2.0
-					}
-				],
-				[
-					{
-						"type": "naklad",
-						"at": [
-							19.0,
-							3.0
-						]
-					}
-				],
-				[
-					{
-						"type": "zasobovac",
-						"at": [
-							15.2,
-							1.6
-						],
-						"to": [
-							18.8,
-							4.4
-						]
-					}
-				]
-			]
-		},
-		{
-			"go_say": "Operátorka: Hlavné ventily sú pod tebou. Otvor ich.",
-			"path": [
-				[
-					16.5,
-					4.5
-				],
-				[
-					16.5,
-					7.5
-				],
-				[
-					16.5,
-					9.0
-				]
-			],
-			"look": [
-				16.5,
-				11.0
-			],
-			"say": "hlavné ventily · posledná obrana",
-			"waves": [
-				[
-					{
-						"type": "naklad",
-						"at": [
-							14.0,
-							11.0
-						]
-					},
-					{
-						"type": "naklad",
-						"at": [
-							19.0,
-							11.0
-						],
-						"delay": 2.0
-					}
-				],
-				[
-					{
-						"type": "jednotka",
-						"at": [
-							16.5,
-							11.2
-						]
-					},
-					{
-						"type": "jednotka",
-						"at": [
-							18.0,
-							10.5
-						],
-						"delay": 2.0
-					}
-				],
-				[
-					{
-						"type": "zasobovac",
-						"at": [
-							13.8,
-							9.4
-						],
-						"to": [
-							19.0,
-							11.0
-						]
-					},
-					{
-						"type": "jednotka",
-						"at": [
-							16.5,
-							11.0
-						],
-						"delay": 2.0
-					}
-				]
-			]
+			"path": [[14.5,6.5],[14.5,4.5]],
+			"look": [14.5,2.9],
+			"say": "Regulátor · tri správne výsledky obnovia tlak.",
+			"waves": [],
+			"circuit": {
+				"checkpoint": true,
+				"count": 1,
+				"what": "regulátor kyslíka",
+				"top_view": false,
+				"repairs": [{"type":"regulator","at":[14.5,2.95],"hits":3,"say":"Spoj tri káble regulátora."}],
+				"attackers": [{"type":"jednotka","at":[16.9,4.6]}],
+				"max": 1,
+				"first": 18,
+				"every": 16,
+				"win_say": "Operátorka: Tlak je stabilný. Do kryokomôr opäť prúdi kyslík."
+			}
 		}
+	],
+	"repairs_label": "opravené regulátory",
+	"signs": [
+		{"text":"01  FILTRE","at":[5.5,10.65],"color":"#79f4e3","rot":0},
+		{"text":"02  ČERPADLÁ","at":[10.95,7.45],"color":"#79f4e3","rot":-90},
+		{"text":"03  REGULÁTOR","at":[14.5,3.65],"color":"#79f4e3","rot":0}
+	],
+	"fixtures": [
+		[3.5,11.7,2.65,"#86cbff"],
+		[7.5,11.7,2.65,"#86cbff"],
+		[4.5,6.5,2.65,"#79f4e3"],
+		[7.3,6.5,2.65,"#79f4e3"],
+		[11.25,8.25,2.65,"#86cbff"],
+		[12.5,9.1,2.65,"#79f4e3"],
+		[16.7,7.8,2.65,"#79f4e3"],
+		[13.45,3.75,2.65,"#79f4e3"],
+		[15.6,3.75,2.65,"#79f4e3"]
 	]
 }

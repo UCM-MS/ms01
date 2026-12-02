@@ -19,6 +19,16 @@ assets/models/psx_industrial/*.glb
   serverový stojan, stôl, CRT monitor, skrinka, počítač, kartotéka, skladacia stolička).
   V leveli ich zafarbí svetlo miestnosti.
 
+assets/models/section_4/concrete_bollard.glb, propane_tank.glb, vent_duct.glb
+  Betónový stĺpik, tlaková fľaša a vetracie potrubie z PSX Industrial Props Vol. 1.
+  Autor: BigFatCaracal (https://bigfatcaracal.itch.io). Licencia: CC0 1.0.
+  Úpravy: mierka, poloha a osvetlenie v nákladnej sekcii. Textúry z GLB importoval Godot.
+
+assets/models/section_4/container-1.glb, crate-2.glb
+  Kontajner a debna z Retro PSX Style Shipyard Kit. Autor: LuridDream (https://luriddream.com/).
+  Licencia: CC0 1.0. Úpravy: mierka a poloha kontajnera v scéne cargo_container.tscn,
+  použité pri expedícii a v žeriavovej hale. Textúry z GLB importoval Godot.
+
 assets/models/psx_industrial/desk_radio.glb, desk_radio_0.png
   Stolové rádio z PSX Industrial Props Vol. 1 od BigFatCaracal (https://bigfatcaracal.itch.io).
   Licencia: CC0 1.0 (voľné dielo).
