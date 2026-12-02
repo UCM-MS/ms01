@@ -179,3 +179,8 @@ assets/models/containers/*_container.tscn, containers.png
   Shipping containers (balík containers.zip z priečinka multimedialneassets; autor ani zdroj v balíku nie sú uvedené).
   Licencia: neuvedená (tím rozhodol použiť, licenciu doplní). Úpravy: zo 6 farebných kontajnerov iba najjednoduchšia
   verzia LOD3, každý ako samostatná scéna; textúra zmenšená na 256x256. Kontajnery v sekcii 4 a náklad nákladného robota.
+
+assets/models/rover/rover.tscn
+  Low poly robot (low_poly_robot_3d_model_by_niko.fbx), autor niko-3d-models (súbor z priečinka multimedialneassets).
+  Licencia: neuvedená (tím rozhodol použiť, licenciu doplní). Úpravy: FBX prevedené na Godot scénu, bez textúr
+  nafarbené jednofarebne (telo žlté, kolesá tmavosivé). Zásobovač v sekcii 4, ktorý odváža zásoby k prielezu.

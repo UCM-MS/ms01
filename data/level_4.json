@@ -67,6 +67,18 @@
 				"time": 7.0,
 				"model": "res://assets/models/containers/orange_container.tscn"
 			}
+		},
+		"zasobovac": {
+			"model": "res://assets/models/rover/rover.tscn",
+			"height": 1.8,
+			"level": 1,
+			"kind": "−",
+			"tint": [
+				0.2,
+				0.85,
+				1.0
+			],
+			"speed": 1.5
 		}
 	},
 	"cell_size": 2.0,
@@ -382,7 +394,7 @@
 			]
 		},
 		{
-			"go_say": "Operátorka: Na sever, k filtrom vzduchu.",
+			"go_say": "Operátorka: K filtrom vzduchu. Zásobovače odnášajú kyslík k prielezom, nepusť ich tam.",
 			"path": [
 				[
 					3.5,
@@ -426,6 +438,19 @@
 						"at": [
 							4.5,
 							1.2
+						]
+					}
+				],
+				[
+					{
+						"type": "zasobovac",
+						"at": [
+							1.6,
+							1.4
+						],
+						"to": [
+							6.0,
+							1.5
 						]
 					}
 				]
@@ -508,6 +533,19 @@
 							3.0
 						]
 					}
+				],
+				[
+					{
+						"type": "zasobovac",
+						"at": [
+							15.2,
+							1.6
+						],
+						"to": [
+							18.8,
+							4.4
+						]
+					}
 				]
 			]
 		},
@@ -563,6 +601,27 @@
 						"at": [
 							18.0,
 							10.5
+						],
+						"delay": 2.0
+					}
+				],
+				[
+					{
+						"type": "zasobovac",
+						"at": [
+							13.8,
+							9.4
+						],
+						"to": [
+							19.0,
+							11.0
+						]
+					},
+					{
+						"type": "jednotka",
+						"at": [
+							16.5,
+							11.0
 						],
 						"delay": 2.0
 					}

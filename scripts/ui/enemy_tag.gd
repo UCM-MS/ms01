@@ -67,6 +67,9 @@ func _process(_delta: float) -> void:
 		_title.text = (enemy as BossPart).label()
 		if _lives != null and _lives.cells != (enemy as BossPart).boss.health.get((enemy as BossPart).part):
 			_lives.set_cells((enemy as BossPart).boss.health.get((enemy as BossPart).part))
+	elif enemy.is_hauler():  # zásobovač: koľko metrov mu zostáva k prielezu
+		_title.text = "ODVÁŽA ZÁSOBY · %d m" % ceili(Vector2(enemy.haul_to.x - enemy.global_position.x, enemy.haul_to.z - enemy.global_position.z).length())
+		_title.add_theme_color_override("font_color", PARRY if enemy.danger() > 0.5 else (TARGET if is_target else IDLE))
 	elif enemy.config().has("drop"):  # nákladný robot: zásahy, pri nabíjaní červený odpočet
 		var charging := enemy.charge >= 0.0
 		_title.text = "NÁKLAD PADÁ · %d s" % ceili(enemy.charge) if charging else "%s · %d×" % [enemy.problem.tag_title(), enemy.hits_left]
