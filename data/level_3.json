@@ -4,6 +4,14 @@
 	"result_title": "TRUP LODE OPRAVENÝ",
 	"par_time": 150,
 	"boot_line": "R-7 · chrbát lode Erizon · cieľ: opraviť diery v trupe",
+	"airlock": {
+		"out": [4.25, 117.0],
+		"in": [5.0, 42.5],
+		"say_out": ["Operátorka: Prechodová komora · vypúšťam vzduch.", "Operátorka: Gravitácia vypnutá. Vyleť von, R-7.", "Operátorka: Magnetické topánky aktivované."],
+		"say_in": ["Operátorka: Otváram prielez. Vráť sa dnu.", "Operátorka: Magnetické topánky deaktivované.", "Operátorka: Prielez zavretý · tlak vyrovnaný · gravitácia obnovená."]
+	},
+	"exit": [[5.0, 43.0]],
+	"exit_say": "Operátorka: Trup je opravený. Choď k prielezu.",
 	"intro": [
 		{
 			"title": "Sčítanie 2: Trup lode",
