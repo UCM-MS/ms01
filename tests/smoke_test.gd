@@ -618,8 +618,11 @@ func _test_phases(level: TutorialLevel) -> void:
 		await _wait(0.4)
 	var arm := boss.parry_arm
 	await _wait(0.6)
-	await _type(boss.parry.problem.solution())
-	await _key(KEY_ENTER)
+	if Settings.assist:
+		level._on_answer(boss.parry.problem.solution())
+	else:
+		await _type(boss.parry.problem.solution())
+		await _key(KEY_ENTER)
 	await _wait(0.3)
 	_check(boss.parry == null and not boss.health.alive(arm), "Prerušené nabíjanie nezničilo nabíjajúce delá")
 
