@@ -6,9 +6,11 @@ extends Node
 ## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
 ## ZK_CHECKPOINT=4 = level začne z kontrolného bodu na zastávke 4 (ako "Skúsiť znova" pri strážcovi).
 ## ZK_PATH=0/1/2 = cesta na rozcestí (krátka, stredná, dlhá; predvolená dlhá).
+## ZK_BURST=1 = po prvom zásahu 20 záberov po 0,1 s (19_pan_*): ako sa kamera otáča k ďalšiemu cieľu.
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
+var _burst_done := false
 
 
 func _ready() -> void:
@@ -389,7 +391,13 @@ func _play(level: TutorialLevel) -> void:
 		else:
 			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")
 			await _type(level.target.problem.solution())  # cieľ sa mohol zmeniť (odraz bossa)
+			var burst := OS.get_environment("ZK_BURST") == "1" and not _burst_done and answered >= 1
+			_burst_done = _burst_done or burst
 			await _key(KEY_ENTER)
+			if burst:  # ZK_BURST=1: séria záberov, ako sa kamera otáča k ďalšiemu cieľu
+				for frame in 20:
+					await _shot("19_pan_%02d" % frame)
+					await _wait(0.1)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
