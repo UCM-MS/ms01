@@ -219,4 +219,5 @@ func _test_summary() -> void:
 	var simple := SimplifyProblem.generate(1, rng)
 	_expect(simple.summary() == "%s = %s" % [simple.question, simple.answer], "zhrnutie krátenia: " + simple.summary())
 	var compare := CompareProblem.make(1, rng)
+	_expect(str(Fraction.new(2, 1)) == "2" and str(Fraction.new(3, 4)) == "3/4", "celé číslo bez /1")
 	_expect(compare.summary() == "%s %s %s" % [compare.left, compare.sign, compare.right], "zhrnutie porovnania: " + compare.summary())
