@@ -1,0 +1,1003 @@
+{
+	"title": "Sčítanie 2: Trup lode",
+	"short_title": "Sčítanie 2 · Trup lode",
+	"result_title": "TRUP LODE OPRAVENÝ",
+	"par_time": 150,
+	"boot_line": "R-7 · chrbát lode Erizon · cieľ: opraviť diery v trupe",
+	"airlock": {
+		"out": [4.25, 117.0],
+		"in": [5.0, 42.5],
+		"say_out": ["Operátorka: Prechodová komora · vypúšťam vzduch.", "Operátorka: Gravitácia vypnutá. Vyleť von, R-7.", "Operátorka: Magnetické topánky aktivované."],
+		"say_in": ["Operátorka: Otváram prielez. Vráť sa dnu.", "Operátorka: Magnetické topánky deaktivované.", "Operátorka: Prielez zavretý · tlak vyrovnaný · gravitácia obnovená."]
+	},
+	"exit": [[5.0, 43.0]],
+	"exit_say": "Operátorka: Trup je opravený. Choď k prielezu.",
+	"intro": [
+		{
+			"title": "Sčítanie 2: Trup lode",
+			"text": "R-7 kráča po trupe lode Erizon. Meteority v ňom prerazili diery. Pri diere sa kamera nakloní nad ňu a každý správny príklad spojí jeden kábel. Oprava sa do času nepočíta.\n\nZa druhou dierou si vyberieš jeden z troch pruhov. Kontrolné body sú pri druhej a pri poslednej diere.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
+		},
+		{
+			"title": "Sčítanie zlomkov",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nKáble aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
+			"items": [
+				[
+					1,
+					2
+				],
+				"+",
+				[
+					1,
+					3
+				],
+				"=",
+				[
+					3,
+					6
+				],
+				"+",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					5,
+					6
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Metal",
+			"Platform_Metal2",
+			"Platform_3Plates",
+			"Platform_X"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallAstra_Straight",
+			"WallBand_Straight",
+			"WallBand_Straight_Broken"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"h": {
+			"top": [
+				0.7,
+				0.8,
+				1.0
+			],
+			"bottom": [
+				0.3,
+				0.35,
+				0.5
+			],
+			"open": "ship"
+		}
+	},
+	"map": [
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"############",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"hhhhhhhhhhh#",
+		"############"
+	],
+	"ship": {
+		"model": "res://assets/models/erizon/programme_erizon.glb",
+		"at": [
+			4.25,
+			5.5
+		],
+		"y": -15.0,
+		"scale": 6.0
+	},
+	"sky": "res://assets/textures/space/nebula_sky.jpg",
+	"fog": false,
+	"camera_far": 2500.0,
+	"props": [
+		{
+			"model": "res://assets/models/space_objects/theia_black_hole.glb",
+			"sky": true,
+			"anim": false,
+			"at": [
+				4.0,
+				-170.0
+			],
+			"y": 300.0,
+			"scale": 13.0,
+			"tilt": 65
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_earthlike.glb",
+			"sky": true,
+			"at": [
+				-120.0,
+				-90.0
+			],
+			"y": 90.0,
+			"scale": 24.0,
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_ice_giant.glb",
+			"sky": true,
+			"at": [
+				130.0,
+				-60.0
+			],
+			"y": 50.0,
+			"scale": 0.35,
+			"rot": -40
+		}
+	],
+	"enemies": {
+		"opravar": {
+			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
+			"height": 1.8,
+			"level": 0,
+			"tint": [
+				1.0,
+				0.55,
+				0.1
+			],
+			"kind": "+"
+		},
+		"meteorit": {
+			"model": "res://assets/models/space_kit_kenney/meteor.glb",
+			"fly": true,
+			"height": 1.3,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.2,
+			"tint": [
+				1.0,
+				0.45,
+				0.15
+			]
+		},
+		"obvod": {
+			"model": "res://scenes/enemy/hull_breach.tscn",
+			"repair": true,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.0,
+			"level": 1,
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			],
+			"kind": "+"
+		}
+	},
+	"start": [
+		4.25,
+		116.5
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					4.25,
+					109.5
+				]
+			],
+			"look": [
+				3.6,
+				108.8
+			],
+			"say": "diera v trupe 1 · pri motoroch",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"refill": false,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"top_view": true,
+				"repairs": [
+					{
+						"type": "obvod",
+						"at": [
+							3.6,
+							108.8
+						],
+						"hits": 4,
+						"say": "diera v trupe 1 · každý príklad spojí jeden kábel"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							4.25,
+							101.5
+						],
+						"speed": 0.6
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							-6.0,
+							105.5
+						],
+						"y": 10.0,
+						"speed": 0.6
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.45,
+							102.5
+						],
+						"speed": 0.6
+					}
+				],
+				"win_say": "káble spojené · diera pod kontrolou"
+			}
+		},
+		{
+			"path": [
+				[
+					4.25,
+					100.5
+				]
+			],
+			"look": [
+				4.9,
+				99.8
+			],
+			"say": "diera v trupe 2",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"checkpoint": true,
+				"refill": false,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"top_view": true,
+				"repairs": [
+					{
+						"type": "obvod",
+						"at": [
+							4.9,
+							99.8
+						],
+						"hits": 4,
+						"say": "diera v trupe 2 · 4 káble"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							4.25,
+							92.5
+						],
+						"speed": 0.6
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							14.0,
+							96.5
+						],
+						"y": 10.0,
+						"speed": 0.6
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.45,
+							93.5
+						],
+						"speed": 0.6
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							-6.0,
+							94.5
+						],
+						"y": 12.0,
+						"speed": 0.6
+					}
+				],
+				"win_say": "káble spojené · diera pod kontrolou"
+			},
+			"go_say": "Operátorka: Ďalšia diera je kúsok vpredu. Kráčaj po chrbte lode."
+		},
+		{
+			"go_say": "Operátorka: Trup sa pred tebou delí na tri pruhy. Vyber si.",
+			"path": [
+				[
+					4.25,
+					95.0
+				]
+			],
+			"look": [
+				4.25,
+				88.0
+			],
+			"say": "rozcestie na chrbte lode",
+			"choice_say": "rozcestie · myšou vyber pruh trupu a klikni",
+			"waves": [],
+			"choice": [
+				{
+					"title": "STREDNÝ PRUH",
+					"tier": "easy",
+					"sign": [
+						4.25,
+						92.0
+					],
+					"par_time": 120,
+					"say": "Operátorka: Stredný pruh. Jedna diera, rýchlo k prstencu.",
+					"stops": [
+						{
+							"path": [
+								[
+									4.25,
+									74.5
+								]
+							],
+							"look": [
+								3.6,
+								73.8
+							],
+							"say": "stredný pruh · diera",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											3.6,
+											73.8
+										],
+										"hits": 4,
+										"say": "stredný pruh · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											4.25,
+											66.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											70.5
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											3.45,
+											67.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											68.5
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							}
+						}
+					]
+				},
+				{
+					"title": "ĽAVÝ PRUH",
+					"tier": "medium",
+					"sign": [
+						1.25,
+						92.5
+					],
+					"par_time": 135,
+					"say": "Operátorka: Ľavý pruh. Dve diery.",
+					"stops": [
+						{
+							"path": [
+								[
+									1.25,
+									92.0
+								],
+								[
+									1.25,
+									84.5
+								]
+							],
+							"look": [
+								0.6,
+								83.8
+							],
+							"say": "ľavý pruh · diera 1",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											0.6,
+											83.8
+										],
+										"hits": 4,
+										"say": "ľavý pruh · diera 1 · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											1.25,
+											76.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											80.5
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											0.44999999999999996,
+											77.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											78.5
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							}
+						},
+						{
+							"path": [
+								[
+									1.25,
+									64.5
+								]
+							],
+							"look": [
+								1.9,
+								63.8
+							],
+							"say": "ľavý pruh · diera 2",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											1.9,
+											63.8
+										],
+										"hits": 4,
+										"say": "ľavý pruh · diera 2 · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											1.25,
+											56.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											60.5
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											0.44999999999999996,
+											57.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											58.5
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							},
+							"go_say": "Operátorka: Druhá diera ľavého pruhu."
+						}
+					]
+				},
+				{
+					"title": "PRAVÝ PRUH",
+					"tier": "hard",
+					"sign": [
+						7.25,
+						92.5
+					],
+					"par_time": 150,
+					"say": "Operátorka: Pravý pruh. Tri diery a najviac útočníkov.",
+					"stops": [
+						{
+							"path": [
+								[
+									7.25,
+									92.0
+								],
+								[
+									7.25,
+									86.5
+								]
+							],
+							"look": [
+								7.9,
+								85.8
+							],
+							"say": "pravý pruh · diera 1",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											7.9,
+											85.8
+										],
+										"hits": 4,
+										"say": "pravý pruh · diera 1 · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											7.25,
+											78.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											82.5
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											6.45,
+											79.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											80.5
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							}
+						},
+						{
+							"path": [
+								[
+									7.25,
+									70.0
+								]
+							],
+							"look": [
+								6.6,
+								69.3
+							],
+							"say": "pravý pruh · diera 2",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											6.6,
+											69.3
+										],
+										"hits": 4,
+										"say": "pravý pruh · diera 2 · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											7.25,
+											62.0
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											66.0
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											6.45,
+											63.0
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											64.0
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							},
+							"go_say": "Operátorka: Ďalšia diera pravého pruhu."
+						},
+						{
+							"path": [
+								[
+									7.25,
+									56.5
+								]
+							],
+							"look": [
+								7.9,
+								55.8
+							],
+							"say": "pravý pruh · diera 3",
+							"waves": [],
+							"circuit": {
+								"count": 1,
+								"checkpoint": false,
+								"refill": false,
+								"every": 8.0,
+								"first": 5.0,
+								"max": 2,
+								"top_view": true,
+								"repairs": [
+									{
+										"type": "obvod",
+										"at": [
+											7.9,
+											55.8
+										],
+										"hits": 4,
+										"say": "pravý pruh · diera 3 · 4 káble"
+									}
+								],
+								"attackers": [
+									{
+										"type": "opravar",
+										"at": [
+											7.25,
+											48.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											14.0,
+											52.5
+										],
+										"y": 10.0,
+										"speed": 0.6
+									},
+									{
+										"type": "opravar",
+										"at": [
+											6.45,
+											49.5
+										],
+										"speed": 0.6
+									},
+									{
+										"type": "meteorit",
+										"at": [
+											-6.0,
+											50.5
+										],
+										"y": 12.0,
+										"speed": 0.6
+									}
+								],
+								"win_say": "káble spojené · diera pod kontrolou"
+							},
+							"go_say": "Operátorka: Posledná diera pravého pruhu."
+						}
+					]
+				}
+			]
+		},
+		{
+			"path": [
+				[
+					4.25,
+					50.0
+				],
+				[
+					4.25,
+					44.5
+				]
+			],
+			"look": [
+				3.6,
+				43.8
+			],
+			"say": "posledná diera · pod prstencom",
+			"waves": [],
+			"circuit": {
+				"count": 1,
+				"checkpoint": true,
+				"refill": false,
+				"every": 8.0,
+				"first": 5.0,
+				"max": 2,
+				"top_view": true,
+				"repairs": [
+					{
+						"type": "obvod",
+						"at": [
+							3.6,
+							43.8
+						],
+						"hits": 4,
+						"say": "posledná diera · 4 káble k reaktoru"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							4.25,
+							36.5
+						],
+						"speed": 0.6
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							-6.0,
+							40.5
+						],
+						"y": 10.0,
+						"speed": 0.6
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.45,
+							37.5
+						],
+						"speed": 0.6
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							14.0,
+							38.5
+						],
+						"y": 12.0,
+						"speed": 0.6
+					}
+				],
+				"win_say": "káble spojené · diera pod kontrolou"
+			},
+			"go_say": "Operátorka: Pruhy sa spájajú pod prstencom. Posledná diera, káble k reaktoru."
+		}
+	]
+}

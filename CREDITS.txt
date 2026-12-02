@@ -19,6 +19,11 @@ assets/models/psx_industrial/*.glb
   serverový stojan, stôl, CRT monitor, skrinka, počítač, kartotéka, skladacia stolička).
   V leveli ich zafarbí svetlo miestnosti.
 
+assets/models/psx_industrial/desk_radio.glb, desk_radio_0.png
+  Stolové rádio z PSX Industrial Props Vol. 1 od BigFatCaracal (https://bigfatcaracal.itch.io).
+  Licencia: CC0 1.0 (voľné dielo).
+  Úpravy: bez úprav modelu. V základni slúži ako projektor fraktálového laboratória.
+
 assets/textures/homebase_albedo.png
   Atlas základne. Podlaha, mriežka, výstražná podlaha, strop, steny a káblový panel sú
   zmenšené základné farby (base color) z Industrial Cyberpunk 3D Tilepack od Slippers
@@ -133,3 +138,54 @@ assets/models/colonists/ (Character_30, Character_06, Character_29_Female, Chara
 
 assets/textures (okrem space/), assets/ui (okrem intro.png, story/ a arcade/), audio (okrem arcade_* a explosion_*)
   Vygenerované skriptami tools/make_textures.py a tools/make_sounds.py v tomto projekte.
+
+assets/models/space_kit_quaternius/ (Rock_*, Rock_Large_*, Tree_Lava_*, Tree_Spikes_*, Plant_*, Grass_*, Bush_*)
+  Ultimate Space Kit (marec 2023) od Quaternius (https://quaternius.com/packs/ultimatespacekit.html). Licencia: CC0.
+  Úpravy: žiadne; iba vybrané diely prostredia (.gltf s vloženými dátami). Povrch planéty v sekciách 4 – 6.
+
+assets/models/space_kit_kenney/ (crater*, rock*, meteor*, terrain*)
+  Space Kit 2.0 od Kenney (https://kenney.nl/assets/space-kit). Licencia: CC0.
+  Úpravy: žiadne; iba vybrané diely terénu, krátery a skaly (.glb). Miesto havárie a povrch planéty v sekciách 4 – 6.
+
+assets/models/maintenance_robot/space_maintenance_robot.glb
+  Space Maintenance Robot od (Andy An)norbyscook (Sketchfab). Licencia: CC BY 4.0.
+  Úpravy: textúry zmenšené na najviac 512x512. Opravársky robot, nepriateľ sekcie 3.
+
+assets/models/smg_1311/smg_1311.glb
+  SMG-1311 od Frostoise (https://sketchfab.com/3d-models/smg-1311-a3500d22c2a842dfbc275df88835afec).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 512x512. Plazmová puška na meteority (sekcia 3).
+
+assets/models/lowpoly_station/SM_Power_Conduit.glb
+  Low Poly Sci-Fi Station v1.0 od skozy59 (zdroj: DOPLNIŤ). Licencia: zakazuje šíriť surové súbory
+  (v hre je použitie dovolené). Úpravy: žiadne. Napájacie stĺpy pri uzloch štítov v reaktorovej hale.
+
+assets/models/reactor_core/scifi_reactor_core.glb
+  SciFi Reactor Core od iedalton (https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668).
+  Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 256x256. Centrálny reaktor s tromi ramenami v boss leveli sekcie 3.
+
+assets/models/erizon/programme_erizon.glb
+  Programme Erizon od nejenabinupa (Sketchfab). Licencia: CC BY-NC-ND 4.0 (nekomerčné použitie, bez úprav).
+  Úpravy: žiadne. Kolonizačná loď, po ktorej chrbte R-7 kráča v sekcii 3 (v hre zväčšená 6x).
+
+assets/models/space_objects/ (theia_black_hole, theia_earthlike, theia_ice_giant .glb)
+  Theia Prime F - The Black Hole, Theia Prime D - Habitable Earth-like World, Theia Prime G - Frozen Ice Giant
+  od ADITYA 3D (aditya299792, Sketchfab). Licencia: CC BY 4.0. Úpravy: textúry zmenšené na najviac 1024x1024.
+  Čierna diera a planéty na oblohe nad trupom lode.
+
+assets/textures/space/nebula_sky.jpg
+  Alien Space Nebula 1 Skybox od Jungle Jim (Sketchfab). Licencia: CC BY 4.0.
+  Úpravy: z modelu vybratá iba textúra oblohy 4096x2048, uložená ako JPG. Obloha v sekcii 3.
+
+audio/sfx/siren.wav
+  SCIAlrm_Not A Drill (Wet) z balíka Glitch Noises od Vladislava Zharkova (https://vladislavzh.itch.io/glitch-noises).
+  Licencia: CC0. Úpravy: mono 22 050 Hz, stíšené o 12 dB. Siréna po náraze meteoritu.
+
+assets/models/containers/*_container.tscn, containers.png
+  Shipping containers (balík containers.zip z priečinka multimedialneassets; autor ani zdroj v balíku nie sú uvedené).
+  Licencia: neuvedená (tím rozhodol použiť, licenciu doplní). Úpravy: zo 6 farebných kontajnerov iba najjednoduchšia
+  verzia LOD3, každý ako samostatná scéna; textúra zmenšená na 256x256. Kontajnery v sekcii 4 a náklad nákladného robota.
+
+assets/models/rover/rover.tscn
+  Low poly robot (low_poly_robot_3d_model_by_niko.fbx), autor niko-3d-models (súbor z priečinka multimedialneassets).
+  Licencia: neuvedená (tím rozhodol použiť, licenciu doplní). Úpravy: FBX prevedené na Godot scénu, bez textúr
+  nafarbené jednofarebne (telo žlté, kolesá tmavosivé). Zásobovač v sekcii 4, ktorý odváža zásoby k prielezu.

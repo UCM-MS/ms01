@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/fractal_hologram.gdshader" id="1_hologram"]
+
+[sub_resource type="QuadMesh" id="screen"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("1_hologram")
+
+[node name="FractalHologram" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("screen")
+material_override = SubResource("material")

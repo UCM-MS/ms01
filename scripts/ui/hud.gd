@@ -22,11 +22,14 @@ const P_SHEETS := {
 	"firework": ["res://assets/ui/prank/firework-burst.png", Vector2i(240, 248), 11, 109, false, Vector2i(120, 100)],
 }
 const WHEEL_SIZE := 280.0
-const COLORS := {"red": Color(1.0, 0.3, 0.35), "cyan": Color(0.2, 0.9, 1.0), "white": Color(0.92, 0.96, 1.0)}
+const COLORS := FractionBar.COLORS
 
 var camera: Camera3D
 
 var _tags: Dictionary = {}
+## Šípky na okraji obrazovky k nepriateľom mimo záberu (aj za chrbtom); čím bližšie, tým väčšie a červenšie.
+var _arrows: Dictionary = {}
+var _cinematic := false
 var _intro_pages: Array = []
 var _page := 0
 var _intro_open := false
@@ -38,6 +41,15 @@ var _wheel := AnswerWheel.new()
 ## Rozcestie: [tabuľa, bod v 3D] pre každú cestu a zameriavač v strede obrazovky.
 var _paths: Array = []
 var _crosshair: Label = null
+## Opravovaný diel zhora: štítok s príkladom vedľa diery, nech nezakrýva káble.
+var tag_beside := false
+## Časový limit bossa 3 (MELTDOWN) pod cieľom levelu; skrytý, kým ho level nespustí.
+var meltdown := MeltdownBar.new()
+## Nadpis výsledkov pri prehre (roztavený reaktor ho zmení).
+var lose_title := "BATÉRIA VYBITÁ"
+## Životy strážcu hore v strede: rovnaká batéria ako R-7, jeden článok = jedna správna odpoveď.
+var _boss_box: VBoxContainer = null
+var _boss_battery: Battery = null
 
 @onready var _root: Control = $Root
 @onready var _tags_layer: Control = %Tags
@@ -80,6 +92,8 @@ func _ready() -> void:
 		_message.offset_top -= WHEEL_SIZE - 126.0
 		_message.offset_bottom -= WHEEL_SIZE - 126.0
 	_root.add_child(_wheel)
+	_root.add_child(meltdown)
+	meltdown.visibility_changed.connect(_shift_log)
 	%NextButton.pressed.connect(_next_page)
 	%BackButton.pressed.connect(_previous_page)
 	%ResumeButton.pressed.connect(_toggle_pause)
@@ -116,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- Úvod tutoriálu
 
-## Strany úvodu: [{"title", "text", "items"}]. Položka v items je text alebo [čitateľ, menovateľ, farba].
+## Strany úvodu môžu mať vzorec (items) aj nákres článkov (bars: [dieliky, nabité, farba]).
 func show_intro(pages: Array) -> void:
 	_intro_pages = pages
 	_page = 0
@@ -138,6 +152,7 @@ func _show_page() -> void:
 			items.append(item)
 	_intro_strip.items = items
 	_intro_strip.visible = not items.is_empty()
+	FractionBar.show_examples(%IntroBars, page.get("bars", []), Vector2(440, 36))
 	_intro_page.text = "%d / %d" % [_page + 1, _intro_pages.size()]
 	%BackButton.disabled = _page == 0
 	%NextButton.text = "Štart" if _page == _intro_pages.size() - 1 else "Ďalej"
@@ -167,8 +182,58 @@ func set_cells(value: int, spark := false) -> void:
 	_battery.set_cells(value, spark)
 
 
+## Batéria strážcu (prvé volanie ju postaví); value = koľko správnych odpovedí ešte treba.
+func set_boss(title: String, value: int, total: int) -> void:
+	if _boss_box == null:
+		_boss_box = VBoxContainer.new()
+		_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_boss_box.offset_left = -MeltdownBar.WIDTH / 2.0
+		_boss_box.offset_right = MeltdownBar.WIDTH / 2.0
+		_boss_box.offset_top = 50.0
+		_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_boss_box.add_theme_constant_override("separation", 2)
+		var label := Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 20)
+		label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+		_boss_box.add_child(label)
+		_boss_battery = Battery.new()
+		_boss_battery.bar = Vector2(MeltdownBar.WIDTH - 14.0, 16)
+		_boss_battery.max_cells = total
+		_boss_battery.cells = total
+		_boss_box.add_child(_boss_battery)
+		_root.add_child(_boss_box)
+		_boss_box.visibility_changed.connect(_shift_log)
+		_shift_log()
+	(_boss_box.get_child(0) as Label).text = title
+	if value != _boss_battery.cells:
+		_boss_battery.set_cells(value)
+
+
+## Hlásenia vpravo hore pod pás strážcu alebo MELTDOWN, nech ho dlhé riadky neprekryjú.
+func _shift_log() -> void:
+	var shift := 40.0 if meltdown.visible or (_boss_box != null and _boss_box.visible) else 0.0
+	_log.offset_top = 56.0 + shift
+	_log.offset_bottom = 180.0 + shift
+
+
 func set_objective(text: String) -> void:
 	_objective.text = text
+
+
+func show_weapon(on: bool) -> void:
+	_pips.get_parent().visible = on and not _cinematic
+
+
+## Záber zvonka (náraz meteoritu): bez batérie, cieľa a blastera, hlásenia ostanú.
+func set_cinematic(on: bool) -> void:
+	_cinematic = on
+	_battery.get_parent().visible = not on
+	_objective.visible = not on
+	meltdown.visible = meltdown.active and not on
+	if _boss_box != null:
+		_boss_box.visible = not on
+	show_weapon(true)
 
 
 func set_ult_charge(charge: int, needed: int) -> void:
@@ -176,7 +241,7 @@ func set_ult_charge(charge: int, needed: int) -> void:
 	for i in pips.size():
 		(pips[i] as ColorRect).color = Color(0.3, 0.75, 1.0) if i < charge else Color(0.12, 0.12, 0.16)
 	_ult_ready = charge >= needed
-	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "%d správne za sebou" % needed
+	_ult_hint.text = "Q · VYSTRELIŤ" if _ult_ready else "ešte %d %s" % [needed - charge, "správna" if needed - charge == 1 else "správne"]  # krátke: dlhší text vbehol pod úvodný panel
 	_ult_hint.add_theme_color_override("font_color", Color(0.4, 0.9, 1.0) if _ult_ready else Color(0.55, 0.58, 0.65))
 	if not _ult_ready:
 		_ult_hint.modulate.a = 1.0
@@ -209,6 +274,9 @@ func remove_tag(enemy: Enemy) -> void:
 	if _tags.has(enemy):
 		_tags[enemy].queue_free()
 		_tags.erase(enemy)
+	if _arrows.has(enemy):
+		_arrows[enemy].queue_free()
+		_arrows.erase(enemy)
 
 
 func set_target(enemy: Enemy) -> void:
@@ -244,7 +312,7 @@ func show_notice(title: String, body: String) -> void:
 ## Riadky: [názov, číslo, druh ("percent" | "time" | "count"), známka S–D alebo ""].
 ## Riadky naskakujú po jednom, číslo sa napočíta a pri ňom sa vrazí známka.
 ## `can_continue` ukáže tlačidlo Pokračovať; `rank` je celkové hodnotenie na konci.
-func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "") -> void:
+func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ", can_continue := false, rank := "", mistakes: Array[String] = []) -> void:
 	_result_open = true
 	_answer.enabled = false
 	_answer_box.visible = false
@@ -252,7 +320,10 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	_message.visible = false
 	_tags_layer.visible = false
 	_result.visible = true
-	_result_title.text = win_title if won else "BATÉRIA VYBITÁ"
+	meltdown.visible = false
+	if _boss_box != null:
+		_boss_box.visible = false
+	_result_title.text = win_title if won else lose_title
 	_result_title.add_theme_color_override("font_color", Color(0.35, 1.0, 0.75) if won else Color(1.0, 0.35, 0.4))
 	var rank_label: Label = %Rank
 	rank_label.visible = not rank.is_empty()
@@ -261,6 +332,15 @@ func show_results(won: bool, rows: Array, win_title := "KALIBRÁCIA DOKONČENÁ"
 	rank_label.add_theme_color_override("font_color", RANK_COLORS.get(rank, Color.WHITE))
 	rank_label.modulate.a = 0.0
 	%ContinueButton.visible = can_continue
+	if not mistakes.is_empty():  # zopakovanie: posledné chyby so správnym výsledkom
+		var review := Label.new()
+		review.text = "Zopakuj si:  " + "   ·   ".join(mistakes.slice(-3))
+		review.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		review.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		review.add_theme_font_size_override("font_size", 17)
+		review.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+		%ContinueButton.get_parent().add_child(review)
+		review.get_parent().move_child(review, %ContinueButton.get_index())
 	(%ContinueButton if can_continue else %RetryButton).grab_focus()
 	var tween := create_tween()
 	for row: Array in rows:
@@ -516,13 +596,58 @@ func _place_tags() -> void:
 		board.position = camera.unproject_position(path[1]) * to_hud - board.size / 2.0
 	if _crosshair != null:
 		_crosshair.position = (_root.size - _crosshair.size) / 2.0
-	for enemy: Enemy in _tags:
+	# Cieľ ide prvý, ostatné štítky sa od neho (a od seba) odsunú bokom, aby sa príklady neprekrývali.
+	var order: Array = _tags.keys()
+	order.sort_custom(func(a: Enemy, b: Enemy) -> bool: return _tags[a].is_target and not _tags[b].is_target)
+	var placed: Array[Rect2] = []
+	for enemy: Enemy in order:
 		var tag: EnemyTag = _tags[enemy]
 		var head := enemy.head_position()
-		tag.visible = not camera.is_position_behind(head)
+		var behind := camera.is_position_behind(head)
+		var point := camera.unproject_position(head) * to_hud
+		# Hlava kúsok nad okrajom (blízky vysoký robot) sa ešte ráta: štítok sa pritlačí k okraju.
+		var off := behind or not Rect2(-_root.size * 0.25, _root.size * 1.5).has_point(point)
+		_point_arrow(enemy, head, off and not get_tree().paused)
+		tag.visible = not off  # mimo záberu ukáže smer šípka (štítok pri okraji by zakryl HUD)
 		if not tag.visible:
 			continue
-		var point := camera.unproject_position(head) * to_hud
 		var pos := point - Vector2(tag.size.x / 2.0, tag.size.y)
+		if tag_beside and enemy.is_repair():
+			pos = point + Vector2(_root.size.y * 0.3, -tag.size.y / 2.0)
 		var bottom := WHEEL_SIZE + 20.0 if Settings.assist else 170.0
-		tag.position = pos.clamp(Vector2(8, 70), _root.size - tag.size - Vector2(8, bottom))
+		var low := Vector2(8, 110 if meltdown.visible or (_boss_box != null and _boss_box.visible) else 70)  # pod batériu strážcu / MELTDOWN
+		var high := _root.size - tag.size - Vector2(8, bottom)
+		pos = pos.clamp(low, high)
+		for other in placed:  # shortcut: jeden prechod, pri troch a viac štítkoch na kope sa môžu ešte dotýkať
+			var rect := Rect2(pos, tag.size)
+			if rect.intersects(other):
+				pos.x = other.end.x + 6.0 if rect.get_center().x >= other.get_center().x else other.position.x - tag.size.x - 6.0
+		tag.position = pos.clamp(low, high)
+		placed.append(Rect2(tag.position, tag.size))
+
+
+func _point_arrow(enemy: Enemy, head: Vector3, show: bool) -> void:
+	var arrow: Polygon2D = _arrows.get(enemy)
+	if arrow == null:
+		if not show:
+			return
+		arrow = Polygon2D.new()
+		arrow.polygon = PackedVector2Array([Vector2(16, 0), Vector2(-9, -11), Vector2(-4, 0), Vector2(-9, 11)])
+		_tags_layer.add_child(arrow)
+		_arrows[enemy] = arrow
+	arrow.visible = show
+	if not show:
+		return
+	var local := camera.to_local(head)
+	var dir := Vector2(local.x, -local.y)
+	if local.z > 0.0 and absf(dir.x) < 0.01:  # presne za chrbtom: šípka dole
+		dir = Vector2.DOWN
+	dir = dir.normalized()
+	var half := _root.size / 2.0 - Vector2(36, 90)
+	var reach := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
+	arrow.position = _root.size / 2.0 + dir * reach
+	arrow.rotation = dir.angle()
+	var near := enemy.danger()
+	arrow.scale = Vector2.ONE * lerpf(1.2, 2.0, near)
+	arrow.color = (EnemyTag.TARGET if _tags.has(enemy) and _tags[enemy].is_target else EnemyTag.IDLE.lerp(EnemyTag.PARRY, near))
+	arrow.modulate.a = 1.0 if near < 0.6 else 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.008))

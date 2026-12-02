@@ -3,6 +3,7 @@ extends Control
 ## vstup do základne, zoznam misií kampane a nastavenia obtiažnosti (čas, ťažkosť príkladov).
 
 const ROBOT: PackedScene = preload("res://assets/models/robot.glb")
+const HOLOGRAM: PackedScene = preload("res://scenes/ui/fractal_hologram.tscn")
 const STORY := "res://scenes/ui/story.tscn"
 const MATH_NAMES := {
 	Settings.Difficulty.EASY: "ľahšie",
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_build_stage()
 	%PlayButton.pressed.connect(_on_play)
 	%CampaignButton.pressed.connect(_open_campaign)
+	%LabButton.pressed.connect(_open_lab)
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
@@ -70,6 +72,11 @@ func _on_play() -> void:
 	# Nová hra začína príbehom a prológom, potom už rovno základňa.
 	Campaign.lesson = Campaign.FIRST_LESSON
 	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
+
+
+func _open_lab() -> void:
+	Audio.sfx("ui_select")
+	Campaign.open_fractal_lab(scene_file_path)
 
 
 ## Misie kampane rovno z menu; otvorí ich lekcia sekcie a výhra predchádzajúcej misie.
@@ -170,8 +177,8 @@ func _build_stage() -> void:
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.01, 0.01, 0.02)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.5, 0.55, 0.7)
-	environment.ambient_light_energy = 0.5
+	environment.ambient_light_color = Color(0.71, 0.78, 0.92)
+	environment.ambient_light_energy = 0.83
 	environment.fog_enabled = true
 	environment.fog_light_color = Color(0.03, 0.01, 0.05)
 	environment.fog_density = 0.06
@@ -190,9 +197,14 @@ func _build_stage() -> void:
 	_robot.position = Vector3(0.15, 0.85, 0)
 	_stage.add_child(_robot)
 
+	var holo: MeshInstance3D = HOLOGRAM.instantiate()
+	holo.position = Vector3(0.47, 1.12, -1.15)
+	holo.scale = Vector3.ONE * 2.9
+	_stage.add_child(holo)
+
 	_light(Vector3(1.4, 1.6, 1.0), Color(1.0, 0.2, 0.3), 5.0)
 	_light(Vector3(-1.3, 1.2, 1.2), Color(0.2, 0.85, 1.0), 4.5)
-	_light(Vector3(0.15, 1.4, 2.0), Color(0.85, 0.9, 1.0), 2.2)
+	_light(Vector3(0.15, 1.4, 2.0), Color(0.85, 0.9, 1.0), 4.0)
 	_light(Vector3(0.2, 2.6, -1.4), Color(0.8, 0.85, 1.0), 3.0)
 
 	var base := MeshInstance3D.new()

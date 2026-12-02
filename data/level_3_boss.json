@@ -1,0 +1,716 @@
+{
+	"title": "Boss 3: Centrálny reaktor",
+	"short_title": "Boss 3 · Centrálny reaktor",
+	"result_title": "REAKTOR OPRAVENÝ",
+	"par_time": 600,
+	"boot_line": "R-7 · reaktorová hala · cieľ: nahodiť štíty a opraviť tri chladiace veže, kým sa reaktor neroztaví",
+	"alarm": {
+		"sirens": [
+			[
+				3.5,
+				2.5
+			],
+			[
+				12.5,
+				2.5
+			],
+			[
+				3.5,
+				9.5
+			],
+			[
+				12.5,
+				9.5
+			],
+			[
+				7.5,
+				12.5
+			]
+		],
+		"volume_db": -12.0
+	},
+	"suction": {
+		"to": [
+			8.0,
+			2.0
+		],
+		"y": 5.0,
+		"from": [
+			[
+				4.0,
+				3.0
+			],
+			[
+				12.0,
+				8.0
+			]
+		]
+	},
+	"sky": "res://assets/textures/space/nebula_sky.jpg",
+	"intro": [
+		{
+			"title": "Boss 3: Centrálny reaktor",
+			"text": "Meteorit prerazil trup pri centrálnom reaktore a chladenie nefunguje. Reaktor sa prehrieva: hore beží MELTDOWN, keď dôjde na nulu, reaktor sa roztaví.\n\nNajprv oprav dva uzly štítov, každý má 5 káblov. Kým štíty nebežia, cez dieru idú roboty aj meteority. Potom oprav tri chladiace veže, každá má 5 káblov. Každá oprava pridá 30 sekúnd.\n\nKontrolný bod je pred štítmi a pred vežami.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
+		},
+		{
+			"title": "Všetko je sčítanie",
+			"text": "Rovnaký menovateľ: sčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.\n\nUzly, veže aj roboty = sčítanie. Meteority (puška) = porovnávanie, < píš čiarkou, > bodkou.",
+			"items": [
+				[
+					1,
+					2
+				],
+				"+",
+				[
+					1,
+					3
+				],
+				"=",
+				[
+					3,
+					6
+				],
+				"+",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					5,
+					6
+				]
+			]
+		}
+	],
+	"cell_size": 4.0,
+	"wall_tiles": 1,
+	"kit": {
+		"floor": [
+			"Platform_Metal",
+			"Platform_Metal2",
+			"Platform_3Plates",
+			"Platform_X"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallAstra_Straight",
+			"WallBand_Straight",
+			"WallBand_Straight_Broken"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"c": {
+			"top": [
+				0.55,
+				0.16,
+				0.14
+			],
+			"bottom": [
+				0.14,
+				0.03,
+				0.04
+			]
+		},
+		"r": {
+			"top": [
+				0.6,
+				0.3,
+				0.25
+			],
+			"bottom": [
+				0.16,
+				0.05,
+				0.05
+			],
+			"wall_tiles": 3,
+			"kit": {
+				"wall": [
+					"WallAstra_Straight",
+					"WallBand_Straight_Broken"
+				],
+				"floor": [
+					"Platform_DarkPlates",
+					"Platform_X",
+					"Platform_3Plates"
+				]
+			}
+		}
+	},
+	"map": [
+		"################",
+		"####XXXXXXXX####",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"###rrrrrrrrrr###",
+		"#######c########",
+		"#######c########",
+		"#####aaaaa######",
+		"#####aaaaa######",
+		"################"
+	],
+	"enemies": {
+		"opravar": {
+			"model": "res://assets/models/maintenance_robot/space_maintenance_robot.glb",
+			"height": 1.8,
+			"level": 0,
+			"tint": [
+				1.0,
+				0.55,
+				0.1
+			],
+			"kind": "+"
+		},
+		"meteorit": {
+			"model": "res://assets/models/space_kit_kenney/meteor.glb",
+			"fly": true,
+			"height": 1.3,
+			"level": 0,
+			"kind": "compare",
+			"speed": 1.2,
+			"tint": [
+				1.0,
+				0.45,
+				0.15
+			]
+		},
+		"uzol": {
+			"model": "res://scenes/enemy/hull_breach.tscn",
+			"repair": true,
+			"hole": false,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.5,
+			"level": 1,
+			"tint": [
+				0.3,
+				0.7,
+				1.0
+			],
+			"kind": "+"
+		},
+		"veza": {
+			"model": "res://scenes/enemy/cooling_tower.tscn",
+			"repair": true,
+			"hole": false,
+			"turn": 90.0,
+			"height": 0.4,
+			"scale": 1.5,
+			"level": 1,
+			"kind": "+",
+			"tint": [
+				1.0,
+				0.3,
+				0.1
+			]
+		}
+	},
+	"props": [
+		{
+			"model": "res://assets/models/reactor_core/scifi_reactor_core.glb",
+			"at": [
+				8.0,
+				6.0
+			],
+			"y": 2.9,
+			"scale": 6.0,
+			"rot": -90,
+			"light": [
+				0.4,
+				0.9,
+				1.0
+			]
+		},
+		{
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"at": [
+				3.6,
+				2.6
+			],
+			"scale": 1.6
+		},
+		{
+			"model": "res://assets/models/lowpoly_station/SM_Power_Conduit.glb",
+			"at": [
+				12.4,
+				2.6
+			],
+			"scale": 1.6
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_black_hole.glb",
+			"sky": true,
+			"anim": false,
+			"at": [
+				8.0,
+				-170.0
+			],
+			"y": 170.0,
+			"scale": 9.0,
+			"tilt": 65
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_earthlike.glb",
+			"sky": true,
+			"at": [
+				-47.0,
+				-130.0
+			],
+			"y": 45.0,
+			"scale": 24.0,
+			"rot": 30
+		},
+		{
+			"model": "res://assets/models/space_objects/theia_ice_giant.glb",
+			"sky": true,
+			"at": [
+				68.0,
+				-120.0
+			],
+			"y": 35.0,
+			"scale": 0.35,
+			"rot": -40
+		}
+	],
+	"start": [
+		7.5,
+		13.5
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					7.5,
+					12.4
+				]
+			],
+			"look": [
+				7.5,
+				10.5
+			],
+			"say": "predsieň reaktora",
+			"waves": [
+				[
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.4
+						]
+					}
+				],
+				[
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.0
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							7.6,
+							9.4
+						],
+						"delay": 3.0
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Reaktor je za dverami. Najprv štíty, inak nás meteority roztrhajú.",
+			"path": [
+				[
+					7.5,
+					10.4
+				],
+				[
+					7.5,
+					9.0
+				],
+				[
+					4.6,
+					4.6
+				]
+			],
+			"look": [
+				4.6,
+				3.4
+			],
+			"say": "ŠTÍTY · uzol 1 · roboty a meteority idú cez dieru",
+			"circuit": {
+				"count": 1,
+				"checkpoint": true,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "štít · uzol 1",
+				"repairs": [
+					{
+						"type": "uzol",
+						"at": [
+							4.6,
+							3.4
+						],
+						"hits": 5,
+						"say": "uzol štítu 1 · 5 káblov · každý príklad spojí jeden"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							5.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							5.0,
+							-5.0
+						],
+						"y": 8.0
+					},
+					{
+						"type": "opravar",
+						"at": [
+							11.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							11.0,
+							-5.0
+						],
+						"y": 7.0
+					}
+				],
+				"win_say": "uzol 1 beží · ešte jeden",
+				"timed": true,
+				"top_back": 4.5,
+				"meltdown": 540
+			}
+		},
+		{
+			"go_say": "Operátorka: Druhý uzol je na druhej strane diery.",
+			"path": [
+				[
+					8.0,
+					4.4
+				],
+				[
+					11.4,
+					4.6
+				]
+			],
+			"look": [
+				11.4,
+				3.4
+			],
+			"say": "ŠTÍTY · uzol 2",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "štít · uzol 2",
+				"repairs": [
+					{
+						"type": "uzol",
+						"at": [
+							11.4,
+							3.4
+						],
+						"hits": 5,
+						"say": "uzol štítu 2 · posledných 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							5.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							5.0,
+							-5.0
+						],
+						"y": 8.0
+					},
+					{
+						"type": "opravar",
+						"at": [
+							11.0,
+							1.6
+						]
+					},
+					{
+						"type": "meteorit",
+						"at": [
+							11.0,
+							-5.0
+						],
+						"y": 7.0
+					}
+				],
+				"seal": {
+					"at": [
+						8.0,
+						2.0
+					],
+					"y": 7.5,
+					"size": [
+						34.0,
+						16.0
+					]
+				},
+				"win_say": "Operátorka: Štíty bežia! Diera je zatvorená, meteority už neprejdú. Teraz reaktor.",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Štíty držia, ale reaktor sa prehrieva. Chladiace veže sú pokazené, oprav ich.",
+			"path": [
+				[
+					9.7,
+					5.4
+				],
+				[
+					9.8,
+					6.2
+				],
+				[
+					10.2,
+					6.2
+				]
+			],
+			"look": [
+				11.4,
+				6.2
+			],
+			"say": "CHLADENIE · veža 1 · roboty idú z lode",
+			"circuit": {
+				"count": 1,
+				"checkpoint": true,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "chladenie · veža 1",
+				"repairs": [
+					{
+						"type": "veza",
+						"at": [
+							11.4,
+							6.2
+						],
+						"hits": 5,
+						"say": "chladiaca veža 1 · 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "veža 1 chladí · reaktor trochu vychladol",
+				"timed": true,
+				"top_back": 4.5,
+				"meltdown": 600
+			}
+		},
+		{
+			"go_say": "Operátorka: Druhá veža je pri dverách.",
+			"path": [
+				[
+					9.4,
+					7.4
+				],
+				[
+					9.9,
+					7.9
+				]
+			],
+			"look": [
+				10.8,
+				8.8
+			],
+			"say": "CHLADENIE · veža 2",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "chladenie · veža 2",
+				"repairs": [
+					{
+						"type": "veza",
+						"at": [
+							10.8,
+							8.8
+						],
+						"hits": 5,
+						"say": "chladiaca veža 2 · 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "veža 2 chladí · ešte jedna",
+				"timed": true,
+				"top_back": 4.5
+			}
+		},
+		{
+			"go_say": "Operátorka: Posledná veža. Drž sa, ide to o celú loď.",
+			"path": [
+				[
+					8.0,
+					8.4
+				],
+				[
+					6.2,
+					7.6
+				],
+				[
+					6.2,
+					6.2
+				],
+				[
+					5.8,
+					6.2
+				]
+			],
+			"look": [
+				4.6,
+				6.2
+			],
+			"say": "CHLADENIE · veža 3",
+			"circuit": {
+				"count": 1,
+				"checkpoint": false,
+				"every": 7.0,
+				"first": 4.0,
+				"max": 3,
+				"top_view": true,
+				"top_high": 9.0,
+				"what": "chladenie · veža 3",
+				"repairs": [
+					{
+						"type": "veza",
+						"at": [
+							4.6,
+							6.2
+						],
+						"hits": 5,
+						"say": "chladiaca veža 3 · posledných 5 káblov"
+					}
+				],
+				"attackers": [
+					{
+						"type": "opravar",
+						"at": [
+							7.5,
+							10.6
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							3.6,
+							9.4
+						]
+					},
+					{
+						"type": "opravar",
+						"at": [
+							12.4,
+							9.4
+						]
+					}
+				],
+				"win_say": "Operátorka: Všetky veže chladia! Reaktor je stabilný, loď má znova plný výkon.",
+				"timed": true,
+				"top_back": 4.5,
+				"meltdown_stop": true
+			}
+		}
+	],
+	"repairs_label": "opravené diely",
+	"meltdown_bonus": 30
+}

@@ -1,0 +1,571 @@
+{
+	"title": "Boss 4: Strážca zásob",
+	"short_title": "Boss 4 · Strážca zásob",
+	"result_title": "STRÁŽCA ZÁSOB PORAZENÝ",
+	"par_time": 150,
+	"boot_line": "R-7 · hlavný sklad · cieľ: strážca zásob",
+	"intro": [
+		{
+			"title": "Boss 4: Strážca zásob",
+			"text": "Hlavný sklad stráži obrovský nakladací robot. Drží štvrtú časť kľúča.\n\nStrážca: A = ľavá ruka, W = trup, D = pravá ruka. Zničená ruka zraní aj trup. Keď sa napráhne, vypočítaj červený príklad včas, inak stratíš článok.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"
+		},
+		{
+			"title": "Odčítanie zlomkov",
+			"text": "Rovnaký menovateľ: odčítaj čitateľov, menovateľ ostáva.\nRôzny menovateľ: najprv oba zlomky rozšír na spoločný menovateľ.\nVýsledok vždy skráť.",
+			"items": [
+				[
+					5,
+					6
+				],
+				"−",
+				[
+					1,
+					3
+				],
+				"=",
+				[
+					5,
+					6
+				],
+				"−",
+				[
+					2,
+					6
+				],
+				"=",
+				[
+					3,
+					6
+				],
+				"=",
+				[
+					1,
+					2
+				]
+			]
+		}
+	],
+	"enemies": {
+		"jednotka": {
+			"height": 2.1,
+			"level": 1,
+			"kind": "−",
+			"tint": [
+				1.0,
+				0.1,
+				0.65
+			]
+		},
+		"naklad": {
+			"height": 2.1,
+			"level": 0,
+			"kind": "−",
+			"hits": 3,
+			"tint": [
+				1.0,
+				0.6,
+				0.1
+			],
+			"speed": 0.6,
+			"drop": {
+				"every": 9.0,
+				"time": 7.0,
+				"model": "res://assets/models/containers/orange_container.tscn"
+			}
+		},
+		"zasobovac": {
+			"model": "res://assets/models/rover/rover.tscn",
+			"height": 1.8,
+			"level": 1,
+			"kind": "−",
+			"tint": [
+				0.2,
+				0.85,
+				1.0
+			],
+			"speed": 1.5
+		}
+	},
+	"cell_size": 2.0,
+	"wall_tiles": 2,
+	"kit": {
+		"floor": [
+			"Platform_DarkPlates",
+			"Platform_3Plates",
+			"Platform_Metal2"
+		],
+		"ceiling": "Platform_DarkPlates",
+		"wall": [
+			"WallBand_Straight_Broken",
+			"WallAstra_Straight_Divided"
+		],
+		"top": "TopCables_Straight",
+		"column": "Column_Hollow"
+	},
+	"rooms": {
+		"a": {
+			"top": [
+				1.0,
+				0.68,
+				0.3
+			],
+			"bottom": [
+				0.32,
+				0.17,
+				0.06
+			]
+		},
+		"c": {
+			"top": [
+				0.7,
+				0.48,
+				0.22
+			],
+			"bottom": [
+				0.14,
+				0.07,
+				0.03
+			]
+		},
+		"z": {
+			"top": [
+				1.0,
+				0.6,
+				0.2
+			],
+			"bottom": [
+				0.26,
+				0.12,
+				0.04
+			],
+			"wall_tiles": 6
+		}
+	},
+	"map": [
+		"####################",
+		"#aaaaaaaa###########",
+		"#aaaaaaaa###########",
+		"#aaaaaaaa###########",
+		"#aaaaaaaa###########",
+		"#aaaaaaaa###########",
+		"####cc##############",
+		"####cc##############",
+		"####cc##############",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"#zzzzzzzzzzzzzzzzzz#",
+		"####################"
+	],
+	"alarm": {
+		"color": "ffa31a",
+		"sound": false,
+		"y": 6.0,
+		"sirens": [
+			[
+				1,
+				10
+			],
+			[
+				18,
+				10
+			],
+			[
+				1,
+				20
+			],
+			[
+				18,
+				20
+			],
+			[
+				9,
+				22
+			]
+		]
+	},
+	"props": [
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				1.6,
+				10.0
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				1.6,
+				10.0
+			],
+			"y": 1.26,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				1.6,
+				13.5
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				1.6,
+				13.5
+			],
+			"y": 1.26,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				1.6,
+				17.0
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				1.6,
+				17.0
+			],
+			"y": 1.26,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				18.4,
+				10.0
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				18.4,
+				10.0
+			],
+			"y": 1.26,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				18.4,
+				13.5
+			],
+			"y": 0.0,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/red_container.tscn",
+			"at": [
+				18.4,
+				13.5
+			],
+			"y": 1.26,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				18.4,
+				13.5
+			],
+			"y": 2.52,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/yellow_container.tscn",
+			"at": [
+				18.4,
+				17.0
+			],
+			"y": 0.0,
+			"rot": 270,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				18.4,
+				17.0
+			],
+			"y": 1.26,
+			"rot": 270,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				18.4,
+				17.0
+			],
+			"y": 2.52,
+			"rot": 90,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				6.0,
+				21.6
+			],
+			"y": 0.0,
+			"rot": 0,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/orange_container.tscn",
+			"at": [
+				6.0,
+				21.6
+			],
+			"y": 1.26,
+			"rot": 0,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				13.0,
+				21.6
+			],
+			"y": 0.0,
+			"rot": 0,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				13.0,
+				21.6
+			],
+			"y": 1.26,
+			"rot": 180,
+			"scale": 0.3
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Rail_4.gltf",
+			"at": [
+				9.5,
+				22.4
+			]
+		},
+		{
+			"model": "res://assets/models/megakit/Prop_Light_Wide.gltf",
+			"at": [
+				9.5,
+				9.6
+			]
+		},
+		{
+			"model": "res://assets/models/containers/black_container.tscn",
+			"at": [
+				7.8,
+				1.6
+			],
+			"y": 0.0,
+			"rot": 180,
+			"scale": 0.2
+		},
+		{
+			"model": "res://assets/models/containers/green_container.tscn",
+			"at": [
+				7.8,
+				1.6
+			],
+			"y": 0.84,
+			"rot": 180,
+			"scale": 0.2
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				1.6,
+				1.6
+			],
+			"y": 0.0,
+			"rot": 180,
+			"scale": 0.2
+		},
+		{
+			"model": "res://assets/models/containers/blue_container.tscn",
+			"at": [
+				1.6,
+				1.6
+			],
+			"y": 0.84,
+			"rot": 180,
+			"scale": 0.2
+		}
+	],
+	"start": [
+		7.0,
+		4.8
+	],
+	"stops": [
+		{
+			"path": [
+				[
+					3.0,
+					4.4
+				],
+				[
+					2.5,
+					3.2
+				]
+			],
+			"look": [
+				7.0,
+				2.0
+			],
+			"say": "predsieň skladu · nákladné roboty",
+			"waves": [
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							7.5,
+							1.5
+						],
+						"level": 0
+					}
+				],
+				[
+					{
+						"type": "naklad",
+						"at": [
+							7.5,
+							4.0
+						]
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Dole do nakladacej rampy.",
+			"path": [
+				[
+					4.5,
+					4.0
+				],
+				[
+					4.5,
+					7.6
+				]
+			],
+			"look": [
+				4.5,
+				12.0
+			],
+			"say": "nakladacia rampa",
+			"waves": [
+				[
+					{
+						"type": "naklad",
+						"at": [
+							3.0,
+							12.5
+						]
+					},
+					{
+						"type": "naklad",
+						"at": [
+							6.5,
+							12.5
+						],
+						"delay": 3.0
+					}
+				],
+				[
+					{
+						"type": "jednotka",
+						"at": [
+							4.5,
+							13.0
+						]
+					}
+				],
+				[
+					{
+						"type": "zasobovac",
+						"at": [
+							5.5,
+							12.5
+						],
+						"to": [
+							4.0,
+							17.5
+						]
+					}
+				]
+			]
+		},
+		{
+			"go_say": "Operátorka: Žeriav sa hýbe. Toto je strážca zásob.",
+			"path": [
+				[
+					4.5,
+					9.5
+				],
+				[
+					9.5,
+					11.0
+				]
+			],
+			"look": [
+				9.5,
+				19.0
+			],
+			"say": "STRÁŽCA ZÁSOB · A ľavá ruka · W trup · D pravá ruka",
+			"waves": [],
+			"boss": {
+				"at": [
+					9.5,
+					19.5
+				],
+				"height": 10.5,
+				"level": 1,
+				"parry_level": 0,
+				"attack_every": 8.0,
+				"kind": "−",
+				"carry": "res://assets/models/containers/orange_container.tscn",
+				"attack_say": "žeriav dvíha kontajner! vypočítaj, koľko zostane, a odraz ho",
+				"hit_say": "kontajner spadol! článok batérie stratený",
+				"stop_say": "kontajner odrazený späť do žeriava",
+				"win_say": "Operátorka: Strážca padol. Štvrtá časť kľúča je tvoja. Kryokomory sú celé, ľudia žijú."
+			}
+		}
+	]
+}

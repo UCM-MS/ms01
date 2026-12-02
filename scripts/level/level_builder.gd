@@ -51,6 +51,10 @@ var _door: Array[Node3D] = []
 var _albedo := ALBEDO
 var _glass := SurfaceTool.new()
 var _glass_count := 0
+## Loď, po ktorej trupe R-7 chodí ("ship"): trojuholníky jej meshov na hľadanie výšky trupu pod bodom.
+var _hull: Array = []
+## Vesmír za loďou (videá za oknami, planéty a čierne diery "sky"): level ich môže kresliť v plnom rozlíšení.
+var space_nodes: Array[Node3D] = []
 
 
 func build(data: Dictionary) -> void:
@@ -62,34 +66,42 @@ func build(data: Dictionary) -> void:
 	for id: String in data["rooms"]:
 		var room: Dictionary = data["rooms"][id]
 		# "wall_tiles" v miestnosti = vlastná výška stropu (napr. vysoká aréna strážcu).
-		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles))}
+		_rooms[id] = {"top": _color(room["top"]), "bottom": _color(room["bottom"]), "tiles": int(room.get("wall_tiles", wall_tiles)), "open": room.get("open", false)}
+	if data.has("ship"):
+		_add_ship(data["ship"])
 	_build_geometry(data)
 	for prop: Dictionary in data.get("props", []):
 		_add_prop(prop)
 	if data.has("elevator"):
 		_add_door(data["elevator"])
-	if data.has("backdrop"):
-		_add_backdrop(data["backdrop"])
+	var backdrops: Variant = data.get("backdrop", [])
+	for backdrop: Dictionary in (backdrops if backdrops is Array else [backdrops]):
+		_add_backdrop(backdrop)
 
 
-## Obrovské video za oknom: plocha ďaleko vonku otočená k lodi (+Z), video hrá v slučke.
+## Obrovské video ("video") alebo obrázok ("image") vonku: plocha otočená k lodi (+Z, "rot" ju otočí), video hrá v slučke.
 func _add_backdrop(config: Dictionary) -> void:
-	var player := VideoStreamPlayer.new()
-	player.stream = load(config["video"])
-	player.loop = true
-	player.autoplay = true
-	player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
-	add_child(player)
 	var material := ShaderMaterial.new()
 	material.shader = BACKDROP
-	material.set_shader_parameter("video", player.get_video_texture())
+	if config.has("image"):
+		material.set_shader_parameter("video", load(config["image"]))
+	else:
+		var player := VideoStreamPlayer.new()
+		player.stream = load(config["video"])
+		player.loop = true
+		player.autoplay = true
+		player.visible = false  # obraz ide len do textúry plochy, nie na obrazovku
+		add_child(player)
+		material.set_shader_parameter("video", player.get_video_texture())
 	var quad := MeshInstance3D.new()
 	quad.mesh = QuadMesh.new()
 	quad.mesh.size = Vector2(config["size"][0], config["size"][1])
 	quad.material_override = material
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	quad.position = to_world(config["at"], config.get("y", 0.0))
+	quad.rotation_degrees.y = config.get("rot", 0.0)
 	add_child(quad)
+	space_nodes.append(quad)
 
 
 ## Steny, podlahy a stropy z dlaždíc atlasu; KitBuilder ich nahrádza modulárnymi dielmi.
@@ -176,8 +188,32 @@ func _add_prop(prop: Dictionary) -> void:
 	var node: Node3D = load(model if model.begins_with("res://") else PROPS_DIR + model + ".glb").instantiate()
 	node.position = to_world(prop["at"], prop.get("y", 0.0))  # "y" = výška, napr. monitor na stole
 	node.rotation_degrees.y = prop.get("rot", 0.0)
+	node.rotation_degrees.x = prop.get("tilt", 0.0)  # napr. disk čiernej diery natočený k hráčovi
 	node.scale = Vector3.ONE * float(prop.get("scale", 1.0))
 	add_child(node)  # až po pozícii: kryokomora si podľa nej vyberie kolonistu
+	if prop.has("light"):  # žiariace jadro (reaktor): farebné svetlo v strede modelu
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(prop["light"][0], prop["light"][1], prop["light"][2])
+		glow.light_energy = 3.0
+		glow.omni_range = cell_size * 4.0
+		node.add_child(glow)
+		glow.scale = Vector3.ONE / node.scale
+	if prop.get("sky", false):  # planéta alebo čierna diera ďaleko vo vesmíre: bez svetla miestnosti, s vlastnou animáciou
+		space_nodes.append(node)
+		for player: AnimationPlayer in (node.find_children("*", "AnimationPlayer", true, false) if prop.get("anim", true) else []):
+			var clip := player.get_animation_list()[0]
+			player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			player.play(clip)
+		return
+	if prop.has("texture"):  # FBX bez materiálu (loď): farba a svetielka zvonka
+		var skin := StandardMaterial3D.new()
+		skin.albedo_texture = load(prop["texture"])
+		if prop.has("emission"):
+			skin.emission_enabled = true
+			skin.emission_texture = load(prop["emission"])
+		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = skin
+		return
 	var light := light_at(node.position).lerp(Color.WHITE, 0.3)
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
@@ -191,7 +227,40 @@ func _add_prop(prop: Dictionary) -> void:
 
 
 func to_world(cell: Array, height := 0.0) -> Vector3:
-	return Vector3(float(cell[0]) * cell_size, height, float(cell[1]) * cell_size)
+	var point := Vector3(float(cell[0]) * cell_size, height, float(cell[1]) * cell_size)
+	if not _hull.is_empty():
+		point.y += hull_height(point)  # na lodi je "height" výška nad trupom
+	return point
+
+
+## Model lode ("model", "at" = bunka, "y", "rot", "scale"); mapa levelu leží nad jeho palubou.
+func _add_ship(config: Dictionary) -> void:
+	var ship: Node3D = load(config["model"]).instantiate()
+	ship.position = Vector3(float(config["at"][0]) * cell_size, float(config.get("y", 0.0)), float(config["at"][1]) * cell_size)
+	ship.rotation_degrees.y = config.get("rot", 0.0)
+	ship.scale = Vector3.ONE * float(config.get("scale", 1.0))
+	add_child(ship)
+	for mesh: MeshInstance3D in ship.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_hull.append([mesh.global_transform, mesh.mesh.generate_triangle_mesh(), mesh.global_transform * mesh.get_aabb()])
+
+
+func has_hull() -> bool:
+	return not _hull.is_empty()
+
+
+## Výška najvyššieho miesta trupu pod bodom (0, ak tam loď nie je).
+func hull_height(point: Vector3) -> float:
+	var best := -INF
+	for part: Array in _hull:
+		var box: AABB = part[2]
+		if point.x < box.position.x or point.x > box.end.x or point.z < box.position.z or point.z > box.end.z:
+			continue
+		var inverse := (part[0] as Transform3D).affine_inverse()
+		var hit: Dictionary = (part[1] as TriangleMesh).intersect_ray(inverse * Vector3(point.x, box.end.y + 1.0, point.z), inverse.basis * Vector3.DOWN)
+		if not hit.is_empty():
+			best = maxf(best, ((part[0] as Transform3D) * (hit["position"] as Vector3)).y)
+	return best if best > -INF else 0.0
 
 
 ## Farba svetla miestnosti v danom bode (zafarbí svetlo nepriateľov).
@@ -326,6 +395,39 @@ func _char(x: int, y: int) -> String:
 
 
 ## Výška stropu bunky v dlaždiciach; 0 = stena.
+## Výška stropu nad bunkou v metroch (siréna visí zo stropu svojej miestnosti).
+func ceiling_height(cell: Array) -> float:
+	return _tiles(floori(cell[0]), floori(cell[1])) * _tile_height()
+
+
+## Bod tesne pri najbližšej stene (do 3 buniek) v osi x alebo z, napr. siréna na stene; bez steny bunka ostane.
+func wall_point(cell: Array) -> Array:
+	var at := Vector2(float(cell[0]), float(cell[1]))
+	var best := at
+	var best_distance := INF
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var c := Vector2i(floori(at.x), floori(at.y))
+		for step in 3:
+			if not _is_floor(c.x + dir.x, c.y + dir.y):
+				var edge := at
+				var inset := 0.2 / cell_size  # guľa sirény sa dotkne steny
+				if dir.x != 0:
+					edge.x = c.x + (1.0 - inset if dir.x > 0 else inset)
+				else:
+					edge.y = c.y + (1.0 - inset if dir.y > 0 else inset)
+				if edge.distance_to(at) < best_distance:
+					best_distance = edge.distance_to(at)
+					best = edge
+				break
+			c += dir
+	return [best.x, best.y]
+
+
+## Výška jedného poschodia steny: v dlaždicovom leveli bunka, KitBuilder má vlastnú.
+func _tile_height() -> float:
+	return cell_size
+
+
 func _tiles(x: int, y: int) -> int:
 	return _rooms[_char(x, y)]["tiles"] if _is_floor(x, y) else 0
 

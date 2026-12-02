@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_lessons()
 	_test_operations()
 	_test_boss_health()
+	_test_summary()
 	print("Kontroly: %d, chyby: %d" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -142,6 +143,9 @@ func _test_operations() -> void:
 		_expect(problem.answer.equals(expected) and problem.answer.is_reduced() and problem.answer.num > 0, "%s %s %s = %s" % [a, op, b, problem.answer])
 		_expect(problem.check(problem.solution()) == SimplifyProblem.Result.CORRECT, "riešenie prejde: " + problem.solution())
 		_expect(a.is_reduced() and b.is_reduced(), "zadanie v základnom tvare: %s %s %s" % [a, op, b])
+		if op in ["+", "−"]:  # bez papiera: spoločný menovateľ je väčší z dvoch, najviac 12
+			var big := maxi(a.den, b.den)
+			_expect(big % mini(a.den, b.den) == 0 and big <= 12 and (a.den == b.den or (i / 4) % 3 > 0), "priateľské menovatele: %s %s %s" % [a, op, b])
 		var options := problem.options(i % 3 + 3)
 		_expect(options.size() == i % 3 + 3, "počet možností %s" % op)
 		var right := options.filter(func(o: Fraction) -> bool: return o.equals(problem.answer)).size()
@@ -185,7 +189,9 @@ func _test_boss_health() -> void:
 	_expect(BossHealth.PER_PART[Settings.Difficulty.HARD] == 3, "boss hard 3")
 	var boss := BossHealth.new(2)
 	boss.hit(&"left")
+	_expect(boss.remaining() == 5, "batéria strážcu: zásah ruky uberie článok")
 	boss.hit(&"left")
+	_expect(boss.remaining() == 4, "batéria strážcu: padnutá ruka sa neráta dvakrát")
 	_expect(not boss.alive(&"left") and boss.torso == 4, "ruka padla, trup -N")
 	boss.hit(&"right")
 	boss.hit(&"right")
@@ -194,6 +200,7 @@ func _test_boss_health() -> void:
 	_expect(not boss.dead(), "trup ešte žije")
 	boss.hit(&"torso")
 	_expect(boss.dead(), "N + N + N zásahov zabije bossa")
+	_expect(boss.remaining() == 0, "batéria mŕtveho strážcu je prázdna")
 	boss = BossHealth.new(3)
 	for i in 8:
 		boss.hit(&"torso")
@@ -210,3 +217,13 @@ func _test_boss_health() -> void:
 	boss.hit(&"left")
 	boss.hit(&"left")
 	_expect(boss.dead() and boss.torso == 0, "trup nejde pod nulu")
+
+
+func _test_summary() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var simple := SimplifyProblem.generate(1, rng)
+	_expect(simple.summary() == "%s = %s" % [simple.question, simple.answer], "zhrnutie krátenia: " + simple.summary())
+	var compare := CompareProblem.make(1, rng)
+	_expect(str(Fraction.new(2, 1)) == "2" and str(Fraction.new(3, 4)) == "3/4", "celé číslo bez /1")
+	_expect(compare.summary() == "%s %s %s" % [compare.left, compare.sign, compare.right], "zhrnutie porovnania: " + compare.summary())

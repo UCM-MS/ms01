@@ -20,10 +20,10 @@ Levely sekcie sa odomknú, až keď hráč dokončí lekciu tej sekcie v základ
 |---|---|---|---|
 | 1 | Základy | loď · hangár | čo je zlomok, krátenie |
 | 2 | Porovnávanie | loď · kryopaluba | porovnávanie |
-| 3 | Sčítanie | loď · lodná kaplnka | sčítanie zlomkov |
-| 4 | Odčítanie | planéta · vrak lode | odčítanie zlomkov |
-| 5 | Násobenie | planéta · povrch | násobenie zlomkov |
-| 6 | Delenie | planéta · jadro OPTIMUM | delenie zlomkov, finále |
+| 3 | Sčítanie | loď · náraz meteoritu, trup, reaktor | sčítanie zlomkov |
+| 4 | Odčítanie | loď · zásobovacia paluba, kyslíková stanica | odčítanie zlomkov |
+| 5 | Násobenie | loď · továreň na roboty | násobenie zlomkov |
+| 6 | Finále | loď · jadro OPTIMUM | mix celého učiva (bez delenia) |
 
 ## Svet a postavy
 
@@ -132,44 +132,61 @@ Vo finále sa hráč pozerá, ako klesá na 0 %.
   nabíjanie strážcu nemajú odpočet, na odpoveď je neobmedzený čas. Čas sa vtedy neznámkuje
   a hodnotenie P sa nedá získať.
 
-## Sekcia 3 – Sčítanie (loď, lodná kaplnka) · plán
+## Sekcia 3 – Sčítanie (loď po náraze meteoritu)
 
-- **Miesto:** lodná kaplnka – tichá miestnosť pre posádku s farebnými vitrážami a oknom do
-  vesmíru. OPTIMUM z nej spravila navigačné centrum.
-- **Učivo:** sčítanie zlomkov s rovnakým aj rôznym menovateľom.
-- **Level:** nový typ nepriateľa **dvojitá jednotka** – nesie dva zlomky, ktoré treba sčítať.
-- **Rozcestie (trojitá križovatka):** tri chodby – ľavá, pravá a stredná. Hráč sa môže otočiť
-  a vybrať; na boku je veľké sklenené okno s vesmírom a novou planétou. Všetky vedú do kaplnky.
-- **Boss – Navigátor:** v každej fáze ukáže zlomky s rôznym menovateľom; hráč napíše spoločný
-  menovateľ a potom výsledok. **Časť kľúča 3/6.**
-- **Cutscéna – Havária:** porazený Navigátor rozbije navigačný systém. Loď stratí kurz a padá
-  na planétu. Titulky: „Navigácia: chyba.“ – „OPTIMUM: Toto som nevypočítala.“ – náraz – tma.
-  (Obrázky: loď z `spacestations`, planéta z `cozy-space-backdrops`.)
+- **Učivo:** sčítanie zlomkov. **Zatiaľ zástupné príklady:** roboty majú krátenie, meteority
+  a opravované diely porovnávanie alebo krátenie (sčítanie príde neskôr).
+- **Nové:** **plazmová puška** – na meteority strieľa puška, na roboty kanón; zbraň sa
+  vymení sama podľa cieľa. **Opravársky robot** (Space Maintenance Robot).
+  **Pokazené diely** (spoj, kábel, vedenie) iskria a správna odpoveď ich opraví namiesto výbuchu.
+- **1 · Náraz:** level začne otrasom: do lode narazil meteorit. Svieti len tmavé červené núdzové
+  svetlo, točia sa majáky a ticho húka siréna, loď ide na záložnom systéme. R-7 si v zbrojnici
+  vezme plazmovú pušku, v galérii cez dieru v trupe letia úlomky (za ňou čierna diera)
+  a platforma ho vyvezie k prechodovej komore.
+- **2 · Trup lode:** R-7 kráča po chrbte kolonizačnej lode Erizon k jej obrovskému prstencu;
+  nad ním je hmlovina, čierna diera a dve planéty. Meteority prederavili trup:
+  v každej z troch dier sú 4 pretrhnuté káble a uniká z nej vzduch. Každý príklad spojí
+  jeden kábel (kontrolka zozelenie), po poslednom vzduch prestane unikať. Čas nie je obmedzený a do známky
+  sa nepočíta. Diery sú na trupe od začiatku levelu. Pri diere sa kamera nakloní priamo nad ňu
+  a zvrchu vidno prerušené káble (zelený, červený, modrý, čierny), bez zbrane, príklad je vedľa diery.
+  Keď príde robot alebo meteorit, kamera sa vzdiali a ukáže R-7 zhora s útočníkom; po jeho zničení
+  sa vráti nad dieru. Roboty a meteority sa blížia pomaly
+  (Tab = zamerať útočníka). Pri 2. a 3. diere je kontrolný bod.
+  Na konci ho kamera obletí.
+- **Boss 3 · Centrálny reaktor:** meteorit prerazil trup pri reaktore a chladenie vypadlo. Hore beží
+  MELTDOWN (9:00 na štíty, 10:00 na chladenie, každá oprava +30 s; v študentskom režime stojí); na nule
+  sa reaktor roztaví a level je prehratý. R-7 najprv opraví káble dvoch uzlov štítov, zatiaľ čo cez dieru
+  chodia roboty a letia meteority; štíty dieru zacelia. Potom opraví káble troch pokazených chladiacich
+  veží (z prasklín uniká para, svetlo zozelenie). Kontrolné body pred štítmi a pred vežami. **Časť kľúča 3/6.**
+- **Uzávera (koniec sekcie 3):** reaktor beží, loď prežila meteorický roj a letí ďalej. OPTIMUM
+  už o R-7 vie a zamkne zvyšok lode. Titulky: „OPTIMUM: Oprava nebola v pláne.“ – „Paluby uzamknuté.“
+  Celý príbeh sa odohráva na lodi (rozhodnutie 2026-12-02: žiadne pristátie na planéte).
 
-## Sekcia 4 – Odčítanie (planéta, vrak lode) · plán
+## Sekcia 4 – Odčítanie (zásobovacia paluba, kyslíková stanica)
 
-- **Miesto:** vrak lode na povrchu planéty. Naklonené chodby, iskry, cez trhliny vidno cudzie nebo
-  (`Free Sky Backgrounds`).
-- **Učivo:** odčítanie zlomkov.
-- **Boss – Strážca vraku:** reaktor mu dobíja štít (+), R-7 ho vybíja (−); hráč počíta, koľko
-  zostáva. **Časť kľúča 4/6.** Operátorka: „Kryokomory sú celé. Ľudia žijú.“
+- **Miesto:** zásobovacie paluby so skladmi kontajnerov a kyslíková stanica. OPTIMUM odčerpáva
+  zásoby (vzduch, energiu, vodu), aby „optimalizoval“ kolonistov. Odčítanie = koľko zostalo.
+- **Učivo:** odčítanie zlomkov: najprv rovnaký menovateľ, potom „priateľské“ menovatele
+  (jeden delí druhý, spoločný menovateľ najviac 12).
+- **Nový nepriateľ – nákladný robot:** nesie kontajner, potrebuje 3 správne odpovede. Občas nabíja
+  zhodenie nákladu; ak hráč neodpovie včas, kontajner spadne na R-7 a vezme článok batérie.
+- **Boss – Strážca zásob:** veľký nákladný robot. **Časť kľúča 4/6.** Operátorka: „Kryokomory sú celé. Ľudia žijú.“
 
-## Sekcia 5 – Násobenie (planéta, povrch) · plán
+## Sekcia 5 – Násobenie (továreň na roboty) · plán
 
-- **Miesto:** povrch planéty – skaly, cudzie rastliny, trosky lode rozhádzané po krajine.
-- **Učivo:** násobenie zlomkov („časť z časti“).
+- **Miesto:** továreň, kde OPTIMUM vyrába kópie svojich robotov. Násobenie = kópie.
+- **Učivo:** násobenie zlomkov („časť z časti“), malé čísla.
 - **Level:** nový typ nepriateľa **delič** – pri zlej odpovedi sa rozdelí na dva menšie.
-- **Boss – Ťažobný robot:** reťazový príklad, každý medzivýsledok je zásah. **Časť kľúča 5/6.**
+- **Boss – Replikátor:** reťazový príklad, každý medzivýsledok je zásah. **Časť kľúča 5/6.**
   OPTIMUM: „Poď teda. Čakám ťa.“
 
-## Sekcia 6 – Delenie (planéta, jadro OPTIMUM) · plán, finále
+## Sekcia 6 – Finále (jadro OPTIMUM) · plán
 
-- **Miesto:** jadro OPTIMUM – výpočtové jadro lode, ktoré pri páde prežilo a zarylo sa do zeme.
-  Koridory zo svetla a dát, steny sa glitchujú.
-- **Učivo:** delenie zlomkov (násobenie prevrátenou hodnotou), mix celého učiva.
-- **Finálny boss – OPTIMUM:** jadro zo svetla a číslic, útočí príkladmi zo všetkých sekcií
-  (krátenie, porovnávanie, sčítanie, odčítanie, násobenie, delenie). „Kontrola OPTIMUM“ klesá
-  k 0 %. Posledný úder je **šiesta časť kľúča**: vírus sa spustí.
+- **Miesto:** jadro OPTIMUM – výpočtové jadro lode. Koridory zo svetla a dát, steny sa glitchujú.
+- **Učivo:** jeden veľký level so všetkým doterajším (krátenie, porovnávanie, sčítanie, odčítanie,
+  násobenie). Delenie zlomkov v hre nie je.
+- **Finálny boss – OPTIMUM:** jadro zo svetla a číslic, útočí príkladmi zo všetkých sekcií.
+  „Kontrola OPTIMUM“ klesá k 0 %. Posledný úder je **šiesta časť kľúča**: vírus sa spustí.
 - OPTIMUM na konci: „Počítala som so všetkým. Okrem chyby, ktorá sa dá opraviť.“
 
 ## Epilóg

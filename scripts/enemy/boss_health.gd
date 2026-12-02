@@ -47,5 +47,14 @@ func alive(part: StringName) -> bool:
 	return not dead()
 
 
+## Koľko správnych odpovedí ešte treba (rozbitá ruka už trup znížila): pre batériu strážcu.
+func remaining() -> int:
+	var spent := 0
+	for arm: int in [left, right]:
+		if arm > 0:
+			spent += per_part - arm
+	return maxi(torso - spent, 0)
+
+
 func dead() -> bool:
 	return torso <= 0

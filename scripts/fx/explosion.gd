@@ -25,7 +25,20 @@ func _ready() -> void:
 		Audio.sfx(sound, randf_range(0.9, 1.1))
 	await get_tree().process_frame  # častice sa dajú reštartovať až v strome
 	for particles: GPUParticles3D in effect.find_children("*", "GPUParticles3D", false, false):
+		if particles.trail_enabled:  # gl_compatibility nekreslí stopy častíc: črepiny ako natiahnuté iskry
+			particles.trail_enabled = false
+			particles.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Y_TO_VELOCITY
+			var shard := BoxMesh.new()
+			shard.size = Vector3(0.05, 0.6, 0.05)
+			var glow := StandardMaterial3D.new()
+			glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			glow.albedo_color = Color(1.0, 0.55, 0.15)
+			shard.material = glow
+			particles.draw_pass_1 = shard
+			particles.material_override = null
 		particles.restart()
+	if size < 0.3 and effect.has_node("Smoke"):  # robot zničený zblízka: sivé gule dymu by zakryli celý obraz
+		effect.get_node("Smoke").visible = false
 	var light := effect.get_node("VFXOmniLightBB") as OmniLight3D
 	light.omni_range *= size
 	create_tween().tween_property(light, "light_energy", 0.0, 0.8)

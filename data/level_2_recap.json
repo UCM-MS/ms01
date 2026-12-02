@@ -7,7 +7,7 @@
 	"intro": [
 		{
 			"title": "Opakovanie: Porovnávanie",
-			"text": "Kryosklad. Tu spia kolonisti. Roboty, ktoré ich mali strážiť, teraz strážia pred tebou.\n\nNapíš znak <, > alebo =. Pri rovnakom menovateli porovnaj čitateľov, inak preveď na spoločný menovateľ.\n\nNový robot: PAVÚK. Je rýchly, ale má ľahšie príklady.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Esc = pauza",
+			"text": "Kryosklad. Tu spia kolonisti. Roboty, ktoré ich mali strážiť, teraz strážia pred tebou.\n\nNapíš znak <, > alebo =. Pri rovnakom menovateli porovnaj čitateľov, inak preveď na spoločný menovateľ.\n\nNový robot: PAVÚK. Je rýchly, ale má ľahšie príklady.\n\n< , >  píš čiarkou a bodkou · Tab = ďalší cieľ · Backspace = oprava · Esc = pauza",
 			"items": [
 				[
 					2,

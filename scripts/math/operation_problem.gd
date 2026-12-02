@@ -35,13 +35,17 @@ static func make(operation: String, level: int, rng: RandomNumberGenerator) -> O
 	problem.op = operation
 	var top: int = MAX_DEN[clampi(level, 0, 2)]
 	var a := _proper(rng, top)
-	# Na prvej úrovni sčítania a odčítania rovnaký menovateľ.
-	var b := _proper(rng, top, a.den if level == 0 and operation in ["+", "−"] else 0)
-	if operation == "−":
+	var b := _proper(rng, top)
+	if operation in ["+", "−"]:
+		var dens := _dens(rng, top, level)
+		a = _proper(rng, top, dens[0])
+		b = _proper(rng, top, dens[1])
 		# Rozdiel nesmie byť 0; pri menovateli 2 by rovnaký menovateľ dal len 1/2 − 1/2.
-		while a.num * b.den == b.num * a.den:
-			a = _proper(rng, top)
-			b = _proper(rng, top, a.den if level == 0 else 0)
+		while operation == "−" and a.num * b.den == b.num * a.den:
+			dens = _dens(rng, top, level)
+			a = _proper(rng, top, dens[0])
+			b = _proper(rng, top, dens[1])
+	if operation == "−":
 		if a.num * b.den < b.num * a.den:
 			var swap := a
 			a = b
@@ -51,6 +55,19 @@ static func make(operation: String, level: int, rng: RandomNumberGenerator) -> O
 	problem.question = a
 	problem.answer = _result(operation, a, b).simplified()
 	return problem
+
+
+## Menovatele pre sčítanie a odčítanie bez papiera: na úrovni 0 rovnaké, inak "priateľská dvojica"
+## (jeden delí druhý, napr. 3 a 6), takže spoločný menovateľ je ten väčší a nikdy nie je nad `top`.
+static func _dens(rng: RandomNumberGenerator, top: int, level: int) -> Array:
+	if level == 0:
+		var d := rng.randi_range(2, top)
+		return [d, d]
+	var pairs: Array = []
+	for small in range(2, top / 2 + 1):
+		for big in range(small * 2, top + 1, small):
+			pairs.append([small, big] if rng.randf() < 0.5 else [big, small])
+	return pairs[rng.randi() % pairs.size()]
 
 
 ## Pravý zlomok v základnom tvare (zadanie nemá byť samo osebe na krátenie).
@@ -112,7 +129,7 @@ func solution() -> String:
 
 
 func tag_title() -> String:
-	return {"+": "SČÍTAJ", "−": "ODČÍTAJ", "·": "VYNÁSOB", ":": "VYDEĽ"}[op]
+	return {"+": "SČÍTAJ", "−": "ZOSTANE?", "·": "VYNÁSOB", ":": "VYDEĽ"}[op]
 
 
 func tag_items() -> Array:
@@ -134,4 +151,6 @@ func explanation() -> String:
 
 
 func hint() -> String:
+	if op in ["+", "−"] and left.den == right.den:
+		return "%s čitateľov, menovateľ ostáva" % ("sčítaj" if op == "+" else "odčítaj")
 	return {"+": "spoločný menovateľ", "−": "spoločný menovateľ", "·": "čitateľ · čitateľ", ":": "násob prevráteným"}[op]

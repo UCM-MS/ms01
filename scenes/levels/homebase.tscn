@@ -16,11 +16,11 @@ background_mode = 1
 background_color = Color(0.0, 0.0, 0.01, 1)
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.9
+ambient_light_energy = 1.12
 tonemap_mode = 0
 fog_enabled = true
 fog_light_color = Color(0.02, 0.01, 0.04, 1)
-fog_density = 0.032
+fog_density = 0.024
 
 [node name="Homebase" type="Node"]
 script = ExtResource("1_level")

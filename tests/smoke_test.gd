@@ -6,9 +6,11 @@ extends Node
 ## ZK_LEVEL=res://scenes/levels/level_1.tscn = preskočí menu a hrá rovno tento level.
 ## ZK_CHECKPOINT=4 = level začne z kontrolného bodu na zastávke 4 (ako "Skúsiť znova" pri strážcovi).
 ## ZK_PATH=0/1/2 = cesta na rozcestí (krátka, stredná, dlhá; predvolená dlhá).
+## ZK_BURST=1 = po prvom zásahu 20 záberov po 0,1 s (19_pan_*): ako sa kamera otáča k ďalšiemu cieľu.
 
 var _shot_dir := OS.get_environment("ZK_SHOT_DIR")
 var _errors: Array[String] = []
+var _burst_done := false
 
 
 func _ready() -> void:
@@ -24,6 +26,8 @@ func _ready() -> void:
 	# Vlastný súbor postupu, aby test neprepísal hráčov postup.
 	Campaign.save_path = "user://campaign_test.cfg"
 	Campaign.reset()
+	_test_campaign()
+	Campaign.reset()
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
@@ -32,6 +36,12 @@ func _ready() -> void:
 		if OS.get_environment("ZK_CHECKPOINT") != "":
 			var path: String = load(start_level).instantiate().level_path
 			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
+			if OS.get_environment("ZK_PATH") != "":  # kontrolný bod za rozcestím: cesta podľa ZK_PATH (0 = krátka, 1 = stredná, 2 = dlhá)
+				var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+				var fork: Array = data["stops"].filter(func(s: Dictionary) -> bool: return s.has("choice"))
+				if not fork.is_empty():
+					var tier: String = ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH"))]
+					TutorialLevel._resume_path[path] = fork[0]["choice"].find_custom(func(c: Dictionary) -> bool: return c["tier"] == tier)
 		Settings.go_to(start_level)
 		await _wait(1.0)
 	await _shot("03_intro")
@@ -40,6 +50,32 @@ func _ready() -> void:
 	for i in level._data["intro"].size():
 		await _key(KEY_ENTER)
 		await _wait(0.2)
+	if level._data.has("impact") and OS.get_environment("ZK_CHECKPOINT") == "":  # záber zvonka: meteorit narazí do lode
+		await _wait(1.5)
+		_check(not level.rig.camera.current, "Náraz sa neukázal zvonka")
+		await _shot("18_impact_ship")
+		await _wait(1.0)
+		await _shot("18_impact_meteor")
+		await _wait(1.3)
+		await _shot("18_impact_hit")
+		if OS.get_environment("ZK_BURST") == "1":  # odraz meteoritu po náraze
+			for frame in 4:
+				await _wait(0.3)
+				await _shot("18_impact_bounce_%d" % frame)
+		await _wait(1.3)
+		await _shot("18_impact_dark")
+		await _wait(3.0)
+		_check(level.rig.camera.current, "Po zábere nárazu sa kamera nevrátila do R-7")
+	if level._data.has("airlock") and OS.get_environment("ZK_CHECKPOINT") == "":  # R-7 vyjde prielezom na trup
+		await _wait(1.2)
+		_check(not level.rig.camera.current, "Prielez sa neukázal zvonka")
+		await _shot("20_airlock_open")
+		await _wait(1.3)
+		await _shot("20_airlock_float")
+		await _wait(1.3)
+		await _shot("20_airlock_clamp")
+		await _wait(2.0)
+		_check(level.rig.camera.current, "Po prieleze sa kamera nevrátila do R-7")
 	await _wait(0.6)
 	await _shot("04_walk")
 	_check(not level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď je vidieť bez nepriateľa")
@@ -56,6 +92,7 @@ func _menu_to_tutorial() -> void:
 	Settings.go_to("res://scenes/ui/main_menu.tscn")
 	await _wait(1.0)
 	await _shot("01_menu")
+	await _fractal_lab()
 	(_scene().get_node("%SettingsButton") as Button).pressed.emit()
 	await _wait(0.4)
 	await _shot("02_settings")
@@ -107,8 +144,24 @@ func _homebase() -> void:
 	_check(not Settings.student, "Návod zapol študentský režim bez voľby")
 	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
 	await _shot("03_homebase")
-	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
+	var lab: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("fractal_lab", false))[0]
 	var start := base.rig.global_position
+	base.rig.global_position = base.builder.to_world([8.7, 16.0])
+	base._yaw = -0.85
+	await _wait(0.3)
+	var lab_spot := base.rig.global_position
+	_check(base._near == lab and base._prompt.visible, "Základňa neukázala výzvu pri laboratóriu")
+	await _shot("03_homebase_lab")
+	await _key(KEY_E)
+	await _wait(0.7)
+	_check(_scene().name == "FractalLab", "E pri projektore neotvorilo laboratórium")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	base = _scene() as Homebase
+	_check(base != null and base.rig.global_position.is_equal_approx(lab_spot), "Laboratórium nevrátilo R-7 k projektoru")
+	base.rig.global_position = start
+	base._yaw = 0.0
+	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
 	await _hold(KEY_W, 0.8)
 	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
 	for i in 30:
@@ -188,6 +241,35 @@ func _homebase() -> void:
 	await _wait(1.2)
 
 
+func _fractal_lab() -> void:
+	_scene().get_node("%LabButton").pressed.emit()
+	await _wait(0.4)
+	var lab := _scene()
+	_check(lab.name == "FractalLab", "Menu neotvorilo laboratórium")
+	if lab.name != "FractalLab":
+		return
+	var diagram: Control = lab.get_node("%Diagram")
+	var previous: Button = lab.get_node("%Previous")
+	var next: Button = lab.get_node("%Next")
+	var counts := {"Triangle": 243, "Snowflake": 769, "Tree": 62}
+	for pattern: String in counts:
+		var tab: Button = lab.get_node("%" + pattern)
+		tab.grab_focus()
+		await _hold(KEY_ENTER, 0.05)
+		_check(tab.button_pressed, "Vzor sa nedá vybrať klávesnicou: " + pattern)
+		_check(previous.disabled and not next.disabled, "Vzor nezačína krokom 0")
+		for i in 4:
+			next.pressed.emit()
+		_check(next.disabled and diagram._current.size() == counts[pattern], "Nesprávny počet bodov fraktálu: " + pattern)
+		await _wait(0.45)
+		await _shot("01_lab_" + pattern.to_lower())
+		previous.pressed.emit()
+		_check(not next.disabled and lab.get_node("%Progress").value == 3, "Nedá sa vrátiť o jeden krok")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	_check(_scene().name == "MainMenu", "Esc z laboratória sa nevrátilo do menu")
+
+
 func _play(level: TutorialLevel) -> void:
 	var answered := 0
 	var tested_wrong := false
@@ -197,10 +279,19 @@ func _play(level: TutorialLevel) -> void:
 	var tested_boss := false
 	var shot_arm := false
 	var shot_death := false
-	var timeout := 300.0
+	var timeout := 900.0
 	var shot_stop := -1
 	var tested_choice := false
 	var tested_spider := false
+	var shot_outro := false
+	var shot_airlock := false
+	var tested_meteor := false
+	var tested_cargo := false
+	var tested_hauler := false
+	var tested_repair := false
+	var shot_meltdown := false
+	var shot_tower := false
+	var shot_towers: Array[int] = []
 	while timeout > 0.0 and not level.hud.get_node("%Result").visible:
 		if not level._choices.is_empty() and not tested_choice:
 			tested_choice = true
@@ -218,6 +309,34 @@ func _play(level: TutorialLevel) -> void:
 		if level._stop != shot_stop and level._wave >= 0:
 			shot_stop = level._stop
 			await _shot("04_stop_%d" % shot_stop)  # pohľad na každej zastávke (napr. okno do vesmíru)
+		if level.outro != null and not shot_outro and not level._riding and level._boss == null:
+			shot_outro = true
+			await _wait(1.6)
+			await _shot("15_victory")
+			if not level._reactor.is_empty():
+				await _wait(2.2)
+				await _shot("17_hole_sealed")  # záplaty cez dieru v trupe
+			continue
+		if level.hud.meltdown.visible and not shot_meltdown:
+			shot_meltdown = true
+			await _shot("21_meltdown")
+		if not level._stop in shot_towers and level.rig.is_walking and level._stop >= 3 and level._data.has("meltdown_bonus"):
+			shot_towers.append(level._stop)
+			await _wait(1.2)
+			await _shot("21_towers_walk_%d" % level._stop)
+		if not shot_tower and level.target != null and level.target._inner is CoolingTower:
+			shot_tower = true
+			await _wait(0.5)
+			await _shot("21_tower")
+		if level._leaving and level._impact_playing and not shot_airlock:  # návrat prielezom do lode
+			shot_airlock = true
+			await _wait(1.4)
+			await _shot("21_airlock_open")
+			await _wait(1.0)
+			await _shot("21_airlock_float")
+			await _wait(1.0)
+			await _shot("21_airlock_sink")
+			continue
 		if level._riding and not shot_lift:
 			shot_lift = true
 			await _shot("09_lift_door")
@@ -245,6 +364,10 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("13_boss_explosion")
 			await _wait(0.5)
 			await _shot("13_boss_explosion_2")
+		if tested_repair and level.target != null and level.target.is_repair():
+			var foes := level._alive.filter(func(e: Enemy) -> bool: return not e.is_repair())
+			if not foes.is_empty():
+				level._select(foes[0])  # hráč prepne Tabom na útočníka, ktorý ide po ňom
 		var target := level.target
 		if target == null or not is_instance_valid(target) or not target.is_active():
 			await _wait(0.25)
@@ -254,7 +377,7 @@ func _play(level: TutorialLevel) -> void:
 		timeout -= 0.7
 		if not is_instance_valid(target) or not target.is_active():
 			continue
-		if not tested_wrong and not target is BossPart and level._boss == null:  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
+		if not tested_wrong and not target is BossPart and not target.is_repair() and level._boss == null and level._reactor.is_empty():  # pri diere útočník dôjde k R-7 počas testu pauzy  # pri strážcovi môže odpoveď zjesť odraz  # z kontrolného bodu sú hneď len časti strážcu
 			tested_wrong = true
 			await _check_pause(level)
 			await _shot("05_enemy")
@@ -272,11 +395,65 @@ func _play(level: TutorialLevel) -> void:
 			_check(level.hud.get_node("%Battery").cells == 2, "Zlá odpoveď neubrala článok")
 			await _wait(0.6)
 			if not Settings.assist and not target.problem is CompareProblem:
-				await _type(str(target.problem.question))
+				await _type("%d/%d" % [target.problem.answer.num * 2, target.problem.answer.den * 2])  # neskrátený správny tvar
 				await _key(KEY_ENTER)
 				_check(level.stats.wrong == 1, "Neskrátený tvar nemá brať článok")
 			continue
-		if target.height > 2.5 and not shot_heavy and not target is BossPart:
+		if target.is_meteor() and not tested_meteor:
+			tested_meteor = true
+			await _wait(0.4)
+			_check(level.rig.meteor_mode and level.rig.meteor_arm.visible, "Na meteorit sa nezdvihla plazmová puška")
+			await _shot("16_meteor_gun")
+		if target.is_repair() and not tested_repair and not Settings.assist:
+			tested_repair = true
+			if level._stops[level._stop].has("circuit"):
+				var later := level._stops.slice(level._stop + 1).filter(func(s: Dictionary) -> bool: return s.has("circuit"))
+				_check(later.all(func(s: Dictionary) -> bool: return level._holes.has(s["circuit"])), "Ďalšie diery v trupe nie sú na lodi od začiatku")
+			await _shot("16_repair")
+			if level._reactor.get("top_view", false) and not level._alive.any(func(e: Enemy) -> bool: return not e.is_repair() and e.is_active()):
+				await _wait(2.5)
+				var over := level.rig.camera.global_position - target.global_position
+				_check(Vector2(over.x, over.z).length() < 1.0 and over.y > 2.0, "Pri spájaní káblov kamera nie je nad dierou")
+				var along := Vector3(target.global_basis.z.x, 0.0, target.global_basis.z.z).normalized()
+				_check(level.rig.global_basis.z.normalized().dot(along) > 0.99, "Káble nie sú zhora zvislé")
+				_check(level.rig.camera.global_basis.z.y > 0.9, "Kamera sa pri spájaní káblov nepozerá kolmo dole")
+				await _shot("16_cables_top")
+			var meteor_due: bool = level._reactor.get("attackers", []).any(func(a: Dictionary) -> bool: return a["type"] == "meteorit") and not tested_meteor
+			for i in (160 if meteor_due else 0):  # pri diere počkaj na útočníka (meteorit), ktorý ide po R-7
+				if level._reactor.is_empty() or level._alive.any(func(e: Enemy) -> bool: return e.is_meteor()):
+					break
+				await _wait(0.25)
+			var meteors := level._alive.filter(func(e: Enemy) -> bool: return e.is_meteor())
+			if not meteors.is_empty():  # Tab na meteorit: zdvihne sa plazmová puška
+				level._select(meteors[0])
+				await _wait(0.5)
+				_check(level.rig.meteor_mode, "Na meteorit sa nezdvihla puška")
+				tested_meteor = true
+				await _shot("16_meteor_gun")
+				await _type(meteors[0].problem.solution())
+				await _key(KEY_ENTER)
+				await _wait(0.5)
+				level._select(target)
+				await _wait(0.6)
+			if level._reactor.get("top_view", false):
+				_check(level._top_view and level.rig.camera.position.y > 2.0, "Pri oprave diery chýba pohľad zhora")
+			var hits := target.hits_left
+			for i in hits * 3:  # obvod má viac príkladov (hits); útočník môže prebrať cieľ počas písania
+				if not target.is_active():
+					break
+				level._select(target)
+				level.hud.clear_answer()
+				await _type(target.problem.solution())
+				if level.target != target:
+					continue  # zmenil sa cieľ: napíše sa znova
+				await _key(KEY_ENTER)
+				await _wait(0.5)
+				if target.hits_left == hits - 3 and is_instance_valid(target):
+					await _shot("16_box_fixing")  # skriňa s opravenými dielmi zblízka
+			_check(is_instance_valid(target) and not target.is_active(), "Opravený diel nemá zostať stáť")
+			await _shot("16_repaired")
+			continue
+		if target.height > 2.5 and not shot_heavy and not target is BossPart and not target.is_repair():
 			while is_instance_valid(target) and target.global_position.distance_to(level.rig.global_position) > 8.0 					and not _other_close(level, target) and not level._finished:
 				await _wait(0.2)
 			shot_heavy = true
@@ -291,6 +468,26 @@ func _play(level: TutorialLevel) -> void:
 			await _wait(0.6)
 			_check(level.stats.ult_kills == 1, "UCM Blaster nezabil cieľ")
 			continue
+		if level.target.is_hauler() and not tested_hauler:  # zásobovač letí k prielezu, nie k hráčovi
+			tested_hauler = true
+			var hauler := level.target
+			var before := hauler.global_position.distance_to(hauler.haul_to)
+			await _wait(1.0)
+			_check(not hauler.is_active() or hauler.global_position.distance_to(hauler.haul_to) < before, "Zásobovač neletí k prielezu")
+			await _shot("21_hauler")
+			continue
+		if level.target.config().has("drop") and not tested_cargo:  # nákladný robot: nabíja zhodenie, zásah ho preruší
+			tested_cargo = true
+			var cargo := level.target
+			var waited := 0.0
+			while cargo.is_active() and cargo.charge < 0.0 and waited < 15.0:
+				await _wait(0.2)
+				waited += 0.2
+			_check(cargo.charge >= 0.0 and cargo.hits_left == 3, "Nákladný robot nenabíja zhodenie alebo nemá 3 zásahy")
+			await _shot("20_cargo_charge")
+			level._on_answer(cargo.problem.solution())
+			_check(cargo.charge < 0.0 and cargo.hits_left == 2, "Zásah neprerušil nabíjanie nákladu")
+			continue
 		if Settings.assist:
 			# Šípkou doprava po kruhu k správnemu výseku a Enter (výseky idú od vrchu v smere hodín).
 			var options := level.target.problem.options().size()
@@ -302,20 +499,47 @@ func _play(level: TutorialLevel) -> void:
 		else:
 			_check(level.hud.get_node("%AnswerBox").visible, "Pole na odpoveď chýba pri nepriateľovi")
 			await _type(level.target.problem.solution())  # cieľ sa mohol zmeniť (odraz bossa)
+			var burst := OS.get_environment("ZK_BURST") == "1" and not _burst_done and answered >= 1
+			_burst_done = _burst_done or burst
 			await _key(KEY_ENTER)
+			if burst:  # ZK_BURST=1: séria záberov, ako sa kamera otáča k ďalšiemu cieľu
+				for frame in 20:
+					await _shot("19_pan_%02d" % frame)
+					await _wait(0.1)
 		answered += 1
 		await _wait(0.1)
 	_check(timeout > 0.0, "Tutoriál sa neskončil včas")
-	_check(tested_ult, "UCM Blaster sa nenabil")
+	_check(shot_airlock or (level.outro != null and level.outro.camera.current), "Chýba animovaný koniec levelu")
+	_check(tested_ult or OS.get_environment("ZK_CHECKPOINT") != "", "UCM Blaster sa nenabil")  # z kontrolného bodu ostáva málo cieľov
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.has("choice")):
-		_check(tested_choice, "Rozcestie sa neotestovalo")
+		var fork: int = level._data["stops"].find_custom(func(st: Dictionary) -> bool: return st.has("choice"))
+		if OS.get_environment("ZK_CHECKPOINT") == "" or int(OS.get_environment("ZK_CHECKPOINT")) <= fork:
+			_check(tested_choice, "Rozcestie sa neotestovalo")
+		else:  # kontrolný bod za rozcestím: cesta sa obnovila bez výberu
+			_check(level.path_tier == ["easy", "medium", "hard"][int(OS.get_environment("ZK_PATH"))], "Kontrolný bod za rozcestím neobnovil cestu")
 	if level._data["stops"].any(func(s: Dictionary) -> bool: return s.get("boss", {}).has("spiders")):
 		_check(tested_spider, "Pri strážcovi neprišiel pavúk")
+	if level._data.has("enemies") and level._data["enemies"].has("meteorit") and not Settings.assist:
+		_check(tested_meteor or OS.get_environment("ZK_CHECKPOINT") != "", "Neprišiel meteorit")  # za štítmi bossa meteority už nejdú
+	var reactor: Array = level._data["stops"].filter(func(s: Dictionary) -> bool: return s.has("reactor"))
+	if not reactor.is_empty():
+		_check(level._repaired == int(reactor[0]["reactor"]["count"]), "Reaktor sa neopravil")
+		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
+	if level._data.has("meltdown_bonus"):
+		_check(shot_meltdown, "MELTDOWN sa neukázal")
+		_check(shot_tower, "Chladiaca veža sa neopravovala")
+		_check(not level.hud.meltdown.active, "MELTDOWN beží aj po výhre")
 	if tested_boss:
 		_check(level._boss.health.dead(), "Strážca neumrel")
 		_check(shot_arm, "Strážca nestratil pravú ruku")
 		_check(shot_death, "Chýba smrť strážcu")
 		_check(TutorialLevel._resume.is_empty(), "Kontrolný bod zostal po výhre")
+	if level._checkpoint >= 0:  # "Skúsiť znova" by začalo od posledného kontrolného bodu so zvolenou cestou
+		level.save_checkpoint()
+		_check(TutorialLevel._resume.get(level.level_path, -1) == level._checkpoint, "Kontrolný bod sa neuložil pre Skúsiť znova")
+		_check(TutorialLevel._resume_path.get(level.level_path, -1) == level._path_index, "Cesta sa neuložila s kontrolným bodom")
+		TutorialLevel._resume.clear()
+		TutorialLevel._resume_path.clear()
 	var rank: Label = level.hud.get_node("%Rank")
 	for i in 600:
 		if rank.modulate.a >= 1.0 and rank.scale.is_equal_approx(Vector2.ONE):
@@ -410,8 +634,11 @@ func _test_phases(level: TutorialLevel) -> void:
 	# Pavúky test zlikviduje hneď, nabíjanie musí prísť až po poslednom.
 	while boss.parry == null:
 		if level.target != null and level.target.is_active() and not level.target is BossPart:
-			await _type(level.target.problem.solution())
-			await _key(KEY_ENTER)
+			if Settings.assist:  # s asistenciou sa nepíše, odpoveď ide rovno (koleso testuje iná časť)
+				level._on_answer(level.target.problem.solution())
+			else:
+				await _type(level.target.problem.solution())
+				await _key(KEY_ENTER)
 		await _wait(0.4)
 	_check(level._alive.all(func(e: Enemy) -> bool: return e is BossPart), "Strážca nabíja, kým žijú pavúky")
 	_check(level.target == boss.parry and boss._orb != null, "Nabíjanie sa nestalo cieľom")
@@ -429,13 +656,19 @@ func _test_phases(level: TutorialLevel) -> void:
 	# Ďalšie kolo: pavúky a prerušené nabíjanie zničí celé delá.
 	while boss.parry == null:
 		if level.target != null and level.target.is_active() and not level.target is BossPart:
-			await _type(level.target.problem.solution())
-			await _key(KEY_ENTER)
+			if Settings.assist:  # s asistenciou sa nepíše, odpoveď ide rovno (koleso testuje iná časť)
+				level._on_answer(level.target.problem.solution())
+			else:
+				await _type(level.target.problem.solution())
+				await _key(KEY_ENTER)
 		await _wait(0.4)
 	var arm := boss.parry_arm
 	await _wait(0.6)
-	await _type(boss.parry.problem.solution())
-	await _key(KEY_ENTER)
+	if Settings.assist:
+		level._on_answer(boss.parry.problem.solution())
+	else:
+		await _type(boss.parry.problem.solution())
+		await _key(KEY_ENTER)
 	await _wait(0.3)
 	_check(boss.parry == null and not boss.health.alive(arm), "Prerušené nabíjanie nezničilo nabíjajúce delá")
 
@@ -533,6 +766,19 @@ func _key(keycode: Key) -> void:
 	event.pressed = false  # inak šípky zostanú "držané" a otáčajú voľný pohľad
 	Input.parse_input_event(event)
 	await get_tree().process_frame
+
+
+## Odomykanie misií a najlepšia známka (postup dieťaťa sa nesmie zhoršiť ani zamknúť).
+func _test_campaign() -> void:
+	var first: String = Campaign.MISSIONS[0]["scene"]
+	_check(not Campaign.unlocked(0), "Misia je otvorená bez lekcie")
+	Campaign.complete_lesson(Campaign.MISSIONS[0]["lesson"])
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Po lekcii sa má otvoriť len prvá misia")
+	Campaign.complete_mission(first, "B")
+	Campaign.complete_mission(first, "C")
+	_check(Campaign.ranks[first] == "B", "Horšia známka prepísala lepšiu")
+	Campaign.complete_mission(first, "P")
+	_check(Campaign.ranks[first] == "P" and Campaign.unlocked(1), "Lepšia známka sa neuložila alebo sa neotvorila ďalšia misia")
 
 
 func _scene() -> Node:

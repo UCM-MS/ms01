@@ -40,16 +40,19 @@
 		"question": {"choices": ["1/3", "3/6", "2/3", "1/4"], "answer": 1, "hint": "Hľadaj zlomok, kde je nabitá presne polovica dielikov."}
 	},
 	{
-		"title": "Krátenie",
-		"text": "4/6 vydelíme dvomi hore aj dole. Z každých dvoch dielikov je jeden väčší, nabité zostáva rovnako veľa. Tomu sa hovorí krátenie.",
-		"bars": [[6, 4], [3, 2, "red"]],
-		"items": [[4, 6], "=", ["4 : 2", "6 : 2", "cyan"], "=", [2, 3, "red"]]
+		"title": "Krátenie = zlučovanie",
+		"text": "Zlúč dieliky po dvoch. Dieliky budú väčšie, ale nabité zostane rovnako veľa.",
+		"demo": {"type": "reduce", "fraction": [4, 8], "divisors": [2]}
 	},
 	{
-		"title": "Skús to",
-		"text": "Skráť zlomok 2/4. Vydeľ hore aj dole tým istým číslom.",
-		"bars": [[4, 2]],
-		"question": {"choices": ["2/2", "1/4", "1/2", "4/8"], "answer": 2, "hint": "2 aj 4 sa dajú vydeliť dvomi: 2 : 2 = 1 a 4 : 2 = 2."}
+		"title": "Čím deliť?",
+		"text": "Skús 2, 3 alebo 5. Zlúčiť sa dá, len keď je každá skupina celá nabitá alebo celá prázdna.",
+		"demo": {"type": "reduce", "fraction": [6, 9], "divisors": [2, 3, 5]}
+	},
+	{
+		"title": "Kráť postupne",
+		"text": "Kráť, kým sa dá. Nezáleží, čím začneš, výsledok bude rovnaký.",
+		"demo": {"type": "reduce", "fraction": [12, 18], "divisors": [2, 3, 5]}
 	},
 	{
 		"title": "Pripravený",

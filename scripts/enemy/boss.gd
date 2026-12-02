@@ -10,6 +10,8 @@ signal part_changed(part: BossPart)
 signal part_destroyed(part: BossPart)
 signal parry_started(part: BossPart)
 signal parry_ended(part: BossPart, success: bool)
+## Začiatok smrti (zášklby a výbuchy); `defeated` príde až po nej.
+signal dying
 signal defeated
 
 const EXPLOSION := preload("res://scripts/fx/explosion.gd")
@@ -63,6 +65,8 @@ var _timer := Timer.new()
 var _anchors: Dictionary = {}
 var _kind: Dictionary
 var _compare := false
+## "+", "−", "·", ":" = príklady na operácie (sekcie 3–6), inak krátenie / porovnávanie.
+var _op := ""
 var _orb: MeshInstance3D = null
 
 
@@ -75,6 +79,7 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 	health = BossHealth.new(BossHealth.PER_PART[Settings.difficulty])
 	_kind = MODELS[config.get("model", "mech_type3")]
 	_compare = config.get("kind") == "compare"
+	_op = config.get("kind", "") if config.get("kind", "") in OperationProblem.OPS else ""
 	charge = config.get("charge", false)
 	phased = config.get("phases", false)
 	_parry_time = float(config.get("charge_time", _parry_time))
@@ -96,6 +101,10 @@ func setup(config: Dictionary, player: Node3D, rng: RandomNumberGenerator) -> vo
 		_skeleton.add_child(anchor)
 		_anchors[key] = anchor
 		parts[key] = _make_part(key, _problem(_level))
+		if config.has("carry") and key != &"torso":  # žeriav: v každej ruke kontajner
+			var crate: Node3D = load(config["carry"]).instantiate()
+			anchor.add_child(crate)
+			crate.scale = Vector3.ONE * 0.12 * size / _model.scale.x  # kontajner asi 1/3 výšky strážcu
 	var light := OmniLight3D.new()
 	light.light_color = TINT.lerp(Color.WHITE, 0.45)
 	light.light_energy = 2.4
@@ -222,6 +231,7 @@ func _die() -> void:
 	if parry != null:
 		_end_parry(true)
 	_timer.stop()
+	dying.emit()
 	for part: BossPart in parts.values():
 		part.finish()
 		part_destroyed.emit(part)  # štítky zmiznú hneď, nie až po výbuchu
@@ -312,7 +322,15 @@ func _flash() -> void:
 	tween.tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.9, 0.0, 0.3)
 
 
+## Po zlej odpovedi: vysvetlenie prezradilo výsledok, časť dostane nový príklad.
+func reroll(part: BossPart) -> void:
+	part.problem = _problem(_level)
+	part_changed.emit(part)
+
+
 func _problem(level: int) -> SimplifyProblem:
+	if _op != "":
+		return OperationProblem.make(_op, level, _rng)
 	return CompareProblem.make(level, _rng) if _compare else SimplifyProblem.generate(level, _rng)
 
 

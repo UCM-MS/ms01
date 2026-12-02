@@ -9,23 +9,29 @@ const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const PRACTICE := "res://scenes/ui/practice.tscn"
 const ARCADE := "res://scenes/ui/arcade.tscn"
 const FIRST_LESSON := "res://data/prologue.json"
-## Zatiaľ sekcie 1 (Základy) a 2 (Porovnávanie); ďalšie sú naplánované v PRIBEH.md.
+## Zatiaľ sekcie 1 (Základy), 2 (Porovnávanie), 3 (Sčítanie) a 4 (Odčítanie); ďalšie sú naplánované v PRIBEH.md. Názvy misií sú v SECTIONS.
 const MISSIONS := [
-	{"scene": "res://scenes/levels/tutorial_1.tscn", "title": "Základy 1 · Kalibrácia", "topic": "opakovanie krátenia", "lesson": "res://data/prologue.json"},
-	{"scene": "res://scenes/levels/level_1.tscn", "title": "Základy 2 · Hangár", "topic": "krátenie", "lesson": "res://data/prologue.json"},
-	{"scene": "res://scenes/levels/level_1_boss.tscn", "title": "Základy 3 · Strážca hangára", "topic": "krátenie", "lesson": "res://data/prologue.json"},
-	{"scene": "res://scenes/levels/level_2_recap.tscn", "title": "Porovnávanie 1 · Kryosklad", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
-	{"scene": "res://scenes/levels/level_2.tscn", "title": "Porovnávanie 2 · Kryopaluba", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
-	{"scene": "res://scenes/levels/level_2_boss.tscn", "title": "Porovnávanie 3 · Strážca kryokomôr", "topic": "porovnávanie", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/tutorial_1.tscn", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_1.tscn", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_1_boss.tscn", "lesson": "res://data/prologue.json"},
+	{"scene": "res://scenes/levels/level_2_recap.tscn", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_2.tscn", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_2_boss.tscn", "lesson": "res://data/lessons/porovnavanie.json"},
+	{"scene": "res://scenes/levels/level_3_recap.tscn", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_3.tscn", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_3_boss.tscn", "lesson": "res://data/lessons/scitanie.json"},
+	{"scene": "res://scenes/levels/level_4_recap.tscn", "lesson": "res://data/lessons/odcitanie.json"},
+	{"scene": "res://scenes/levels/level_4.tscn", "lesson": "res://data/lessons/odcitanie.json"},
+	{"scene": "res://scenes/levels/level_4_boss.tscn", "lesson": "res://data/lessons/odcitanie.json"},
 ]
 ## Mapa kampane: všetkých 6 sekcií podľa PRIBEH.md. Misie bez scény v MISSIONS sú zatiaľ zástupné dlaždice.
 const SECTIONS := [
 	{"name": "Základy", "titles": ["Kalibrácia", "Hangár", "Strážca hangára"]},
 	{"name": "Porovnávanie", "titles": ["Kryosklad", "Kryopaluba", "Strážca kryokomôr"]},
-	{"name": "Sčítanie", "titles": ["Opakovanie", "Lodná kaplnka", "Navigátor"]},
-	{"name": "Odčítanie", "titles": ["Opakovanie", "Vrak lode", "Strážca vraku"]},
-	{"name": "Násobenie", "titles": ["Opakovanie", "Povrch planéty", "Ťažobný robot"]},
-	{"name": "Delenie", "titles": ["Opakovanie", "Jadro OPTIMUM", "OPTIMUM"]},
+	{"name": "Sčítanie", "titles": ["Náraz", "Trup lode", "Centrálny reaktor"]},
+	{"name": "Odčítanie", "titles": ["Zásoby", "Kyslíková stanica", "Strážca zásob"]},
+	{"name": "Násobenie", "titles": ["Montáž", "Továreň", "Replikátor"]},
+	{"name": "Finále", "titles": ["Uzávera", "Jadro OPTIMUM", "OPTIMUM"]},
 ]
 ## P = perfektné (všetky tri známky S), lepšie ako S.
 const GRADES := ["P", "S", "A", "B", "C", "D"]
@@ -45,6 +51,7 @@ var topic := "scitanie"
 ## Lekcia, ktorú otvorí prológ, a kam sa po nej ide.
 var lesson := FIRST_LESSON
 var after_lesson := HOMEBASE
+var after_fractal_lab := "res://scenes/ui/main_menu.tscn"
 ## Kde R-7 stál v základni pred odchodom: [x, z, otočenie].
 var base_spot: Variant = null
 ## Kód „unlockall“ zo skrinky: všetky misie sú otvorené.
@@ -87,6 +94,11 @@ func open_lesson(path: String) -> void:
 	lesson = path
 	after_lesson = HOMEBASE
 	Settings.go_to(PROLOGUE)
+
+
+func open_fractal_lab(return_scene: String) -> void:
+	after_fractal_lab = return_scene
+	Settings.go_to("res://scenes/ui/fractal_lab.tscn")
 
 
 ## Prax alebo arkáda k téme terminálu; po Esc sa vráti do základne.

@@ -21,6 +21,7 @@ void fragment() {
 	vec2 size = vec2(textureSize(TEXTURE, 0));
 	vec2 uv = UV;
 	vec3 color;
+	float alpha = texture(TEXTURE, UV).a;  // vesmír v plnom rozlíšení presvitá cez pozadie levelu
 	if (glitch > 0.0) {
 		float row = floor(uv.y * size.y / 3.0);
 		float n = hash(row * 91.7 + floor(TIME * 24.0) * 13.1);
@@ -40,5 +41,5 @@ void fragment() {
 	float threshold = BAYER[cell.y * 4 + cell.x] / 16.0 - 0.5;
 	color = floor(color * color_levels + 0.5 + threshold * dither_amount) / color_levels;
 	color = mix(color, vec3(color.r * 1.6, color.g * 0.4, color.b * 0.5), glitch * 0.35);
-	COLOR = vec4(color, 1.0);
+	COLOR = vec4(color, alpha);
 }

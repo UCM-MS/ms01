@@ -49,7 +49,8 @@ func _tile(index: int, title: String) -> Button:
 	button.custom_minimum_size = TILE
 	button.clip_text = true
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_font_size_override("font_size", 17)
+	var wide := button.get_theme_font("font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > TILE.x - 24
+	button.add_theme_font_size_override("font_size", 15 if wide else 17)  # dlhý názov (Strážca kryokomôr) by sa orezal
 	var real := index < Campaign.MISSIONS.size()
 	var scene: String = Campaign.MISSIONS[index]["scene"] if real else ""
 	var rank: String = Campaign.ranks.get(scene, "")

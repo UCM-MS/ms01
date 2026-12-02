@@ -6,8 +6,9 @@
 	"intro": [
 		{
 			"title": "Opakovanie: Krátenie",
-			"text": "Ako v základni: čitateľa aj menovateľa vydeľ tým istým číslom, kým sa dá. Napíš skrátený zlomok a Enter.\n\nMáš 3 články batérie. Zlá odpoveď alebo dotyk robota ťa stojí jeden článok. 3 správne odpovede za sebou nabijú UCM Blaster 9000, vystrelíš ho klávesom Q.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
-			"items": [[6, 9], "=", ["6 : 3", "9 : 3", "cyan"], "=", [2, 3, "red"]]
+			"text": "Z každých troch dielikov urob jeden väčší. Nabité zostane rovnako veľa. Napíš skrátený zlomok a stlač Enter.\n\nChyba alebo dotyk robota stojí jeden článok batérie. Tri správne odpovede za sebou nabijú blaster (Q).\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza",
+			"items": [[6, 9, "cyan"], "=", ["6 : 3", "9 : 3"], "=", [2, 3, "red"]],
+			"bars": [[9, 6, "cyan"], [3, 2, "red"]]
 		}
 	],
 	"cell_size": 2.0,
@@ -53,7 +54,7 @@
 		{"model": "oil_barrel_rust", "at": [13.1, 12.7]},
 		{"model": "jersey_barrier", "at": [20.5, 5.4]},
 		{"model": "wooden_pallet", "at": [21.4, 12.4]},
-		{"model": "wooden_crate", "at": [21.4, 12.4], "rot": -12},
+		{"model": "wooden_crate", "at": [21.4, 12.4], "y": 0.12, "rot": -12},
 		{"model": "metal_locker", "at": [12.3, 6.5], "rot": 90},
 		{"model": "metal_locker", "at": [12.3, 7.1], "rot": 90}
 	],
