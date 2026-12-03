@@ -33,7 +33,7 @@ func _ready() -> void:
 			cell.material_override = _glow
 			cell.rotation_degrees.x = 90.0  # os hranola do +Z, šesťuholník leží v rovine štítu
 			cell.position = Vector3(-size.x / 2.0 + column * step.x + (step.x / 2.0 if row % 2 else 0.0), -size.y / 2.0 + row * step.y, 0)
-			cell.scale = Vector3.ZERO
+			cell.scale = Vector3.ONE * 0.001
 			cell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(cell)
 			_cells.append(cell)

@@ -43,6 +43,7 @@ var _paths: Array = []
 var _crosshair: Label = null
 ## Opravovaný diel zhora: štítok s príkladom vedľa diery, nech nezakrýva káble.
 var tag_beside := false
+var reserve_log_space := false
 ## Časový limit bossa 3 (MELTDOWN) pod cieľom levelu; skrytý, kým ho level nespustí.
 var meltdown := MeltdownBar.new()
 ## Nadpis výsledkov pri prehre (roztavený reaktor ho zmení).
@@ -264,6 +265,7 @@ func log_line(text: String, color := Color(0.6, 0.95, 1.0)) -> void:
 
 
 func add_tag(enemy: Enemy) -> void:
+	remove_tag(enemy)
 	var tag := EnemyTag.new()
 	tag.enemy = enemy
 	_tags_layer.add_child(tag)
@@ -618,6 +620,12 @@ func _place_tags() -> void:
 		var low := Vector2(8, 110 if meltdown.visible or (_boss_box != null and _boss_box.visible) else 70)  # pod batériu strážcu / MELTDOWN
 		var high := _root.size - tag.size - Vector2(8, bottom)
 		pos = pos.clamp(low, high)
+		if reserve_log_space and _log.get_child_count() > 0:
+			var last_line := _log.get_child(-1) as Label
+			var log_area := _log.get_global_rect()
+			log_area.end.y = last_line.get_global_rect().end.y
+			if Rect2(pos, tag.size).intersects(log_area):
+				pos.y = minf(log_area.end.y + 8.0, high.y)
 		for other in placed:  # shortcut: jeden prechod, pri troch a viac štítkoch na kope sa môžu ešte dotýkať
 			var rect := Rect2(pos, tag.size)
 			if rect.intersects(other):
