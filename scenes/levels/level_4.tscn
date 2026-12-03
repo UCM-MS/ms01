@@ -8,8 +8,8 @@
 
 [sub_resource type="ShaderMaterial" id="pixel_material"]
 shader = ExtResource("2_pixel")
-shader_parameter/color_levels = 18.0
-shader_parameter/dither_amount = 0.34
+shader_parameter/color_levels = 24.0
+shader_parameter/dither_amount = 0.22
 shader_parameter/glitch = 0.0
 
 [sub_resource type="Environment" id="environment"]

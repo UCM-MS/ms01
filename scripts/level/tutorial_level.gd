@@ -1036,6 +1036,7 @@ func _spawn(entry: Dictionary) -> void:
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	if entry.has("to"):
 		enemy.haul_to = builder.to_world(entry["to"])
+	_prepare_enemy(enemy)
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
@@ -1045,6 +1046,10 @@ func _spawn(entry: Dictionary) -> void:
 	Audio.sfx("enemy_glitch", 0.8)
 	if target == null or (_top_view and target.is_repair() and not enemy.is_repair()):  # útočník preruší spájanie káblov
 		_select(enemy)
+
+
+func _prepare_enemy(_enemy: Enemy) -> void:
+	pass
 
 
 func _on_enemy_destroyed(enemy: Enemy) -> void:
@@ -1094,7 +1099,7 @@ func _on_cargo_dropped(enemy: Enemy) -> void:
 func _drop_crate(model: String, size: float) -> void:
 	var crate: Node3D = load(model).instantiate()
 	crate.scale = Vector3.ONE * size
-	add_child(crate)
+	enemies_root.add_child(crate)
 	var front := rig.global_position - rig.global_basis.z * 1.6
 	crate.global_position = front + Vector3.UP * 7.0
 	crate.rotation.y = rig.rotation.y + randf_range(-0.4, 0.4)
@@ -1104,7 +1109,7 @@ func _drop_crate(model: String, size: float) -> void:
 		Audio.sfx("explosion_debris")
 		rig.rumble(0.35))
 	fall.tween_interval(4.0)
-	fall.tween_property(crate, "scale", Vector3.ZERO, 0.3)
+	fall.tween_property(crate, "scale", Vector3.ONE * 0.01, 0.3)
 	fall.tween_callback(crate.queue_free)
 
 
@@ -1217,7 +1222,7 @@ func _nearest(small_only := false) -> Enemy:
 	var best: Enemy = null
 	var best_distance := INF
 	for enemy in _alive:
-		if small_only and enemy is BossPart:
+		if not enemy.is_active() or (small_only and enemy is BossPart):
 			continue
 		# Vzdialenosť + trest za otočenie: ďalší cieľ radšej ten, ku ktorému sa kamera netočí cez pol miestnosti.
 		var to := enemy.global_position - rig.global_position

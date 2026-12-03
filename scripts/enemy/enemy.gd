@@ -33,6 +33,8 @@ var height := 1.7
 var charge := -1.0
 ## Zásobovač: cieľ cesty (prielez), kam odváža zásoby; INF = ide k hráčovi.
 var haul_to := Vector3.INF
+var moving_allowed: Callable
+var route := PackedVector3Array()
 
 var _player: Node3D
 var _speed := 0.5
@@ -40,7 +42,7 @@ var _state := State.SPAWN
 var _time := 0.0
 var _model: Node3D
 var _overlay := ShaderMaterial.new()
-var _light := OmniLight3D.new()
+var _light: OmniLight3D
 var _tint := Color(1.0, 0.1, 0.65)
 var _config: Dictionary = {}
 ## Animácia vlastného modelu (napr. pavúk); null = hlavný robot s kývaním v kóde.
@@ -56,6 +58,8 @@ var _drop_wait := 0.0
 var _mark: MeshInstance3D = null
 ## Zásobovač: blikajúci kruh na prieleze, kam letí.
 var _exit_ring: MeshInstance3D = null
+var _recovery := 0.0
+var _routed := false
 
 
 func setup(new_problem: SimplifyProblem, config: Dictionary, player: Node3D, hint: bool) -> void:
@@ -82,6 +86,7 @@ func _ready() -> void:
 	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
 		(mesh as MeshInstance3D).material_overlay = _overlay
 	# Svetlo pred robotom: nasvieti ho farbou poškodenia a zároveň zafarbí okolie
+	_light = OmniLight3D.new()
 	_light.light_color = _tint.lerp(Color.WHITE, 0.45)
 	_light.light_energy = 2.4
 	_light.omni_range = 5.0
@@ -96,6 +101,9 @@ func _ready() -> void:
 	var distance := (_eye() - global_position).length() - REACH if is_meteor() else _flat_distance() - REACH
 	if is_hauler():
 		distance = (haul_to - global_position).length()
+	_routed = not route.is_empty()
+	if _routed:
+		distance = remaining_distance() - (0.0 if is_hauler() else REACH)
 	_speed = maxf(distance, 0.5) / Settings.approach_time * float(_config.get("speed", 1.0)) * speed_scale
 	_face_player()
 	_materialize()
@@ -103,7 +111,8 @@ func _ready() -> void:
 		_drop_wait = float(_config["drop"]["every"])
 		_cargo = load(_config["drop"]["model"]).instantiate()
 		_cargo.scale = Vector3.ONE * 0.16  # kontajner 10 × 4 m → asi 1,6 m nad hlavou
-		_cargo.position.y = height + 0.1
+		_cargo.position.y = height - 0.04
+		_cargo.rotation_degrees.y = 90.0
 		add_child(_cargo)
 	if is_hauler():
 		_add_haul()
@@ -209,10 +218,29 @@ func danger() -> float:
 		return 0.0
 	if charge >= 0.0:  # nabíja zhodenie nákladu: o chvíľu príde o článok
 		return clampf(1.0 - charge / float(_config["drop"]["time"]), 0.0, 1.0)
+	if _routed:
+		var reach := REACH if not is_hauler() and route.size() == 1 else 0.0
+		return clampf(1.0 - (remaining_distance() - reach) / _speed / 4.0, 0.0, 1.0)
 	var to := (_eye() if is_meteor() else (haul_to if is_hauler() else _player.global_position)) - global_position
 	if not is_meteor():
 		to.y = 0.0
 	return clampf(1.0 - (to.length() - (0.0 if is_hauler() else REACH)) / _speed / 4.0, 0.0, 1.0)
+
+
+func remaining_distance() -> float:
+	var at := global_position
+	var distance := 0.0
+	for point in route:
+		distance += at.distance_to(point)
+		at = point
+	return distance if _routed else global_position.distance_to(haul_to)
+
+
+func recover_from_contact(retreat: Vector3, waypoints: PackedVector3Array) -> void:
+	_state = State.WALK
+	_recovery = 4.0
+	route = waypoints
+	create_tween().tween_property(self, "global_position", retreat, 0.22)
 
 
 func is_active() -> bool:
@@ -225,13 +253,13 @@ func _tick_drop(delta: float) -> void:
 		return
 	if charge < 0.0:
 		_drop_wait -= delta
-		_cargo.position = Vector3(0, height + 0.1, 0)
+		_cargo.position = Vector3(0, height - 0.04, 0)
 		if _drop_wait <= 0.0:
 			charge = float(_config["drop"]["time"])
 			Audio.sfx("ult_charge", 0.6)
 		return
 	charge -= delta
-	_cargo.position = Vector3(randf_range(-0.04, 0.04), height + 0.1 + 0.5 * (1.0 - charge / float(_config["drop"]["time"])), 0)
+	_cargo.position = Vector3(randf_range(-0.04, 0.04), height - 0.04 + 0.5 * (1.0 - charge / float(_config["drop"]["time"])), 0)
 	_show_mark(true)
 	if charge <= 0.0:
 		charge = -1.0
@@ -302,7 +330,7 @@ func _zap() -> void:
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.shaded = false
-	sprite.no_depth_test = true
+	sprite.no_depth_test = false
 	sprite.flip_h = randf() < 0.5
 	sprite.modulate = Color(1.6, 1.8, 2.0)
 	get_parent().add_child(sprite)
@@ -325,7 +353,7 @@ func _explode(big: bool) -> void:
 	boom.global_position = body_position()
 	_overlay.set_shader_parameter("flash", 1.0)
 	var tween := create_tween()
-	tween.tween_property(_model, "scale:y", 0.0, 0.18)
+	tween.tween_property(_model, "scale:y", 0.01, 0.18)
 	tween.parallel().tween_property(_light, "light_energy", 0.0, 0.18)
 	tween.tween_callback(queue_free)
 
@@ -372,7 +400,7 @@ func glitch_away() -> void:
 	var tween := create_tween()
 	for i in 4:
 		tween.tween_callback(func() -> void: _model.visible = not _model.visible).set_delay(0.06)
-	tween.tween_property(_model, "scale", Vector3(_model.scale.x * 1.4, 0.0, _model.scale.z), 0.12)
+	tween.tween_property(_model, "scale", Vector3(_model.scale.x * 1.4, 0.01, _model.scale.z), 0.12)
 	tween.tween_callback(queue_free)
 
 
@@ -385,12 +413,17 @@ func _process(delta: float) -> void:
 			_zap()
 			Audio.sfx("spark", randf_range(0.8, 1.2))
 		return
-	if _cargo != null:
-		_tick_drop(delta)
-	if Settings.student:  # študentský režim: robot stojí, kým hráč neodpovie
+	_recovery = maxf(0.0, _recovery - delta)
+	if Settings.student or _recovery > 0.0 or (moving_allowed.is_valid() and not moving_allowed.call()):
 		if _anim != null:
 			_anim.pause()
 		return
+	if _anim != null and not _anim.is_playing():
+		_anim.play()
+	if _cargo != null:
+		_tick_drop(delta)
+		if moving_allowed.is_valid() and not moving_allowed.call():
+			return
 	if is_meteor():
 		var to_eye := _eye() - global_position
 		_model.rotate(Vector3(1, 0.6, 0.2).normalized(), delta * 1.5)
@@ -400,16 +433,23 @@ func _process(delta: float) -> void:
 			return
 		global_position += to_eye.normalized() * _speed * delta
 		return
-	var to_player := (haul_to if is_hauler() else _player.global_position) - global_position
+	var destination := haul_to if is_hauler() else _player.global_position
+	if _routed:
+		destination = route[0]
+	var to_player := destination - global_position
 	to_player.y = 0.0
 	if _exit_ring != null:  # kruh na prieleze bliká tým rýchlejšie, čím je zásobovač bližšie
 		(_exit_ring.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.75, 0.1, 0.3 + 0.4 * absf(sin(_time * lerpf(10.0, 3.0, minf(to_player.length() / 8.0, 1.0)))))
-	if to_player.length() <= (0.3 if is_hauler() else REACH):
+	if _routed and route.size() > 1 and to_player.length() <= 0.01:
+		route.remove_at(0)
+		return
+	if (not _routed or route.size() == 1) and to_player.length() <= (0.3 if is_hauler() else REACH):
 		_state = State.GONE
 		touched.emit(self)
 		return
-	global_position += to_player.normalized() * _speed * delta
-	_face_player()
+	global_position += to_player.normalized() * minf(_speed * delta, to_player.length())
+	if to_player.length_squared() > 0.0001:
+		look_at(global_position + to_player, Vector3.UP, true)
 	if _anim != null:
 		return  # vlastný model kráča svojou animáciou
 	# Krok robota: kývanie zo strany na stranu a poskakovanie
@@ -437,9 +477,11 @@ func _flat_distance() -> float:
 
 func _materialize() -> void:
 	var full := _model.scale
-	_model.scale = Vector3(full.x * 1.6, 0.0, full.z)
+	_model.scale = Vector3(full.x * 1.6, full.y * 0.01, full.z)
 	_overlay.set_shader_parameter("flash", 0.8)
 	var tween := create_tween()
 	tween.tween_property(_model, "scale", full, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_method(func(v: float) -> void: _overlay.set_shader_parameter("flash", v), 0.8, 0.0, 0.5)
-	tween.tween_callback(func() -> void: _state = State.WALK)
+	tween.tween_callback(func() -> void:
+		if _state == State.SPAWN:
+			_state = State.WALK)

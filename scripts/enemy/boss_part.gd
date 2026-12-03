@@ -10,6 +10,7 @@ var boss: Boss
 var anchor: Node3D
 ## Pri odraze: sekundy do úderu.
 var deadline := 0.0
+var tag_offset: Variant = null
 
 
 func _ready() -> void:
@@ -25,6 +26,8 @@ func _process(delta: float) -> void:
 ## (ten sa počas odrazu schová). Odstupy rastú s veľkosťou mecha, ale pomalšie,
 ## lebo štítok má stálu veľkosť na obrazovke a väčší mech stojí ďalej.
 func head_position() -> Vector3:
+	if tag_offset is Vector3:
+		return anchor.global_position + tag_offset
 	if part == &"torso":
 		return anchor.global_position + Vector3.UP * 1.6 * boss.size
 	var out := (anchor.global_position - boss.chest_position()) * Vector3(1, 0, 1)
