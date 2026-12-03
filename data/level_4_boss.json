@@ -3,15 +3,16 @@
 	"music": "section_4",
 	"short_title": "Boss 4 · Strážca zásob",
 	"result_title": "STRÁŽCA ZÁSOB PORAZENÝ",
-	"par_time": 175,
+	"par_time": 210,
+	"shield": true,
 	"boot_line": "R-7 · hlavný sklad · cieľ: strážca zásob",
 	"intro": [
-		{"title":"Boss 4: Strážca zásob","text":"Strážca drží štvrtú časť kľúča. Prejdi cez prekladisko a vstúp do žeriavovej haly. Pred súbojom sa batéria doplní.\n\nA = ľavá ruka, W = trup, D = pravá ruka. Zničená ruka oslabí trup. Keď strážca zdvihne náklad, vyrieš červený príklad, aby si odrazil kontajner.\n\nTab = ďalší cieľ · Backspace = oprava · Esc = pauza"},
+		{"title":"Boss 4: Strážca zásob","text":"Triediaci žeriav stráži štvrtú časť kľúča. V hale sa batéria doplní.\n\nKeď žeriav hodí náklad, vyrieš červené zadanie. Štít vráti náklad do stroja a odistí modul. Dokonči ho ďalšími zásahmi.\n\nOdstav oba triediče, potom jadro. Jadro strieda hody a v polovici sa znova zamkne."},
 		{"title":"Odčítanie zlomkov","text":"Rovnaké dieliky odčítaj priamo. Pri rôznych menovateľoch najprv nájdi spoločný. Výsledok skráť.","items":[[5,6],"−",[1,3],"=",[5,6],"−",[2,6,"cyan"],"=",[1,2,"red"]]}
 	],
 	"enemies": {
 		"jednotka": {"height":1.75,"level":1,"kind":"−","tint":[0.68,0.37,1],"model":"res://assets/models/maintenance_robot/space_maintenance_robot.glb"},
-		"naklad": {"height":2.1,"level":0,"kind":"−","hits":3,"tint":[1,0.6,0.1],"speed":0.48,"drop":{"every":8,"time":9,"model":"res://assets/models/section_4/cargo_container.tscn"}},
+		"naklad": {"model":"res://assets/models/section_4/quad_shell/Enemy_QuadShell.gltf","height":2.1,"turn":180,"level":0,"kind":"−","hits":3,"tint":[1,0.6,0.1],"clearance":1.05,"speed":0.48,"drop":{"every":7,"time":7,"model":"res://assets/models/section_4/cargo_container.tscn"}},
 		"zasobovac": {"model":"res://assets/models/rover/rover.tscn","height":1.8,"level":1,"kind":"−","tint":[0.2,0.85,1],"speed":1}
 	},
 	"cell_size": 2,
@@ -26,7 +27,7 @@
 	"rooms": {
 		"a": {"top":[0.98,0.6,0.46],"bottom":[0.25,0.18,0.23]},
 		"b": {"top":[0.89,0.71,0.51],"bottom":[0.23,0.21,0.23]},
-		"c": {"top":[0.6,0.79,0.96],"bottom":[0.19,0.25,0.36],"kit":{"floor":"Platform_X","column":"Column_Round"},"wall_tiles":2}
+		"c": {"top":[0.63,0.76,0.89],"bottom":[0.29,0.34,0.42],"kit":{"floor":"Platform_X","column":"Column_Round"},"wall_tiles":3}
 	},
 	"map": [
 		"#####OOOOO#####",
@@ -48,14 +49,12 @@
 		"###############"
 	],
 	"props": [
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[3.9,9.25],"scale":1.05,"rot":0},
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[11.1,9.25],"scale":1.05,"rot":0},
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[2.9,3.25],"scale":0.85,"rot":0},
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[12.1,3.25],"scale":0.85,"rot":0},
-		{"model":"res://assets/models/section_4/crate-2.glb","at":[5.75,12.5],"scale":0.53,"rot":15,"y":0.53},
-		{"model":"res://assets/models/section_4/crate-2.glb","at":[9.2,12.5],"scale":0.53,"rot":-15,"y":0.53},
-		{"model":"res://assets/models/megakit/Column_Astra.gltf","at":[4.6,2.35],"scale":1,"rot":0},
-		{"model":"res://assets/models/megakit/Column_Astra.gltf","at":[10.4,2.35],"scale":1,"rot":0},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[4.35,9.7],"scale":0.7,"rot":0,"solid":true},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[10.65,9.7],"scale":0.7,"rot":0,"solid":true},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[2.6,3.35],"scale":0.62,"rot":90,"solid":true},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[12.4,3.35],"scale":0.62,"rot":90,"solid":true},
+		{"model":"res://assets/models/section_4/crate-2.glb","at":[5.75,12.5],"scale":0.53,"rot":15,"y":0.53,"solid":true},
+		{"model":"res://assets/models/section_4/crate-2.glb","at":[9.2,12.5],"scale":0.53,"rot":-15,"y":0.53,"solid":true},
 		{"model":"res://assets/models/section_4/concrete_bollard.glb","at":[6.5,6.8],"scale":1.1,"rot":0},
 		{"model":"res://assets/models/section_4/concrete_bollard.glb","at":[8.5,6.8],"scale":1.1,"rot":0}
 	],
@@ -72,6 +71,7 @@
 		{
 			"path": [[7.5,8.55]],
 			"look": [7.5,6.45],
+			"checkpoint": true,
 			"say": "Prekladisko · cesta do haly vedie cez nákladnú stráž.",
 			"waves": [
 				[{"type":"naklad","at":[7.5,6.15]}],
@@ -80,25 +80,21 @@
 			]
 		},
 		{
-			"path": [[7.5,6.55]],
-			"look": [7.5,2.65],
+			"path": [[7.5,6.7]],
+			"look": [7.5,2.85],
 			"say": "Žeriavová hala · strážcov náklad je pripravený.",
 			"waves": [],
 			"boss": {
-				"at": [7.5,2.35],
-				"height": 7.6,
+				"at": [7.5,2.95],
 				"level": 0,
-				"parry_level": 0,
-				"attack_every": 13,
-				"kind": "−",
-				"carry": "res://assets/models/section_4/cargo_container.tscn",
-				"attack_say": "žeriav dvíha náklad · odraz ho",
-				"hit_say": "kontajner spadol! článok batérie stratený",
-				"stop_say": "kontajner odrazený späť do žeriava",
-				"win_say": "Operátorka: Strážca padol. Štvrtá časť kľúča je tvoja. Kryokomory sú celé, ľudia žijú.",
-				"charge_time": 0.54
+				"win_say": "Operátorka: Žeriav stojí. Štvrtá časť kľúča je tvoja. Kryokomory sú celé, ľudia žijú."
 			}
 		}
+	],
+	"lanes": [
+		{"from":[6.78,15.2],"to":[6.78,7.4],"color":"#c8874b"},
+		{"from":[8.22,15.2],"to":[8.22,7.4],"color":"#c8874b"},
+		{"from":[3,6.25],"to":[12,6.25],"color":"#d7954f"}
 	],
 	"signs": [
 		{"text":"01  PREKLADISKO","at":[7.5,11.9],"color":"#ff987c","rot":0},

@@ -34,7 +34,9 @@ func _ready() -> void:
 	else:
 		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 		if OS.get_environment("ZK_CHECKPOINT") != "":
-			var path: String = load(start_level).instantiate().level_path
+			var checkpoint_scene := load(start_level).instantiate() as TutorialLevel
+			var path := checkpoint_scene.level_path
+			checkpoint_scene.free()
 			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
 			if OS.get_environment("ZK_PATH") != "":  # kontrolný bod za rozcestím: cesta podľa ZK_PATH (0 = krátka, 1 = stredná, 2 = dlhá)
 				var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -347,7 +349,11 @@ func _play(level: TutorialLevel) -> void:
 			continue
 		if level._boss != null and not tested_boss:
 			tested_boss = true
-			await _test_boss(level)
+			if level._boss is CargoSorter:
+				_check(level._cells == TutorialLevel.MAX_CELLS, "Kontrolný bod pri žeriave nenabil batériu")
+				await _shot("11_boss")
+			else:
+				await _test_boss(level)
 			continue
 		if tested_boss and not shot_arm and not level._boss.health.alive(&"right"):
 			shot_arm = true
@@ -355,7 +361,8 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("12_arm_lost")
 		if tested_boss and level._boss.health.dead() and not shot_death:
 			shot_death = true
-			_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
+			if not level._boss is CargoSorter:
+				_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
 			await _wait(0.8)
 			await _shot("13_boss_glitch")
 			await _wait(Boss.DEATH_GLITCH - 0.4)
@@ -458,7 +465,7 @@ func _play(level: TutorialLevel) -> void:
 				await _wait(0.2)
 			shot_heavy = true
 			await _shot("09_heavy")
-		if level.rig.left_arm.visible and not tested_ult:
+		if level.rig.left_arm.visible and not tested_ult and not level.target is ShieldPrompt:
 			tested_ult = true
 			await _wait(0.5)
 			await _shot("07_ult_ready")

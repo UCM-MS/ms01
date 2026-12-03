@@ -11,7 +11,7 @@
 	],
 	"enemies": {
 		"jednotka": {"height":1.75,"level":0,"kind":"−","tint":[0.68,0.37,1],"model":"res://assets/models/maintenance_robot/space_maintenance_robot.glb"},
-		"naklad": {"height":2.1,"level":0,"kind":"−","hits":3,"tint":[1,0.6,0.1],"speed":0.48,"drop":{"every":8,"time":9,"model":"res://assets/models/section_4/cargo_container.tscn"}},
+		"naklad": {"model":"res://assets/models/section_4/quad_shell/Enemy_QuadShell.gltf","height":2.1,"turn":180,"level":0,"kind":"−","hits":3,"tint":[1,0.6,0.1],"clearance":1.05,"speed":0.48,"drop":{"every":8,"time":9,"model":"res://assets/models/section_4/cargo_container.tscn"}},
 		"zasobovac": {"model":"res://assets/models/rover/rover.tscn","height":1.8,"level":0,"kind":"−","tint":[0.2,0.85,1],"speed":1}
 	},
 	"cell_size": 4,
@@ -49,13 +49,13 @@
 		"###############"
 	],
 	"props": [
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[3.4,7.5],"scale":0.9,"rot":0},
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[11.55,7.85],"scale":0.9,"rot":0},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[3.4,7.5],"scale":0.9,"rot":0,"solid":true},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[11.55,7.85],"scale":0.9,"rot":0,"solid":true},
 		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[3.4,7.5],"scale":0.9,"rot":0,"y":2.65},
-		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[5.2,2],"scale":0.75,"rot":90},
-		{"model":"res://assets/models/section_4/crate-2.glb","at":[9.65,13.2],"scale":0.6,"rot":12,"y":0.6},
-		{"model":"res://assets/models/section_4/crate-2.glb","at":[5.2,12.3],"scale":0.52,"rot":-8,"y":0.52},
-		{"model":"server_rack","at":[8.9,12.4],"scale":1.35,"rot":0},
+		{"model":"res://assets/models/section_4/cargo_container.tscn","at":[5.2,2],"scale":0.75,"rot":90,"solid":true},
+		{"model":"res://assets/models/section_4/crate-2.glb","at":[9.65,13.2],"scale":0.6,"rot":12,"y":0.6,"solid":true},
+		{"model":"res://assets/models/section_4/crate-2.glb","at":[5.2,12.3],"scale":0.52,"rot":-8,"y":0.52,"solid":true},
+		{"model":"server_rack","at":[8.9,12.4],"scale":1.35,"rot":0,"solid":true},
 		{"model":"res://assets/models/section_4/concrete_bollard.glb","at":[6.6,10.7],"scale":1,"rot":0},
 		{"model":"res://assets/models/section_4/concrete_bollard.glb","at":[8.4,10.7],"scale":1,"rot":0}
 	],
@@ -73,6 +73,7 @@
 		{
 			"path": [[7.5,9.3]],
 			"look": [7.5,6.1],
+			"checkpoint": true,
 			"say": "Triediareň · tri zásahy a náklad je v bezpečí.",
 			"waves": [
 				[{"type":"naklad","at":[7.5,6.1]}]
@@ -96,6 +97,12 @@
 				[{"type":"naklad","at":[8.3,1.5]},{"type":"jednotka","at":[6.3,1.6],"delay":4}]
 			]
 		}
+	],
+	"lanes": [
+		{"from":[6.95,15.4],"to":[6.95,10.3],"color":"#549bbb"},
+		{"from":[8.05,15.4],"to":[8.05,10.3],"color":"#549bbb"},
+		{"from":[4.5,5.48],"to":[10.4,5.48],"color":"#d0914a"},
+		{"from":[4.5,6.02],"to":[10.4,6.02],"color":"#d0914a"}
 	],
 	"signs": [
 		{"text":"01  PRÍJEM","at":[7.5,11.95],"color":"#86cbff","rot":0},
