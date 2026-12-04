@@ -74,7 +74,7 @@
     "workshop": "Vyber článok s potrebným množstvom energie.",
     "steps": [
       [
-        {"kind":"worked","title":"Rovnaký počet dielikov, iná veľkosť","prompt":"Oba články majú rovnakú dĺžku. Horný je rozdelený na tretiny a dolný na štvrtiny.","result":"Jedna tretina je dlhšia ako jedna štvrtina. Pri rovnakom celku viac dielikov znamená menšie dieliky.","show":"Prilož články k sebe","before":[[0,3],[0,4]],"after":[[1,3],[1,4]],"line":[12,4,3]}
+        {"kind":"worked","title":"Rovnaký počet dielikov, iná veľkosť","prompt":"Oba články majú rovnakú dĺžku. Horný je rozdelený na tretiny a dolný na štvrtiny.","result":"Jedna tretina je dlhšia ako jedna štvrtina. Pri rovnakom celku viac dielikov znamená menšie dieliky.","show":"Porovnaj prvé dieliky","before":[[0,3],[0,4]],"after":[[1,3],[1,4]]}
       ],
       [
         {"kind":"choice","prompt":"Ktorý článok je nabitý viac?","options":["Horný","Dolný","Rovnako"],"answer":1,"hint":"Štvrtiny sú rovnako veľké. Dolný článok má viac nabitých štvrtín.","bars":[[2,4],[3,4]]}
@@ -108,7 +108,7 @@
         {"kind":"build","prompt":"Použi šestiny a dosiahni presne polovicu.","answer":[1,2],"denominators":[6],"hint":"Nájdi miesto, kde nabitá časť a nenabitá časť majú rovnakú dĺžku.","bars":[[1,2]]}
       ],
       [
-        {"kind":"choice","prompt":"Prečo ukazujú tieto dva zápisy rovnaké nabitie?","options":["Oba používajú rovnako veľké dieliky.","Nabité dieliky sa dajú spočítať ako celé články.","Dieliky majú inú veľkosť, ale oba zápisy končia v tom istom bode."],"answer":2,"hint":"Sleduj koniec nabitej časti. Zmenil sa počet dielikov, dĺžka nabitia ostala rovnaká.","bars":[[1,3],[2,6]],"line":[6,2]},
+        {"kind":"choice","prompt":"Prečo ukazujú tieto dva zápisy rovnaké nabitie?","options":["Oba používajú rovnako veľké dieliky.","Nabité dieliky sa dajú spočítať ako celé články.","Dieliky majú inú veľkosť, ale oba zápisy končia v tom istom bode."],"answer":2,"hint":"Sleduj koniec nabitej časti. Zmenil sa počet dielikov, dĺžka nabitia ostala rovnaká.","bars":[[1,3],[2,6]],"line":[6,2],"equation":[[1,3],[2,6]]},
         {"kind":"choice","prompt":"Ktorý zápis má tú istú hodnotu ako tri štvrtiny?","options":[[6,8],[3,8],[4,8]],"answer":0,"hint":"Nájdi bod tri štvrtiny a spočítaj, koľko osmín k nemu vedie.","bars":[[3,4]]},
         {"kind":"choice","prompt":"Ktoré dva zápisy by skončili na rovnakom bode?","options":["1/2 a 1/4","1/2 a 3/6","1/2 a 4/6"],"answer":1,"hint":"Polovica je uprostred. Na čiare rozdelenej na šestiny sú po stred tri dieliky."}
       ]

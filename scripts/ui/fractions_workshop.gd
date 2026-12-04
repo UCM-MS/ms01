@@ -6,6 +6,7 @@ const CYAN := Color("#78e2d4")
 const GOLD := Color("#ffc989")
 const MUTED := Color("#a1b7c3")
 const BOLD: Font = preload("res://assets/ui/font_bold.tres")
+const REGULAR: Font = preload("res://assets/fonts/NotoSans.ttf")
 const STAGES := ["Ukážka", "Spoločný tréning", "Samostatná úloha 1", "Samostatná úloha 2"]
 
 var _episodes: Array
@@ -27,6 +28,7 @@ var _stage: Label
 var _title: Label
 var _prompt: Label
 var _feedback: Label
+var _lesson_scroll: ScrollContainer
 var _notation: FractionStrip
 var _display: PanelContainer
 var _board: Workbench
@@ -103,6 +105,7 @@ func _show_task() -> void:
 	_title.text = _task.get("title", episode["name"])
 	_prompt.text = _task["prompt"]
 	_feedback.text = ""
+	_lesson_scroll.scroll_vertical = 0
 	_display.show()
 	_prep.hide()
 	_back.visible = _review
@@ -120,6 +123,7 @@ func _show_overview(message: String) -> void:
 	_title.text = "Dielňa zlomkov"
 	_prompt.text = message + " K jednotlivým témam sa môžeš vrátiť."
 	_feedback.text = ""
+	_lesson_scroll.scroll_vertical = 0
 	_display.hide()
 	_notation.items = []
 	_choices.hide()
@@ -141,14 +145,18 @@ func _show_sidebar() -> void:
 	for index in _episodes.size():
 		var episode: Dictionary = _episodes[index]
 		var done: bool = episode["id"] in Campaign.learning_done
+		var current := not _overview and index == _episode
 		var caption: String = episode["name"]
 		if done:
 			caption += "  ✓"
-		elif not _overview and index == _episode:
+		elif current:
 			caption += "  ›"
 		var button := _button(caption)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.disabled = (not _overview and index == _episode) or (not done and index != _first_unfinished())
+		button.disabled = current or (not done and index != _first_unfinished())
+		if current:
+			button.add_theme_color_override("font_disabled_color", CYAN)
+			button.add_theme_stylebox_override("disabled", _style(Color("#23534f"), CYAN, 9))
 		button.pressed.connect(_open_episode.bind(index))
 		_side.add_child(button)
 
@@ -181,13 +189,17 @@ func _reset_controls() -> void:
 		var group := ButtonGroup.new()
 		for index in options.size():
 			var value: Variant = options[index]
-			var caption := _option_text(value, kind)
+			var caption := "Rez %d" % (index + 1) if kind == "partition" else _option_text(value)
 			var button := _button(caption)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.add_theme_color_override("font_disabled_color", Color("#c0cfd6"))
 			button.toggle_mode = true
 			button.button_group = group
 			button.pressed.connect(_select.bind(index))
 			_choices.add_child(button)
+			if kind == "partition":
+				_add_cut_preview(button, value)
 			_choice_buttons.append(button)
 		_choice_buttons[0].grab_focus()
 	elif _tools.visible:
@@ -206,6 +218,10 @@ func _reset_controls() -> void:
 		_tools.add_child(_subtract)
 		_tools.add_child(_add)
 		_section_choice = _label("", 19, MUTED)
+		_section_choice.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_section_choice.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_section_choice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_section_choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tools.add_child(_section_choice)
 		_add.grab_focus()
 	else:
@@ -218,15 +234,32 @@ func _set_unit(index: int, units: Array) -> void:
 	_draw_task()
 
 
-func _option_text(value: Variant, kind: String) -> String:
-	if kind == "partition":
-		var lengths: PackedStringArray = []
-		for weight: Variant in value:
-			lengths.append("▬".repeat(int(weight)))
-		return "    │    ".join(lengths)
+func _option_text(value: Variant) -> String:
 	if value is Array:
 		return "%d/%d" % [int(value[0]), int(value[1])]
 	return value
+
+
+func _add_cut_preview(button: Button, parts: Array) -> void:
+	var preview := HBoxContainer.new()
+	preview.anchor_left = 0.25
+	preview.anchor_right = 1.0
+	preview.anchor_top = 0.5
+	preview.anchor_bottom = 0.5
+	preview.offset_left = 12.0
+	preview.offset_right = -20.0
+	preview.offset_top = -8.0
+	preview.offset_bottom = 8.0
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.add_theme_constant_override("separation", 3)
+	button.add_child(preview)
+	for part: Variant in parts:
+		var segment := Panel.new()
+		segment.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		segment.size_flags_stretch_ratio = float(part)
+		segment.add_theme_stylebox_override("panel", _style(Color("#314a56"), Color("#91b8be"), 0))
+		preview.add_child(segment)
 
 
 func _select(index: int) -> void:
@@ -271,8 +304,6 @@ func _draw_task() -> void:
 			overlay = _task["partition"]
 		if _revealed and _task.has("notation"):
 			items = [_fraction_item(_task["notation"])]
-		if _revealed and _task.has("equation"):
-			items = [_fraction_item(_task["equation"][0]), "=", _fraction_item(_task["equation"][1])]
 	elif kind == "partition":
 		var cuts: Array = [1] if _selected < 0 else _task["options"][_selected]
 		strips = [{"cuts": cuts, "filled": 0}]
@@ -285,11 +316,14 @@ func _draw_task() -> void:
 	elif kind == "line":
 		axis = [int(_task["answer"][1]), _selected]
 		items = [_fraction_item(_task["answer"])]
+	if _task.has("equation") and (kind != "worked" or _revealed):
+		items = [_fraction_item(_task["equation"][0]), "=", _fraction_item(_task["equation"][1])]
 	_board.show_model(strips, axis, overlay, kind == "line" and not _finished and not _retry)
 	_notation.items = items
+	_notation.visible = not items.is_empty() or (kind == "worked" and (_task.has("notation") or _task.has("equation")))
 	if is_instance_valid(_section_choice) and not _finished and not _retry:
 		var amount := maxi(_selected, 0) if kind == "line" else _numerator
-		_section_choice.text = "%d %s" % [amount, "krokov" if kind == "line" else "pridaných"]
+		_section_choice.text = ("Kroky od nuly  ·  %d" if kind == "line" else "Pridané dieliky  ·  %d") % amount
 		_subtract.disabled = amount == 0
 		var maximum := int(_task["answer"][1]) if kind == "line" else _denominator
 		_add.disabled = amount == maximum
@@ -350,6 +384,9 @@ func _accept(message: String) -> void:
 
 
 func _freeze(caption: String) -> void:
+	if _selected in range(_choice_buttons.size()):
+		var edge := GOLD if _retry else CYAN
+		_choice_buttons[_selected].add_theme_stylebox_override("disabled", _style(Color("#263d45"), edge, 9))
 	for button in _choice_buttons:
 		button.disabled = true
 	for control in _tools.get_children():
@@ -360,6 +397,7 @@ func _freeze(caption: String) -> void:
 	_next.show()
 	_next.grab_focus()
 	_draw_task()
+	_lesson_scroll.ensure_control_visible.call_deferred(_feedback)
 
 
 func _advance() -> void:
@@ -413,9 +451,18 @@ func _build_ui() -> void:
 	var content := _panel(Color("#172631"), Color("#354754"))
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(content)
+	var content_column := VBoxContainer.new()
+	content_column.add_theme_constant_override("separation", 12)
+	content.add_child(content_column)
+	_lesson_scroll = ScrollContainer.new()
+	_lesson_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_lesson_scroll.follow_focus = true
+	_lesson_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_column.add_child(_lesson_scroll)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
-	content.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lesson_scroll.add_child(column)
 	_stage = _label("", 17, CYAN, true)
 	_title = _label("", 36, Color("#f3f5ef"), true)
 	_prompt = _label("", 21, Color("#e0ebed"))
@@ -446,7 +493,7 @@ func _build_ui() -> void:
 	column.add_child(_feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 12)
-	column.add_child(foot)
+	content_column.add_child(foot)
 	_confirm = _button("Overiť", true)
 	_confirm.pressed.connect(_verify)
 	foot.add_child(_confirm)
@@ -467,8 +514,9 @@ func _label(caption: String, font_size: int, color: Color, bold := false) -> Lab
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	if bold:
-		label.add_theme_font_override("font", BOLD)
+	label.add_theme_constant_override("outline_size", 0)
+	label.add_theme_constant_override("line_spacing", 4)
+	label.add_theme_font_override("font", BOLD if bold else REGULAR)
 	return label
 
 
@@ -499,6 +547,7 @@ func _button(caption: String, primary := false) -> Button:
 	button.add_theme_stylebox_override("normal", _style(Color("#23534f") if primary else Color("#1b303c"), Color("#4b6d74"), 7))
 	button.add_theme_stylebox_override("hover", _style(Color("#2b4854"), CYAN, 7))
 	button.add_theme_stylebox_override("pressed", _style(Color("#326c62"), CYAN, 7))
+	button.add_theme_stylebox_override("hover_pressed", _style(Color("#326c62"), CYAN, 7))
 	button.add_theme_stylebox_override("disabled", _style(Color("#15232d"), Color("#3d5059"), 7))
 	var focus := _style(Color.TRANSPARENT, GOLD, 7)
 	focus.set_border_width_all(2)

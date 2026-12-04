@@ -17,9 +17,9 @@
 	},
 	{
 		"title": "Čitateľ a menovateľ",
-		"text": "Dolné číslo je menovateľ: na koľko dielikov je celok rozdelený. Horné číslo je čitateľ: koľko dielikov máme.",
+		"text": "Menovateľ 4 je dole. Celok je rozdelený na štyri rovnaké dieliky. Čitateľ 3 je hore. Tri z týchto dielikov sú nabité.",
 		"bars": [[4, 3]],
-		"items": ["čitateľ →", [3, 4, "cyan"], "← menovateľ"]
+		"items": [[3, 4, "cyan"]]
 	},
 	{
 		"title": "Skús to",
