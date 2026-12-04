@@ -1,10 +1,9 @@
 # Fraktality
 
-Edukačná strieľačka so zlomkami z pohľadu prvej osoby, v štýle Doom 64 s pixelovým obrazom
-a neónovým svetlom. Kolonizačnú loď riadi umelá inteligencia OPTIMUM, ktorá preprogramovala
-opravárske roboty. Hráč je jednotka R-7, ktorá počíta ako človek: nad každým poškodeným
-robotom visí príklad so zlomkami a správna odpoveď je výstrel. Výsledky postupne aktivujú
-vírus, ktorý OPTIMUM vypne. Príbeh je v [PRIBEH.md](PRIBEH.md).
+Hra učí základy zlomkov pri opravách systémov kolonizačnej lode. Hráč v úlohe jednotky R-7
+rozdeľuje články, skladá nabitie a nastavuje meradlá. V kampani môže zlomky precvičovať
+v súbojoch s robotmi, ktorých preprogramovala umelá inteligencia OPTIMUM.
+Príbeh je v [PRIBEH.md](PRIBEH.md).
 
 Tím MS01: Martin Záhorák (Scrum Master, herný dizajn), Tobias Lehen (programovanie),
 Simona Hamárová (grafika), Jakub Kerúľ (herný dizajn, hudba).
@@ -17,16 +16,14 @@ Simona Hamárová (grafika), Jakub Kerúľ (herný dizajn, hudba).
 
 ## Ako hra učí
 
-Každá téma má rovnaký cyklus, takže hráč sa s pojmom stretne, precvičí si ho a hra overí,
-či ho pochopil:
+**Uč sa zlomky** v hlavnom menu otvorí dielňu. Päť tém vedie od rovnakých dielikov cez
+skladanie zlomkov a číselnú os po porovnávanie a rovnakú hodnotu. Každá téma má ukážku,
+spoločný tréning a dve samostatné úlohy. Pri chybe dielňa poradí a v samostatnej úlohe ponúkne
+nový príklad. Dielňa nemá časový limit a pri návrate pokračuje od poslednej úlohy.
 
-1. **Lekcia** v základni: krátke strany s článkami batérie namiesto koláčov. Pri krátení
-   hráč sám zlučuje dieliky, pri rozširovaní ich rozrezáva a pri porovnávaní vidí, ktorý
-   článok je nabitý ďalej. Kontrolné otázky nič nestoja, pri chybe hra poradí.
-2. **Prax** (nekonečné príklady, po piatich správnych ťažšie) a **arkáda** (preleť bránou
-   so správnou odpoveďou). Odomknú sa po lekcii.
-3. **Misie** kampane: opakovanie, level a boss. Hráč ide ďalej, až keď porazí všetkých
-   nepriateľov na zastávke.
+V základni má každá téma jeden terminál s **lekciou**, **praxou** a **arkádou**.
+Prax a arkáda sa odomknú po lekcii. Kampaň sa začína po dielni a lekcii o krátení.
+Misie sa ďalej otvárajú podľa výhier a lekcií príslušnej sekcie.
 
 Pri zlej odpovedi hra ukáže zadanie aj celý postup (napríklad „3 a 15 sa dajú obe vydeliť
 číslom 3 …“) a nepriateľ dostane nový príklad, aby sa výsledok nedal len opísať. Neskrátený
@@ -35,10 +32,10 @@ ukáže riadok **Zopakuj si** s poslednými chybami a správnym výsledkom.
 
 ## Čo je v hre
 
-- **Úvod** s rozseknutým logom, **hlavné menu** (Základňa, Kampaň, Fraktálové laboratórium,
-  Nastavenia, Koniec) a animovaný **príbeh** pred prvou lekciou.
-- **Základňa**, po ktorej sa chodí voľne. V každom výklenku je jedna téma (lekcia, prax,
-  arkáda), z výťahu sa spúšťajú misie. Pri prvom vstupe sa ukáže návod.
+- **Hlavné menu** s priamym vstupom do dielne, základne a kampane. Animovaný príbeh sa otvára
+  z ponuky kampane.
+- **Základňa R-7** s vyhliadkovou stenou na planétu a hmlovinu, dielňou napravo, tréningovými
+  terminálmi naľavo a výťahom ku kampani pri vstupe. Návod je v ponuke počas pauzy.
 - **Kampaň**: 4 sekcie po 3 misiách.
 
 | Sekcia | Opakovanie | Level | Boss |
@@ -79,6 +76,7 @@ S **asistenciou** sa nepíše: odpoveď sa vyberá na kolese šípkami a Enterom
 | Kde | Ovládanie |
 | --- | --- |
 | Základňa | WASD alebo šípky = chôdza, myš = rozhliadanie, E = terminál, Esc = menu |
+| Dielňa | klik alebo Tab / šípky a Enter = výber a potvrdenie, Esc = späť |
 | Lekcia | 1–4 alebo šípky a Enter = voľba, Enter = ďalej, Esc = preskočiť |
 | Prax | Enter = potvrdiť, Esc = späť do základne |
 | Arkáda | medzerník, šípka hore alebo klik = vzlet, Esc = späť |
@@ -135,7 +133,7 @@ Matematika (bez okna):
 godot --headless --path . --script res://tests/test_math.gd
 ```
 
-Prechod hrou ako hráč: menu, príbeh, prológ, základňa, lekcia a tutoriál až po výsledky.
+Prechod hrou ako hráč: menu, dielňa, príbeh, základňa, tréningové terminály a prvá misia až po výsledky.
 Potrebuje okno; premenná `ZK_SHOT_DIR` uloží screenshoty, `ZK_LEVEL`, `ZK_LOSE`,
 `ZK_ASSIST` a ďalšie sú opísané na začiatku `tests/smoke_test.gd`.
 
@@ -149,6 +147,24 @@ voľbami:
 ```bash
 godot --path . res://tests/lesson_demo_test.tscn
 ```
+
+### Pilot dielne s deťmi
+
+Pri 6–8 začiatočníkoch vo veku 10–12 rokov sleduj, či nájdu dielňu a zvládnu prvú opravu
+bez vysvetlenia ovládania. Pred hrou, hneď po hre a približne o týždeň daj každému jednu
+z nasledujúcich sád. Priprav prázdne pásiky a osi s označenými koncami 0 a 1.
+Nech dieťa pri posledných dvoch úlohách ukáže alebo vlastnými slovami vysvetlí postup.
+
+| Úloha | Pred hrou | Po hre | O týždeň |
+| --- | --- | --- | --- |
+| Rozdeľ pásik spravodlivo | 3 diely | 4 diely | 2 diely |
+| Postav zlomok z rovnakých dielov | 4/5 | 5/7 | 3/7 |
+| Umiestni zlomok na os | 2/7 | 5/6 | 5/8 |
+| Porovnaj rovnaké celky | 2/7 a 2/5 | 1/4 a 1/6 | 3/6 a 3/7 |
+| Ukáž rovnakú hodnotu | 1/5 a 2/10 | 3/5 a 6/10 | 2/5 a 4/10 |
+
+Pri každej úlohe zaznač správne samostatné riešenie, nesprávne riešenie alebo prázdnu odpoveď.
+Chybu v ovládaní zaznač samostatne. Opakovaná ťažkosť je podnet na úpravu lekcie.
 
 ## Čo ešte nie je hotové
 
