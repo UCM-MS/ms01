@@ -1,0 +1,117 @@
+[
+  {
+    "id": "equal_parts",
+    "name": "Rovnaké dieliky",
+    "workshop": "Rozdeľ energiu medzi opravárske jednotky.",
+    "steps": [
+      [
+        {"kind":"worked","title":"Rozdeľ jeden celok","prompt":"Dve opravárske jednotky potrebujú rovnako veľa energie. Ako sa rozdelí jeden článok?","result":"Dieliky majú rovnakú dĺžku. Každý je jedna polovica celého článku.","show":"Rozdeľ na polovice","partition":[1,1],"notation":[1,2],"before":[[1,1]],"after":[[1,2]],"overlay":true}
+      ],
+      [
+        {"kind":"partition","prompt":"Tri jednotky potrebujú rovnaký diel. Vyber rez a skontroluj ho.","options":[[1,2,1],[1,1,1],[2,1,1]],"answer":1,"hint":"Porovnaj dĺžky dielikov po priložení k sebe. Všetky tri musia byť rovnaké."}
+      ],
+      [
+        {"kind":"partition","prompt":"Rozdeľ nový článok spravodlivo pre štyri jednotky.","options":[[1,1,2,2],[2,1,1,1],[1,1,1,1]],"answer":2,"hint":"Počet dielikov už sedí. Skontroluj, či všetky končia na rovnakej čiare."},
+        {"kind":"partition","prompt":"Priprav dva rovnaké diely pre dva nabíjacie stojany.","options":[[3,2],[1,1],[1,3]],"answer":1,"hint":"Porovnaj oba diely od spoločného začiatku."},
+        {"kind":"partition","prompt":"Priprav tri rovnaké diely pre tri stanice.","options":[[2,1,2],[1,1,1],[3,2,1]],"answer":1,"hint":"Každý diel musí mať tú istú dĺžku."}
+      ],
+      [
+        {"kind":"choice","prompt":"Ktorý výrok o tomto kruhovom článku platí?","options":["Nabitá je jedna polovica.","Nabitý diel je menší ako polovica.","Obidva diely sú rovnaké."],"answer":1,"hint":"Na polovicu by museli byť obidva diely rovnako veľké.","bars":[{"cuts":[1,3],"filled":1,"shape":"disc"}]},
+        {"kind":"choice","prompt":"Dve jednotky dostali tieto diely. Kedy je delenie spravodlivé?","options":["Keď sú diely rovnako veľké.","Keď je jeden diel dlhší.","Keď má celok dve časti ľubovoľnej veľkosti."],"answer":0,"hint":"Porovnaj veľkosť dielikov. Každý má dostať rovnako veľa.","bars":[[1,2]]},
+        {"kind":"choice","prompt":"Článok má tri diely. Čo overíš, kým ich nazveš tretinami?","options":["Či sú všetky tri nabité.","Či je prvý diel najdlhší.","Či sú všetky tri rovnako veľké."],"answer":2,"hint":"Tretiny vzniknú, keď jeden celok rozdelíme na tri rovnako veľké diely.","bars":[{"cuts":[1,2,1],"filled":1}]}
+      ]
+    ]
+  },
+  {
+    "id": "unit_fractions",
+    "name": "Postav zlomok",
+    "workshop": "Poskladaj energiu zo zhodných dielikov.",
+    "steps": [
+      [
+        {"kind":"worked","title":"Tri kópie jednej štvrtiny","prompt":"Celok je rozdelený na štyri rovnaké dieliky. Jeden dielik je jedna štvrtina.","result":"Tri štvrtiny sú tri kópie jednej štvrtiny. Menovateľ 4 určuje veľkosť dielika. Čitateľ 3 hovorí, koľko dielikov použiješ.","show":"Pridaj ďalšiu štvrtinu","before":[[1,4]],"after":[[3,4]],"notation":[3,4],"sequence":[2,3]}
+      ],
+      [
+        {"kind":"build","prompt":"Zo štvrtín zlož celý článok.","answer":[4,4],"denominators":[4],"hint":"Celok vznikne zo štyroch rovnakých štvrtín.","show_target":true}
+      ],
+      [
+        {"kind":"build","prompt":"Priprav dve tretiny energie.","answer":[2,3],"denominators":[3],"hint":"Dielik je tretina. Pridaj dve tretiny.","show_target":true},
+        {"kind":"build","prompt":"Priprav tri pätiny energie.","answer":[3,5],"denominators":[5],"hint":"Menovateľ určuje veľkosť dielikov. Čitateľ určuje, koľko ich pridáš.","show_target":true},
+        {"kind":"build","prompt":"Priprav tri šestiny energie.","answer":[3,6],"denominators":[6],"hint":"Z celku rozdeleného na šestiny použi tri.","show_target":true}
+      ],
+      [
+        {"kind":"choice","prompt":"Ktorý zápis patrí k nabitej časti?","options":[[2,5],[5,2],[3,5]],"answer":0,"hint":"V celku je päť rovnakých dielov. Nabité sú dva.","bars":[[2,5]]},
+        {"kind":"choice","prompt":"Zapíš nabitú časť kruhového článku.","options":[[4,3],[3,4],[1,4]],"answer":1,"hint":"Menovateľ je počet všetkých rovnakých častí. Čitateľ je počet nabitých.","bars":[[3,4,1,"disc"]]},
+        {"kind":"choice","prompt":"Ktorý zápis pomenúva nabité diely?","options":[[6,4],[2,6],[4,6]],"answer":2,"hint":"Pozri sa najprv na všetky diely a potom iba na šrafované.","bars":[[4,6]]}
+      ]
+    ]
+  },
+  {
+    "id": "number_line",
+    "name": "Zlomok na čiare",
+    "workshop": "Nastav meradlo nabitia od 0 do 1.",
+    "steps": [
+      [
+        {"kind":"worked","title":"Tri kroky od nuly","prompt":"Polož rozdelený článok nad číselnú os. Nula je začiatok a jednotka je celý článok.","result":"Tri kroky po jednej štvrtine končia v bode tri štvrtiny. Počítaj medzery medzi značkami.","show":"Posuň meradlo o štvrtinu","before":[[3,4]],"after":[[3,4]],"line":[4,3],"sequence":[1,2,3],"notation":[3,4]}
+      ],
+      [
+        {"kind":"line","prompt":"Nastav meradlo na jednu tretinu.","answer":[1,3],"hint":"Začni pri 0. Urob jeden krok dlhý jednu tretinu."}
+      ],
+      [
+        {"kind":"line","prompt":"Označ dve pätiny na čiare.","answer":[2,5],"hint":"Od nuly prejdi cez dve medzery. Každá z nich je jedna pätina."},
+        {"kind":"line","prompt":"Označ štyri šestiny na čiare.","answer":[4,6],"hint":"Počítaj štyri medzery od nuly."},
+        {"kind":"line","prompt":"Označ tri osminy na čiare.","answer":[3,8],"hint":"Rozdelenie určuje veľkosť kroku. Od nuly prejdi cez tri také kroky."}
+      ],
+      [
+        {"kind":"choice","prompt":"Ktorý zlomok označuje bod?","options":[[1,4],[2,4],[3,4]],"answer":2,"hint":"Z bodu 0 vedú k značke tri rovnaké kroky.","line":[4,3]},
+        {"kind":"choice","prompt":"Čo ukazuje meradlo?","options":[[2,3],[1,3],[3,3]],"answer":0,"hint":"Od nuly k bodu sú dve z troch rovnakých medzier.","line":[3,2]},
+        {"kind":"choice","prompt":"Pri ktorom zlomku stojí bod?","options":[[1,5],[3,5],[4,5]],"answer":1,"hint":"Počítaj úseky od nuly až k označenému bodu.","line":[5,3]}
+      ]
+    ]
+  },
+  {
+    "id": "comparison",
+    "name": "Porovnaj veľkosti",
+    "workshop": "Vyber článok s potrebným množstvom energie.",
+    "steps": [
+      [
+        {"kind":"worked","title":"Rovnaký počet dielikov, iná veľkosť","prompt":"Oba články majú rovnakú dĺžku. Horný je rozdelený na tretiny a dolný na štvrtiny.","result":"Jedna tretina je dlhšia ako jedna štvrtina. Pri rovnakom celku viac dielikov znamená menšie dieliky.","show":"Prilož články k sebe","before":[[0,3],[0,4]],"after":[[1,3],[1,4]],"line":[12,4,3]}
+      ],
+      [
+        {"kind":"choice","prompt":"Ktorý článok je nabitý viac?","options":["Horný","Dolný","Rovnako"],"answer":1,"hint":"Štvrtiny sú rovnako veľké. Dolný článok má viac nabitých štvrtín.","bars":[[2,4],[3,4]]}
+      ],
+      [
+        {"kind":"build","prompt":"Zostav väčší zlomok z možností 3/5 a 3/8. Najprv vyber veľkosť dielika.","answer":[3,5],"denominators":[8,5],"hint":"Oba zlomky používajú tri dieliky. Pätiny sú väčšie ako osminy.","bars":[[3,5],[3,8]]},
+        {"kind":"build","prompt":"Zostav väčší zlomok z možností 2/6 a 5/6.","answer":[5,6],"denominators":[6],"hint":"Väčšia je tá istá jednotka použitá viackrát. Pridaj päť šestín.","bars":[[2,6],[5,6]]},
+        {"kind":"build","prompt":"Zostav väčší zlomok z možností 2/5 a 2/3.","answer":[2,3],"denominators":[5,3],"hint":"Pri rovnakom celku je každá tretina dlhšia ako každá pätina.","bars":[[2,5],[2,3]]}
+      ],
+      [
+        {"kind":"choice","prompt":"Horný článok je dlhší. Ako sa porovnávajú nabité časti?","options":["Horný má viac ako polovicu.","Oba majú polovicu svojho celku. Horný nabitý diel je dlhší.","Oba nabité diely sú rovnako dlhé."],"answer":1,"hint":"Každý článok má jeden z dvoch rovnakých dielov. Polovica dlhšieho článku je dlhšia.","bars":[[1,2],[1,2,0.65]]},
+        {"kind":"choice","prompt":"Prečo je tretina dlhšia ako štvrtina na týchto článkoch?","options":["Celky sú rovnako dlhé a delením na tri vzniknú väčšie diely.","Tri diely sú vždy dlhšie ako štyri celky.","Čitateľ je pri tretine väčší."],"answer":0,"hint":"Celky sú rovnaké. Zo štyroch dielov je každý menší ako jeden z troch.","bars":[[1,3],[1,4]]},
+        {"kind":"choice","prompt":"Oba články majú nabitú tretinu. Ktorý nabitý diel je fyzicky dlhší?","options":["Horný","Oba sú rovnako dlhé.","Dolný"],"answer":2,"hint":"Dolný celok je dlhší. Jedna tretina z neho je dlhšia, hoci zápis je rovnaký.","bars":[[1,3,0.65],[1,3]]}
+      ]
+    ]
+  },
+  {
+    "id": "equivalence",
+    "name": "Rovnaká hodnota",
+    "workshop": "Vymeň konektor a zachovaj množstvo energie.",
+    "steps": [
+      [
+        {"kind":"worked","title":"Jeden bod, dva zápisy","prompt":"Polovica článku je nabitá. Rozdeľ každú polovicu na dva menšie dieliky.","result":"Svietia dve štvrtiny. Nabitie dočiahne na ten istý bod ako jedna polovica.","show":"Rozdeľ polovice na štvrtiny","before":[[1,2]],"after":[[1,2],[2,4]],"line":[4,2],"equation":[[1,2],[2,4]]}
+      ],
+      [
+        {"kind":"build","prompt":"Priprav rovnaké nabitie ako jedna polovica, ale zo štvrtín.","answer":[1,2],"denominators":[4],"hint":"Polož štvrťové diely pod polovicu. Pridávaj ich, kým konce nebudú zarovno.","bars":[[1,2]]}
+      ],
+      [
+        {"kind":"build","prompt":"Priprav rovnaké množstvo ako dve tretiny. Použi šestiny.","answer":[2,3],"denominators":[6],"hint":"Každú tretinu nahradia dve šestiny. Nabitie musí končiť v rovnakom bode.","bars":[[2,3]]},
+        {"kind":"build","prompt":"Zostav rovnaké nabitie ako tri štvrtiny z osminových dielikov.","answer":[3,4],"denominators":[8],"hint":"Každú štvrtinu nahradia dve osminy.","bars":[[3,4]]},
+        {"kind":"build","prompt":"Použi šestiny a dosiahni presne polovicu.","answer":[1,2],"denominators":[6],"hint":"Nájdi miesto, kde nabitá časť a nenabitá časť majú rovnakú dĺžku.","bars":[[1,2]]}
+      ],
+      [
+        {"kind":"choice","prompt":"Prečo ukazujú tieto dva zápisy rovnaké nabitie?","options":["Oba používajú rovnako veľké dieliky.","Nabité dieliky sa dajú spočítať ako celé články.","Dieliky majú inú veľkosť, ale oba zápisy končia v tom istom bode."],"answer":2,"hint":"Sleduj koniec nabitej časti. Zmenil sa počet dielikov, dĺžka nabitia ostala rovnaká.","bars":[[1,3],[2,6]],"line":[6,2]},
+        {"kind":"choice","prompt":"Ktorý zápis má tú istú hodnotu ako tri štvrtiny?","options":[[6,8],[3,8],[4,8]],"answer":0,"hint":"Nájdi bod tri štvrtiny a spočítaj, koľko osmín k nemu vedie.","bars":[[3,4]]},
+        {"kind":"choice","prompt":"Ktoré dva zápisy by skončili na rovnakom bode?","options":["1/2 a 1/4","1/2 a 3/6","1/2 a 4/6"],"answer":1,"hint":"Polovica je uprostred. Na čiare rozdelenej na šestiny sú po stred tri dieliky."}
+      ]
+    ]
+  }
+]

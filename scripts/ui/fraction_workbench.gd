@@ -1,0 +1,151 @@
+extends Control
+## Pruhy a os zdieľajú mierku. Hodnoty ostávajú celočíselnými počtami dielikov.
+
+signal point_selected(interval: int)
+
+const INK := Color("#e8f3f5")
+const QUIET := Color("#869eac")
+const TEAL := Color("#78e2d4")
+const GOLD := Color("#ffc989")
+const EMPTY := Color("#233843")
+const EDGE := Color("#49616d")
+const FONT: Font = preload("res://assets/ui/font_bold.tres")
+
+var bars: Array = []
+var line: Array = []
+var overlay: Array = []
+var interactive := false
+
+
+func show_model(strips: Array, axis: Array, pieces: Array, can_place: bool) -> void:
+	bars = strips
+	line = axis
+	overlay = pieces
+	interactive = can_place
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND if interactive else CURSOR_ARROW
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not interactive or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var click := event as InputEventMouseButton
+	var x := (click.position.x - _start()) / _width()
+	point_selected.emit(clampi(roundi(x * int(line[0])), 0, int(line[0])))
+	accept_event()
+
+
+func _draw() -> void:
+	var y := 27.0
+	for index in bars.size():
+		var model: Variant = bars[index]
+		var sizes: Array = []
+		var filled: int
+		var breadth := 1.0
+		var disc := false
+		if model is Dictionary:
+			sizes = model["cuts"]
+			filled = int(model["filled"])
+			disc = model.get("shape", "") == "disc"
+		else:
+			sizes.resize(int(model[1]))
+			sizes.fill(1)
+			filled = int(model[0])
+			breadth = float(model[2]) if model.size() > 2 else 1.0
+			disc = model.size() > 3 and model[3] == "disc"
+		var color := TEAL if index == 0 else GOLD
+		if disc:
+			_draw_disc(sizes, filled, color)
+		else:
+			_draw_bar(sizes, filled, y, breadth, color)
+		y += 64.0
+	if not overlay.is_empty():
+		_draw_overlay(y)
+	if not line.is_empty():
+		_draw_axis(maxf(y + 4.0, size.y * 0.41))
+
+
+func _start() -> float:
+	return 32.0
+
+
+func _width() -> float:
+	return size.x - 64.0
+
+
+func _sum(parts: Array) -> float:
+	var total := 0.0
+	for part: Variant in parts:
+		total += float(part)
+	return total
+
+
+func _draw_bar(parts: Array, filled: int, y: float, breadth: float, color: Color) -> void:
+	var x := _start()
+	var unit := _width() * breadth / _sum(parts)
+	for index in parts.size():
+		var width := float(parts[index]) * unit
+		var rect := Rect2(x + 2.0, y, width - 4.0, 40.0)
+		draw_rect(rect, color.darkened(0.52) if index < filled else EMPTY)
+		draw_rect(rect, color if index < filled else EDGE, false, 1.5)
+		if index < filled:
+			for stripe in range(7, int(rect.size.x) - 3, 10):
+				var left := rect.position + Vector2(stripe, 31)
+				draw_line(left, left + Vector2(4, -22), Color(color, 0.48), 1.5, true)
+		x += width
+
+
+func _draw_disc(parts: Array, filled: int, color: Color) -> void:
+	var center := Vector2(size.x * 0.5, size.y * 0.49)
+	var radius := minf(91.0, size.y * 0.42)
+	var angle := -PI / 2.0
+	var unit := TAU / _sum(parts)
+	for index in parts.size():
+		var finish := angle + float(parts[index]) * unit
+		var points := PackedVector2Array([center])
+		for i in range(49):
+			var direction := Vector2.from_angle(lerpf(angle, finish, i / 48.0))
+			points.append(center + direction * radius)
+		draw_colored_polygon(points, color.darkened(0.52) if index < filled else EMPTY)
+		points.append(center)
+		draw_polyline(points, color if index < filled else EDGE, 2.0, true)
+		if index < filled:
+			var middle := (angle + finish) * 0.5
+			for offset in [-0.12, 0.0, 0.12]:
+				var direction := Vector2.from_angle(middle + offset)
+				draw_line(center + direction * radius * 0.35, center + direction * radius * 0.82, color, 2.0, true)
+		angle = finish
+
+
+func _draw_overlay(y: float) -> void:
+	var unit := _width() / _sum(overlay)
+	var edge := _start() + float(overlay[0]) * unit
+	draw_dashed_line(Vector2(edge, y - 6), Vector2(edge, y + overlay.size() * 24), QUIET, 1.0, 4.0)
+	for i in overlay.size():
+		var rect := Rect2(_start(), y + i * 24, float(overlay[i]) * unit, 16.0)
+		draw_rect(rect, EMPTY)
+		draw_rect(rect, TEAL if i % 2 == 0 else GOLD, false, 2.0)
+
+
+func _draw_axis(y: float) -> void:
+	var divisions := int(line[0])
+	var step := _width() / divisions
+	var from := Vector2(_start(), y)
+	draw_line(from, from + Vector2(_width(), 0), INK, 2.0, true)
+	for tick in range(divisions + 1):
+		var at := from + Vector2(step * tick, 0.0)
+		draw_line(at - Vector2(0, 9), at + Vector2(0, 9), INK, 2.0, true)
+	draw_string(FONT, from + Vector2(-4, 34), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	draw_string(FONT, from + Vector2(_width() - 7, 34), "1", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	for index in range(1, line.size()):
+		var point := int(line[index])
+		if point < 0:
+			continue
+		var color := TEAL if index == 1 else GOLD
+		var offset := -5.0 if index == 1 else 6.0
+		var at := from + Vector2(step * point, offset)
+		for jump in point:
+			var middle := from + Vector2(step * (jump + 0.5), 3 * offset)
+			draw_arc(middle, minf(step * 0.46, 37.0), PI, TAU, 15, color, 1.6, true)
+		draw_line(from + Vector2(0, offset), at, color, 2.5, true)
+		draw_circle(at, 6.0, color, true, -1.0, true)
