@@ -7,20 +7,18 @@
 
 [sub_resource type="ShaderMaterial" id="pixel_material"]
 shader = ExtResource("2_pixel")
-shader_parameter/color_levels = 18.0
-shader_parameter/dither_amount = 0.55
+shader_parameter/color_levels = 26.0
+shader_parameter/dither_amount = 0.28
 shader_parameter/glitch = 0.0
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
 background_color = Color(0.0, 0.0, 0.01, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 1.12
+ambient_light_color = Color(0.97, 0.94, 0.91, 1)
+ambient_light_energy = 1.21
 tonemap_mode = 0
-fog_enabled = true
-fog_light_color = Color(0.02, 0.01, 0.04, 1)
-fog_density = 0.024
+fog_enabled = false
 
 [node name="Homebase" type="Node"]
 script = ExtResource("1_level")

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Fraktality"
-config/description="Robot prepočítava rozpadnuté jadro stanice. Edukačná strieľačka so zlomkami."
+config/description="Opravárska jednotka R-7 učí zlomky pri opravách systémov kolonizačnej lode."
 run/main_scene="res://scenes/ui/intro.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://icon.png"

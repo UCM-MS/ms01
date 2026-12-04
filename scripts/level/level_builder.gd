@@ -45,6 +45,7 @@ const WALLS := {
 
 var cell_size := 2.0
 var wall_tiles := 2
+var _custom_window := false
 var _map: PackedStringArray
 var _rooms: Dictionary = {}
 var _door: Array[Node3D] = []
@@ -60,6 +61,7 @@ var space_nodes: Array[Node3D] = []
 func build(data: Dictionary) -> void:
 	cell_size = data.get("cell_size", 2.0)
 	wall_tiles = int(data.get("wall_tiles", 2))
+	_custom_window = data.has("observation_window")
 	_map = PackedStringArray(data["map"])
 	if data.has("albedo"):
 		_albedo = load(data["albedo"])  # iný atlas s rovnakým rozložením dlaždíc
@@ -335,6 +337,8 @@ func _wall(tool: SurfaceTool, wx: int, wy: int, left: Vector3, right: Vector3, n
 	var symbol := "#" if from > 0 else _char(wx, wy)
 	var height := tiles_high * cell_size
 	if symbol == "O":
+		if _custom_window:
+			return  # panoramatický rám a sklo pridá základňa, hranica mapy ostane pevná
 		# Okno: namiesto steny tabule skla v ráme, cez ne vidno oblohu (vesmír) z Environment scény.
 		var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 		for level in tiles_high:

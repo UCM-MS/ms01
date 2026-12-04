@@ -4,7 +4,6 @@ extends Control
 ## a tweeny v %World. Titulky sa vypisujú. Medzi obrázkami kamera vletí dovnútra a nový sa odzoomuje.
 ## Potom prológ o zlomkoch. Enter/medzerník/klik = ďalej (najprv dopíše text), Esc = preskočiť.
 
-const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const CHARS_PER_SECOND := 45.0
 const CYAN := Color(0.2, 0.9, 1.0)
 const RED := Color(1.0, 0.2, 0.25)
@@ -170,7 +169,7 @@ func _leave() -> void:
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "_zoom", ZOOM_OUT_OF, 0.4)
 	tween.tween_property(%Fade, "modulate:a", 1.0, 0.4)
-	tween.chain().tween_callback(Settings.go_to.bind(PROLOGUE))
+	tween.chain().tween_callback(Settings.go_to.bind(Campaign.HOMEBASE))
 
 
 # ---------------------------------------------------------------- Scény (súradnice 320×180, dole je miesto na titulky)

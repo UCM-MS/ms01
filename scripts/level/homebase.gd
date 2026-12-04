@@ -1,12 +1,11 @@
 class_name Homebase
 extends Node
-## Základňa R-7: hráč tu chodí voľne (WASD/šípky, myš). Najľahšie témy sú pri vchode. V každom výklenku je jedna operácia
-## so zlomkami: lekcia, prax (generátor príkladov) a arkáda; prax a arkáda sa odomknú po lekcii.
-## Z výťahu sa spúšťajú misie kampane. Pri prvom vstupe sa ukáže návod.
+## Základňa R-7 spája vyhliadku, dielňu a terminály pre tréning a kampaň.
 
 const DATA := "res://data/homebase.json"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const HOLOGRAM: PackedScene = preload("res://scenes/ui/fractal_hologram.tscn")
+const SpaceView := preload("res://scripts/level/space_view.gd")
 const FONT: Font = preload("res://assets/ui/font_bold.tres")
 const SPEED := 4.0
 const TURN_SPEED := 2.4
@@ -28,6 +27,7 @@ const CODE_GOD := "godmode"
 var _data: Dictionary
 var _stations: Array = []
 var _props: Array = []
+var _seats: Array[Vector3] = []
 var _tutorial_page := -1
 var _panel_body: Label
 var _near: Dictionary = {}
@@ -38,6 +38,8 @@ var _last_step := 0
 var _leaving := false
 var _prompt: Label
 var _status: Label
+var _controls_hint: Label
+var _hint_time := 12.0
 var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _signs: Array = []
@@ -46,6 +48,7 @@ var _code: LineEdit
 
 @onready var builder: LevelBuilder = %LevelBuilder
 @onready var rig: PlayerRig = %PlayerRig
+@onready var view: SubViewportContainer = %GameView
 
 
 func _ready() -> void:
@@ -54,15 +57,19 @@ func _ready() -> void:
 	if not Campaign.visited:
 		Campaign.visited = true
 		Campaign.save_progress()
-	_props = _data["props"].duplicate()  # stoly terminálov majú vlastnú zrážku (DESK_RADIUS)
+	_props = _data["props"].filter(func(prop: Dictionary) -> bool: return not prop.get("sky", false))
 	for station: Dictionary in _stations:
 		_data["props"].append_array(_station_props(station))
 	builder.build(_data)
+	_build_observation_deck()
 	for station: Dictionary in _stations:
 		_add_sign(station)
 		if station.get("fractal_lab", false):
 			_add_lab_hologram(station)
-	var spot: Array = Campaign.base_spot if Campaign.base_spot != null else [_data["start"][0], _data["start"][1], 0.0]
+	var spot: Array = [_data["start"][0], _data["start"][1], 0.0]
+	if Campaign.base_spot is Array and Campaign.base_spot.size() == 3:
+		if _free(builder.to_world(Campaign.base_spot)):
+			spot = Campaign.base_spot
 	rig.global_position = builder.to_world([spot[0], spot[1]])
 	_yaw = spot[2]
 	# V základni R-7 nebojuje: bez kanóna v ruke.
@@ -71,8 +78,11 @@ func _ready() -> void:
 	_update_status()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Audio.music("home_base")
-	if not Campaign.base_tutorial_done:
-		show_tutorial()
+	if Campaign.base_tutorial_done:
+		_hint_time = 0.0
+	else:
+		Campaign.base_tutorial_done = true
+		Campaign.save_progress()
 
 
 func _exit_tree() -> void:
@@ -109,9 +119,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not _panel.visible and not _leaving:
 		_move(delta)
+		_hint_time = maxf(_hint_time - delta, 0.0)
 	rig.rotation.y = _yaw
 	rig.camera.rotation.x = _pitch
 	_near = _nearest_station()
+	var on_deck := rig.global_position.z < 6.0 * builder.cell_size
+	_status.visible = not on_deck and not _panel.visible
+	_controls_hint.visible = _hint_time > 0.0 and not on_deck and not _panel.visible
 	_prompt.visible = not _near.is_empty() and not _panel.visible
 	if _prompt.visible:
 		_prompt.text = "[E]  %s · %s" % [_near["name"], _near["info"]]
@@ -152,6 +166,9 @@ func _free(point: Vector3) -> bool:
 	for prop: Dictionary in _props:
 		if _flat(point).distance_to(_flat(builder.to_world(prop["at"]))) < prop.get("r", PROP_RADIUS) + RADIUS:
 			return false
+	for seat in _seats:
+		if absf(point.x - seat.x) < 0.55 + RADIUS and absf(point.z - seat.z) < 1.35 + RADIUS:
+			return false
 	return true
 
 
@@ -182,26 +199,37 @@ func _flat(point: Vector3) -> Vector2:
 
 func use_station(station: Dictionary) -> void:
 	Audio.sfx("ui_select")
-	if is_locked(station):
-		var why := "Najprv prejdi všetky lekcie v základni. Potom sa kampaň odomkne." if station.get("mission", false) else "Najprv prejdi lekciu v tomto výklenku. Potom sa odomkne."
-		_open_panel(station["name"], [["Späť", _close_panel]], why)
+	if station.get("learning", false):
+		_leave(Campaign.open_learning.bind(scene_file_path))
 	elif station.get("mission", false):
+		if is_locked(station):
+			var prep := ["Uč sa zlomky", _leave.bind(Campaign.open_learning.bind(scene_file_path))]
+			if Campaign.foundations_complete() or Campaign.legacy_campaign_access:
+				prep = ["Precvičiť krátenie", _leave.bind(Campaign.open_lesson.bind(Campaign.FIRST_LESSON))]
+			_open_panel(station["name"], [prep, ["Späť", _close_panel]], Campaign.campaign_hint())
+			return
 		_open_missions()
 	elif station.get("fractal_lab", false):
 		_leave(Campaign.open_fractal_lab.bind(scene_file_path))
-	elif station.has("practice"):
-		_leave(Campaign.open_topic.bind(Campaign.PRACTICE, station["practice"]))
-	elif station.has("arcade"):
-		_leave(Campaign.open_topic.bind(Campaign.ARCADE, station["arcade"]))
 	else:
-		_leave(Campaign.open_lesson.bind(station["lesson"]))
+		_open_topic_station(station)
 
 
-## Prax a arkáda čakajú na lekciu svojho výklenku, výťah na prvú misiu.
+func _open_topic_station(station: Dictionary) -> void:
+	var ready: bool = station["lesson"] in Campaign.lessons_done
+	_open_panel(station["name"], [
+		["Lekcia", _leave.bind(Campaign.open_lesson.bind(station["lesson"]))],
+		["Prax", _leave.bind(Campaign.open_topic.bind(Campaign.PRACTICE, station["topic"])), not ready],
+		["Arkáda", _leave.bind(Campaign.open_topic.bind(Campaign.ARCADE, station["topic"])), not ready],
+		["Späť", _close_panel],
+	], "" if ready else "Prax a arkádu otvoríš po lekcii.")
+
+
+## Výťah čaká na prvú misiu.
 func is_locked(station: Dictionary) -> bool:
 	if station.get("mission", false):
 		return not Campaign.unlocked(0)
-	return station.has("needs") and not station["needs"] in Campaign.lessons_done
+	return false
 
 
 func start_mission(index: int) -> void:
@@ -230,17 +258,17 @@ func _station_props(station: Dictionary) -> Array:
 func _add_sign(station: Dictionary) -> void:
 	var label := Label3D.new()
 	var facing := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(station.get("rot", 0.0)))
-	var small: bool = station.has("needs")
+	var small: bool = station.has("lesson")
 	label.position = builder.to_world(station["at"], 1.85 if small else 2.35) + facing * 0.4
 	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	label.font = FONT
 	label.font_size = 44 if small else 64
-	label.pixel_size = 0.006
+	label.pixel_size = 0.0045
 	label.outline_size = 12
 	var done: bool = station.has("lesson") and station["lesson"] in Campaign.lessons_done
 	var locked := is_locked(station)
 	label.text = station["name"] + ("\nhotovo" if done else ("\nzamknuté" if locked else ""))
-	if station.get("fractal_lab", false):
+	if station.get("fractal_lab", false) or station.get("learning", false):
 		label.modulate = Color("#82f3ff")
 	elif done:
 		label.modulate = DONE_COLOR
@@ -258,6 +286,98 @@ func _add_lab_hologram(station: Dictionary) -> void:
 	hologram.rotation_degrees.y = station["rot"]
 	hologram.scale = Vector3.ONE * 1.5
 	builder.add_child(hologram)
+
+
+func _build_observation_deck() -> void:
+	var config: Dictionary = _data["observation_window"]
+	var width: float = config["width"]
+	var height: float = config["height"]
+	var center := builder.to_world(config["at"])
+	var frame := Color("#343d49")
+	var amber := Color("#ebb375")
+	var teal := Color("#7ae1d2")
+	_fixture(center + Vector3(0, 0.012, 6.0), Vector3(7.5, 0.024, 11.6), Color("#49555b"))
+	for x in [-3.65, 3.65]:
+		_fixture(center + Vector3(x, 0.028, 6.0), Vector3(0.06, 0.015, 11.6), Color("#8c8173"))
+	_fixture(center + Vector3(0, 3.84, 5.85), Vector3(11.9, 0.19, 8.5), Color("#777677"))
+	for x in [-5.64, 5.64]:
+		_fixture(center + Vector3(x, 3.72, 5.85), Vector3(0.16, 0.05, 8.3), Color("#f0c998"), true)
+	var glazing := _fixture(center + Vector3(0, height / 2.0, -0.02), Vector3(width, height, 0.024), Color(0.58, 0.76, 0.86, 0.04))
+	var glass := glazing.material_override as StandardMaterial3D
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glazing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for y in [0.16, height - 0.15]:
+		_fixture(center + Vector3(0, y, 0.10), Vector3(width + 0.16, 0.29, 0.42), frame)
+	for fraction in [-0.5, -0.27, 0.27, 0.5]:
+		_fixture(center + Vector3(width * fraction, height / 2.0, 0.10), Vector3(0.13, height, 0.36), frame)
+	_fixture(center + Vector3(0, 0.22, 0.33), Vector3(width, 0.035, 0.04), amber, true)
+	_fixture(center + Vector3(0, height - 0.22, 0.33), Vector3(width, 0.035, 0.04), amber, true)
+	for x in [-6.4, 6.4]:
+		_fixture(center + Vector3(x, 0.04, 4.0), Vector3(0.07, 0.06, 7.4), amber, true)
+		_deck_light(center + Vector3(x, 3.65, 3.0), amber, 1.6, 9.0)
+	for direction in [-1, 1]:
+		var seat := center + Vector3(direction * 7.13, 0.0, 5.5)
+		_seats.append(seat)
+		_fixture(seat + Vector3(0, 0.23, 0), Vector3(0.80, 0.46, 2.45), frame)
+		_fixture(seat + Vector3(0, 0.49, 0), Vector3(0.94, 0.16, 2.60), Color("#916251"))
+		_fixture(seat + Vector3(direction * 0.39, 0.74, 0), Vector3(0.15, 0.55, 2.60), Color("#916251"))
+		var cladding := center + Vector3(direction * 7.91, 1.68, 5.8)
+		_fixture(cladding, Vector3(0.13, 3.30, 7.1), Color("#555861"))
+		_fixture(cladding + Vector3(-direction * 0.08, 0.32, 0), Vector3(0.06, 1.65, 5.35), Color("#6a6471"))
+		_fixture(cladding + Vector3(-direction * 0.15, 1.22, 0), Vector3(0.08, 0.055, 5.50), amber, true)
+	for z in [8.4, 13.7]:
+		_fixture(builder.to_world([12, z], 3.89), Vector3(10.0, 0.18, 0.64), frame)
+		_fixture(builder.to_world([12, z], 3.78), Vector3(7.5, 0.05, 0.14), Color("#e8d8c0"), true)
+		_deck_light(builder.to_world([12, z], 3.62), Color("#ffe4bd"), 1.3, 10.0)
+	for offset in [-1.4, 1.4]:
+		_fixture(builder.to_world([18.6, 10.1], 3.90) + Vector3(0, 0, offset), Vector3(8.7, 0.06, 0.10), teal, true)
+	_deck_light(builder.to_world([18.6, 10.1], 3.55), teal, 1.1, 10.0)
+	_wayfinding("VYHLIADKA", [12, 5.85], amber)
+	_wayfinding("DIELŇA  ›", [14.5, 7.65], teal)
+	_wayfinding("‹  TRÉNING", [9.5, 7.65], Color("#afc3df"))
+	var panorama := PanoramaSkyMaterial.new()
+	panorama.panorama = load(_data["sky"])
+	var sky := Sky.new()
+	sky.sky_material = panorama
+	SpaceView.new().mount(view, sky, builder.space_nodes, PI / 2.0)
+
+
+func _fixture(at: Vector3, dimensions: Vector3, color: Color, glow := false) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.86
+	if glow:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = at
+	node.material_override = mat
+	builder.add_child(node)
+	return node
+
+
+func _deck_light(at: Vector3, color: Color, energy: float, distance: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = at
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = distance
+	builder.add_child(light)
+
+
+func _wayfinding(caption: String, at: Array, color: Color) -> void:
+	var sign := Label3D.new()
+	sign.text = caption
+	sign.font = FONT
+	sign.font_size = 58
+	sign.pixel_size = 0.008
+	sign.outline_size = 13
+	sign.modulate = color
+	sign.position = builder.to_world(at, 3.25)
+	builder.add_child(sign)
 
 
 # ---------------------------------------------------------------- Rozhranie
@@ -286,14 +406,14 @@ func _build_ui() -> void:
 	_prompt.add_theme_color_override("font_color", Color(0.4, 0.95, 1.0))
 	root.add_child(_prompt)
 
-	var hint := Label.new()
-	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	hint.offset_left = 24
-	hint.offset_top = -40
-	hint.add_theme_font_size_override("font_size", 16)
-	hint.modulate.a = 0.6
-	hint.text = "WASD / šípky = pohyb · myš = rozhliadanie · E = terminál · Esc = menu"
-	root.add_child(hint)
+	_controls_hint = Label.new()
+	_controls_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_controls_hint.offset_left = 24
+	_controls_hint.offset_top = -40
+	_controls_hint.add_theme_font_size_override("font_size", 18)
+	_controls_hint.add_theme_constant_override("outline_size", 6)
+	_controls_hint.text = "WASD / šípky · myš · E terminál · Esc menu"
+	root.add_child(_controls_hint)
 
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -308,15 +428,8 @@ func _build_ui() -> void:
 
 
 func _update_status() -> void:
-	var lessons := 0
-	for station: Dictionary in _stations:
-		if station.has("lesson") and station["lesson"] in Campaign.lessons_done:
-			lessons += 1
-	var missions := 0
-	for mission: Dictionary in Campaign.MISSIONS:
-		missions += int(Campaign.ranks.has(mission["scene"]))
-	var total := _stations.filter(func(s: Dictionary) -> bool: return s.has("lesson")).size()
-	_status.text = "%s\nlekcie %d / %d · misie %d / %d" % [_data["title"], lessons, total, missions, Campaign.MISSIONS.size()]
+	_status.text = _data["title"]
+	_status.add_theme_constant_override("outline_size", 6)
 
 
 ## Panel s nadpisom, textom a tlačidlami: [[text, akcia, zamknuté]].
@@ -420,8 +533,8 @@ func _open_pause() -> void:
 
 const TUTORIAL := [
 	["VITAJ V ZÁKLADNI", "Toto je základňa R-7. Chodíš klávesmi WASD alebo šípkami, rozhliadaš sa myšou. Ku každému terminálu prídi a stlač E."],
-	["TERMINÁLY", "Každý výklenok patrí jednej operácii so zlomkami. Uprostred je LEKCIA, po stranách PRAX s generátorom príkladov a ARKÁDA. Prax a arkáda sa odomknú, keď prejdeš lekciu."],
-	["KAMPAŇ", "Výťah na konci haly ťa vezie na misie. Poškodené roboty idú k tebe a kým dôjdu, musíš ich prepočítať. Máš 3 články batérie: chyba alebo dotyk robota stojí jeden. Kampaň sa odomkne, keď prejdeš všetky lekcie, a misie potom idú postupne."],
+	["TERMINÁLY", "Dielňa vpravo ťa prevedie zlomkami od začiatku. Tréningové terminály vľavo ponúkajú lekcie, prax a arkádu. Prax a arkáda sa odomknú po lekcii."],
+	["KAMPAŇ", "Výťah pri vstupe otvorí zoznam misií. Na prvú misiu sa pripravíš v dielni a v lekcii o krátení. Poškodené roboty sa v misiách približujú. Chyba alebo dotyk robota stojí jeden z troch článkov batérie."],
 	["AKO ODPOVEDAŤ", "Odpoveď píšeš do terminálu, napríklad 3/4 a Enter. Ak chceš, zapni asistenciu: koleso ti ponúkne možnosti a vyberieš šípkami alebo číslom. Zmeniť to môžeš aj neskôr v Nastaveniach."],
 	["ŠTUDENTSKÝ REŽIM", "Chceš sa najprv učiť bez stresu? V študentskom režime roboty stoja na mieste a strážca nemá časový limit, takže na odpoveď máš neobmedzený čas. Zmeniť to môžeš aj neskôr v Nastaveniach."],
 	["UCM BLASTER 9000", "Tri správne odpovede za sebou nabijú blaster v ľavej ruke. Stlač Q a cieľ je preč. Tab prepína medzi robotmi, Esc hru pozastaví."],
