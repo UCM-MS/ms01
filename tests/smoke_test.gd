@@ -163,6 +163,7 @@ func _play_foundations() -> void:
 				var count := roundi(float(target[0]) * workshop._denominator / float(target[1]))
 				for piece in count:
 					workshop._add.pressed.emit()
+				await _check_workshop_counter(workshop, "build")
 				workshop._verify()
 			"line":
 				var count := int(workshop._task["answer"][0])
@@ -172,11 +173,17 @@ func _play_foundations() -> void:
 					click.pressed = true
 					click.position.x = 32.0 + (workshop._board.size.x - 64.0) * count / workshop._task["answer"][1]
 					workshop._board._gui_input(click)
+					_check(workshop._selected == -1, "Klik mimo osi zmenil odpoveď")
+					click.position.y = workshop._board._axis_y()
+					workshop._board._gui_input(click)
 				else:
 					for interval in count:
 						workshop._add.pressed.emit()
+				await _check_workshop_counter(workshop, "line")
 				workshop._verify()
 			_:
+				if workshop._task.has("equation"):
+					_check(workshop._notation.visible and workshop._notation.items.size() == 3, "Pri rovnakej hodnote chýba zápis zlomkov")
 				workshop._choice_buttons[int(workshop._task["answer"])].pressed.emit()
 				workshop._verify()
 		_check(workshop._finished, "Správna odpoveď v dielni neprešla")
@@ -188,6 +195,14 @@ func _play_foundations() -> void:
 	_check(workshop._review and Campaign.learning_checkpoint.is_empty(), "Opakovanie prepísalo postup")
 	await _key(KEY_ESCAPE)
 	await _wait(0.35)
+
+
+func _check_workshop_counter(workshop: Node, kind: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var counter: Label = workshop._section_choice
+	_check(counter.get_line_count() == 1 and counter.size.x >= counter.get_minimum_size().x, "Počítadlo sa zalomilo alebo odrezalo: " + kind)
+	_check_on_screen("dielňa " + kind)
 
 
 func _base_station(base: Homebase, id: String) -> Dictionary:
