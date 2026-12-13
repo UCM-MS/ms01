@@ -165,6 +165,7 @@ func launch() -> void:
 	if job["id"] == "telescope":
 		Campaign.reach_observatory(2)
 	Campaign.record_repair(job["id"], _independent == true)
+	Campaign.mark_played("observatory")
 	activated.emit()
 
 

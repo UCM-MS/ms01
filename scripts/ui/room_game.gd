@@ -79,6 +79,7 @@ func check() -> void:
 	_done = true
 	Audio.sfx("correct")
 	Campaign.record_repair(job["id"], _independent == true)
+	Campaign.mark_played(job["id"].get_slice("_", 0))
 	solved.emit()
 
 

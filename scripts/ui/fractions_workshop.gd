@@ -18,6 +18,8 @@ var _review := false
 var _overview := false
 var _finished := false
 var _retry := false
+## Samostatná úloha už mala zlú odpoveď: hráč ju opraví a potom dostane novú podobnú.
+var _missed := false
 var _revealed := false
 var _demo_step := 0
 var _selected := -1
@@ -98,6 +100,7 @@ func _show_task() -> void:
 	_task = bank[_variant % bank.size()]
 	_finished = false
 	_retry = false
+	_missed = false
 	_revealed = false
 	_demo_step = 0
 	_selected = -1
@@ -377,7 +380,21 @@ func _verify() -> void:
 		_revealed = true
 		_accept(_task["result"])
 		return
-	if _matches():
+	var correct := _matches()
+	if _step >= 2 and not _review:
+		# Záznam pre učiteľa: prvá samostatná odpoveď na túto úlohu.
+		Campaign.record_repair("dielna:%s:%d:%d" % [_episodes[_episode]["id"], _step, _variant], correct and not _missed)
+	if correct and _missed:
+		_feedback.text = "Opravené. Teraz podobná úloha bez pomoci."
+		_feedback.modulate = CYAN
+		Audio.sfx("correct")
+		_board.celebrate()
+		_retry = true
+		_variant += 1
+		_checkpoint()
+		_freeze("Skús podobnú úlohu")
+		return
+	if correct:
 		_accept("Správne. Oprava je hotová.")
 		return
 	_feedback.text = _task["hint"]
@@ -385,11 +402,7 @@ func _verify() -> void:
 	Audio.sfx("wrong")
 	_board.flash_wrong()
 	_machine.fail()
-	if _step >= 2:
-		_retry = true
-		_variant += 1
-		_checkpoint()
-		_freeze("Skús podobnú úlohu")
+	_missed = _step >= 2
 
 
 func _matches() -> bool:
