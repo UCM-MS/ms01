@@ -66,6 +66,10 @@ var legacy_campaign_access := false
 var all_unlocked := false
 ## Kód „godmode“ zo skrinky (na testovanie): R-7 nestráca články a UCM Blaster je stále nabitý. Neukladá sa.
 var god_mode := false
+## Oprava vyhliadky: 0 = prvá priehradka nedokončená, 1 = jeden celok postavený, 2 = ďalekohľad beží.
+var observatory := 0
+## Dielňa poslala hráča rovno k ďalekohľadu (jednorazovo, neukladá sa).
+var open_observatory := false
 
 
 func _ready() -> void:
@@ -104,6 +108,13 @@ func complete_foundation(episode: String) -> void:
 		learning_done.append(episode)
 	learning_checkpoint.clear()
 	save_progress()
+
+
+## Postup vyhliadky len rastie, aby opakovanie nezmazalo hotovú opravu.
+func reach_observatory(stage: int) -> void:
+	if stage > observatory:
+		observatory = mini(stage, 2)
+		save_progress()
 
 
 func campaign_hint() -> String:
@@ -184,6 +195,8 @@ func reset() -> void:
 	legacy_campaign_access = false
 	all_unlocked = false
 	god_mode = false
+	observatory = 0
+	open_observatory = false
 
 
 func save_progress() -> void:
@@ -197,6 +210,7 @@ func save_progress() -> void:
 	file.set_value("learning", "completed", learning_done)
 	file.set_value("learning", "checkpoint", learning_checkpoint)
 	file.set_value("learning", "legacy_campaign_access", legacy_campaign_access)
+	file.set_value("observatory", "stage", observatory)
 	file.save(save_path)
 
 
@@ -212,6 +226,8 @@ func load_progress() -> void:
 	all_unlocked = file.get_value("campaign", "all_unlocked", false)
 	learning_done = file.get_value("learning", "completed", [])
 	learning_checkpoint = file.get_value("learning", "checkpoint", {})
+	var stage: Variant = file.get_value("observatory", "stage", 0)
+	observatory = clampi(stage, 0, 2) if stage is int else 0
 	legacy_campaign_access = file.get_value(
 		"learning", "legacy_campaign_access",
 		not file.has_section("learning") and (FIRST_LESSON in lessons_done or not ranks.is_empty())

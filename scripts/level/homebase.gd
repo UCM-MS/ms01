@@ -44,6 +44,11 @@ var _panel: PanelContainer
 var _panel_box: VBoxContainer
 var _signs: Array = []
 var _code: LineEdit
+## Ďalekohľad na vyhliadke: otáča sa okolo zvislej osi, hlaveň okolo vodorovnej.
+var _telescope: Node3D
+var _telescope_tube: Node3D
+var _telescope_marker: Label3D
+var _telescope_motion: Tween
 ## R-7 stojí pri tajnej skrinke; na začiatku true, aby sa po návrate hneď neotvorila.
 
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -66,6 +71,8 @@ func _ready() -> void:
 		_add_sign(station)
 		if station.get("fractal_lab", false):
 			_add_lab_hologram(station)
+		if station.has("telescope"):
+			_build_telescope(station["telescope"])
 	var spot: Array = [_data["start"][0], _data["start"][1], 0.0]
 	if Campaign.base_spot is Array and Campaign.base_spot.size() == 3:
 		if _free(builder.to_world(Campaign.base_spot)):
@@ -78,6 +85,9 @@ func _ready() -> void:
 	_update_status()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Audio.music("home_base")
+	if Campaign.open_observatory:
+		Campaign.open_observatory = false
+		_open_from_workshop()
 	if Campaign.base_tutorial_done:
 		_hint_time = 0.0
 	else:
@@ -211,6 +221,8 @@ func use_station(station: Dictionary) -> void:
 		_open_missions()
 	elif station.get("fractal_lab", false):
 		_leave(Campaign.open_fractal_lab.bind(scene_file_path))
+	elif station.get("observatory", false):
+		_open_observatory()
 	else:
 		_open_topic_station(station)
 
@@ -256,6 +268,8 @@ func _station_props(station: Dictionary) -> Array:
 
 ## Nápis nad terminálom vo farbe svetla jeho miestnosti; hotová lekcia svieti nazeleno.
 func _add_sign(station: Dictionary) -> void:
+	if station.get("observatory", false):
+		return  # nápis by zakryl okno; hotovú opravu ukáže značka pozorovania
 	var label := Label3D.new()
 	var facing := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(station.get("rot", 0.0)))
 	var small: bool = station.has("lesson")
@@ -432,8 +446,8 @@ func _update_status() -> void:
 	_status.add_theme_constant_override("outline_size", 6)
 
 
-## Panel s nadpisom, textom a tlačidlami: [[text, akcia, zamknuté]].
-func _open_panel(title: String, entries: Array, body := "") -> void:
+## Panel s nadpisom, textom a tlačidlami: [[text, akcia, zamknuté]]; `extra` ide pod text.
+func _open_panel(title: String, entries: Array, body := "", extra: Control = null) -> void:
 	for child in _panel_box.get_children():
 		_panel_box.remove_child(child)
 		child.queue_free()
@@ -458,6 +472,10 @@ func _open_panel(title: String, entries: Array, body := "") -> void:
 		_panel_box.add_child(button)
 		if first == null and not button.disabled:
 			first = button
+	# Obsah musí byť v paneli pred zobrazením, inak opätovne otvorený panel nezistí novú výšku.
+	if extra != null:
+		_panel_box.add_child(extra)
+		_panel_box.move_child(extra, 2)
 	_panel.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	first.grab_focus()
@@ -469,33 +487,161 @@ func _close_panel() -> void:
 		_code.release_focus()
 	_panel.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Neúspešný náhľad sa nesmie uložiť: ďalekohľad sa vráti do uloženej polohy.
+	_pose_telescope()
 
 
 func _open_missions() -> void:
-	_open_panel("KAMPAŇ", [["Späť", _close_panel]])
 	var grid := MissionGrid.new()
 	grid.picked.connect(start_mission)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 14)
 	margin.add_child(grid)
-	_panel_box.add_child(margin)
-	_panel_box.move_child(margin, 2)
+	_open_panel("KAMPAŇ", [["Späť", _close_panel]], "", margin)
 	if grid.first_open() != null:
 		grid.first_open().grab_focus()
+
+
+# ---------------------------------------------------------------- Vyhliadka
+
+func _open_observatory() -> void:
+	var repair := ObservatoryRepair.new()
+	repair.previewed.connect(_preview_telescope)
+	repair.activated.connect(_telescope_online)
+	_open_panel("ĎALEKOHĽAD · OŽIV VYHLIADKU", [["Späť", _close_panel]], "", repair)
+	repair.add_button.grab_focus()
+
+
+## Pozvánka z dielne: R-7 stojí pri ďalekohľade a oprava je otvorená.
+func _open_from_workshop() -> void:
+	var station: Dictionary = _stations.filter(func(s: Dictionary) -> bool: return s.get("observatory", false))[0]
+	var center := builder.to_world(station["at"])
+	var spot := center + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(station["rot"])) * 1.6
+	if _free(spot):
+		rig.global_position = spot
+		_yaw = atan2(spot.x - center.x, spot.z - center.z)
+		_pitch = 0.0
+	use_station(station)
+
+
+func _build_telescope(at: Array) -> void:
+	_props.append({"at": at, "r": 0.5})
+	_telescope = Node3D.new()
+	_telescope.position = builder.to_world(at)
+	builder.add_child(_telescope)
+	var steel := Color("#7d8791")
+	var base := MeshInstance3D.new()
+	var foot := CylinderMesh.new()
+	foot.top_radius = 0.12
+	foot.bottom_radius = 0.42
+	foot.height = 1.1
+	base.mesh = foot
+	base.position.y = 0.55
+	base.material_override = _material(Color("#3c4550"))
+	_telescope.add_child(base)
+	_telescope_tube = Node3D.new()
+	_telescope_tube.position.y = 1.25
+	_telescope.add_child(_telescope_tube)
+	var barrel := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.17
+	tube.bottom_radius = 0.24
+	tube.height = 1.7
+	barrel.mesh = tube
+	barrel.rotation.x = -PI / 2.0  # hlaveň mieri po -z, ako R-7 pri nulovom otočení
+	barrel.position.z = -0.35
+	barrel.material_override = _material(steel)
+	_telescope_tube.add_child(barrel)
+	var lens := MeshInstance3D.new()
+	var ring := CylinderMesh.new()
+	ring.top_radius = 0.2
+	ring.bottom_radius = 0.2
+	ring.height = 0.05
+	lens.mesh = ring
+	lens.rotation.x = -PI / 2.0
+	lens.position.z = -1.21
+	lens.material_override = _material(Color("#82f3ff"), true)
+	_telescope_tube.add_child(lens)
+	_telescope_marker = Label3D.new()
+	_telescope_marker.text = "POZOROVANIE 1\nTHEIA PRIME"
+	_telescope_marker.font = FONT
+	_telescope_marker.font_size = 52
+	_telescope_marker.pixel_size = 0.0075
+	_telescope_marker.outline_size = 12
+	_telescope_marker.modulate = Color("#82f3ff")
+	_telescope_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_telescope_marker.position = builder.to_world(at, 3.3) + Vector3(0, 0, -0.6)
+	builder.add_child(_telescope_marker)
+	_pose_telescope()
+
+
+func _material(color: Color, glow := false) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.7
+	if glow:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return mat
+
+
+## Uložená poloha: kým ďalekohľad nebeží, hlaveň visí nadol a natočená nabok.
+func _telescope_pose(online: bool) -> Vector2:
+	return Vector2(0.03, 0.2) if online else Vector2(0.55, -0.35)
+
+
+func _pose_telescope() -> void:
+	if _telescope == null:
+		return
+	if _telescope_motion != null:
+		_telescope_motion.kill()
+	var pose := _telescope_pose(Campaign.observatory == 2)
+	_telescope.rotation.y = pose.x
+	_telescope_tube.rotation.x = pose.y
+	_telescope_marker.visible = Campaign.observatory == 2
+
+
+## Náhľad: ďalekohľad sa pootočí podľa nabitia (málo = nedotočí, priveľa = pretočí) a vráti sa späť.
+func _preview_telescope(count: int) -> void:
+	var rest := _telescope_pose(Campaign.observatory == 2)
+	var aim := _telescope_pose(true)
+	var reach := float(count) / ObservatoryRepair.TARGET
+	_pose_telescope()
+	_telescope_motion = create_tween().set_trans(Tween.TRANS_SINE)
+	_telescope_motion.tween_property(_telescope, "rotation:y", lerpf(rest.x, aim.x, reach), 0.45)
+	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", lerpf(rest.y, aim.y, minf(reach, 1.0)), 0.45)
+	if count != ObservatoryRepair.TARGET:
+		_telescope_motion.tween_interval(0.25)
+		_telescope_motion.tween_property(_telescope, "rotation:y", rest.x, 0.4)
+		_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", rest.y, 0.4)
+
+
+## Postup je už uložený; ďalekohľad sa dotočí, rozsvieti značku a R-7 sa pozrie von.
+func _telescope_online() -> void:
+	# Zatvorenie panelu vracia uloženú polohu; dotáčanie pokračuje odtiaľ, kam došiel náhľad.
+	var turned := Vector2(_telescope.rotation.y, _telescope_tube.rotation.x)
+	_close_panel()
+	_telescope.rotation.y = turned.x
+	_telescope_tube.rotation.x = turned.y
+	Audio.sfx("telescope_on")
+	var aim := _telescope_pose(true)
+	_telescope_marker.visible = true
+	_telescope_motion = create_tween().set_trans(Tween.TRANS_SINE)
+	_telescope_motion.tween_property(_telescope, "rotation:y", aim.x, 0.6)
+	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", aim.y, 0.6)
+	_telescope_motion.parallel().tween_property(self, "_yaw", _yaw + angle_difference(_yaw, aim.x), 0.6)
+	_telescope_motion.parallel().tween_property(self, "_pitch", 0.15, 0.6)
 
 
 ## Terminál v tajnej skrinke: správny kód označí všetky lekcie za hotové.
 func _open_secret() -> void:
 	Audio.sfx("ui_select")
-	_open_panel("SKRINKA · TERMINÁL", [["Späť", _close_panel]], "Zadaj prístupový kód a Enter.")
 	_code = LineEdit.new()
 	_code.max_length = 16
 	_code.add_theme_font_size_override("font_size", 36)
 	# Odložene: panel sa prestavia a pole zmizne, kým ešte spracúva Enter.
 	_code.text_submitted.connect(_on_secret_code, CONNECT_DEFERRED)
-	_panel_box.add_child(_code)
-	_panel_box.move_child(_code, 2)
+	_open_panel("SKRINKA · TERMINÁL", [["Späť", _close_panel]], "Zadaj prístupový kód a Enter.", _code)
 	_code.keep_editing_on_text_submit = true
 	_code.grab_focus()
 	_code.edit()
