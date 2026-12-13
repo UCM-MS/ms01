@@ -13,6 +13,8 @@ const GAME_SCRIPTS := {
 	"add": preload("res://scripts/ui/exchange_game.gd"), "subtract": preload("res://scripts/ui/exchange_game.gd"),
 }
 const CHALLENGE_SIZE := 5
+## Miestnosti, ktoré sa po pauze oplatí zopakovať (kľúče Campaign.played).
+const REVIEW_NAMES := {"observatory": "VYHLIADKA", "supply": "SKLAD", "reactor": "REAKTOR", "exchange": "SPOJOVŇA"}
 const FONT: Font = preload("res://assets/ui/font_bold.tres")
 const SPEED := 4.0
 const TURN_SPEED := 2.4
@@ -98,6 +100,7 @@ func _ready() -> void:
 	_build_ui()
 	_update_status()
 	_refresh_gates()
+	suggest_review()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Audio.music("home_base")
 	if Campaign.open_observatory:
@@ -760,6 +763,20 @@ func _refresh_gates() -> void:
 		else:
 			field.visible = not open
 		gate["open"] = open
+
+
+## Po aspoň dni pauzy ponúkne zopakovať miestnosť, v ktorej hráč nebol najdlhšie.
+## shortcut: jedna výzva po každej pauze ≥ 1 deň, nie rozvrh 1 deň a 7 dní; spresniť po pilote.
+func suggest_review() -> void:
+	if _toast.visible:
+		return
+	var oldest := ""
+	for room: String in Campaign.played:
+		if room in REVIEW_NAMES and (oldest.is_empty() or Campaign.played[room] < Campaign.played[oldest]):
+			oldest = room
+	var days := Campaign.today() - int(Campaign.played.get(oldest, Campaign.today()))
+	if days >= 1:
+		show_toast("Čas zopakovať: %s (naposledy pred %d %s)" % [REVIEW_NAMES[oldest], days, "dňom" if days == 1 else "dňami"])
 
 
 func show_toast(message: String) -> void:

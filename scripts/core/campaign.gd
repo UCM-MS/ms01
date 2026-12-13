@@ -76,6 +76,8 @@ var repairs: Dictionary = {}
 var rooms_seen: Array = []
 ## Najlepší výsledok vo Výzvach: koľko z piatich úloh prešlo na prvý pokus.
 var challenge_best := 0
+## Miestnosť -> deň (unix čas / 86400), kedy v nej hráč naposledy vyriešil úlohu.
+var played: Dictionary = {}
 
 
 func _ready() -> void:
@@ -143,6 +145,28 @@ func room_open(needs: String) -> bool:
 ## Všetky úlohy hry v miestnosti (data/games.json) sú hotové.
 func room_done(room: String) -> bool:
 	return RoomGame.games()[room]["jobs"].all(func(job: Dictionary) -> bool: return repairs.has(job["id"]))
+
+
+static func today() -> int:
+	return int(Time.get_unix_time_from_system() / 86400.0)
+
+
+func mark_played(room: String) -> void:
+	played[room] = today()
+	save_progress()
+
+
+## Záznam pre učiteľa (CSV so ;): prvé odpovede bez pomoci a súhrn. Bez mena žiaka.
+func export_record(path := "user://zaznam_ziaka.csv") -> String:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return ""
+	file.store_line("uloha;prvy_pokus_bez_pomoci")
+	for id: String in repairs:
+		file.store_line("%s;%s" % [id, "ano" if repairs[id] else "nie"])
+	file.store_line("zaklady_hotove;%d/%d" % [learning_done.size(), _foundations.size()])
+	file.store_line("vyzvy_najlepsie;%d/5" % challenge_best)
+	return ProjectSettings.globalize_path(path)
 
 
 ## Zapíše len prvé dokončenie, aby opakovanie neprepísalo samostatnú odpoveď.
@@ -235,6 +259,7 @@ func reset() -> void:
 	repairs = {}
 	rooms_seen = []
 	challenge_best = 0
+	played = {}
 
 
 func save_progress() -> void:
@@ -252,6 +277,7 @@ func save_progress() -> void:
 	file.set_value("observatory", "repairs", repairs)
 	file.set_value("base", "rooms_seen", rooms_seen)
 	file.set_value("base", "challenge_best", challenge_best)
+	file.set_value("base", "played", played)
 	file.save(save_path)
 
 
@@ -275,6 +301,8 @@ func load_progress() -> void:
 	rooms_seen = seen if seen is Array else []
 	var best: Variant = file.get_value("base", "challenge_best", 0)
 	challenge_best = clampi(best, 0, 5) if best is int else 0
+	var days: Variant = file.get_value("base", "played", {})
+	played = days if days is Dictionary else {}
 	legacy_campaign_access = file.get_value(
 		"learning", "legacy_campaign_access",
 		not file.has_section("learning") and (FIRST_LESSON in lessons_done or not ranks.is_empty())

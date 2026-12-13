@@ -36,6 +36,7 @@ func _ready() -> void:
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
 	%ResetButton.pressed.connect(_on_reset)
+	%RecordButton.pressed.connect(_on_record)
 	var group := ButtonGroup.new()
 	for level: int in _difficulty_buttons:
 		var button: Button = _difficulty_buttons[level]
@@ -142,6 +143,7 @@ func _open_settings() -> void:
 	%StudentToggle.set_pressed_no_signal(Settings.student)
 	%MotionToggle.set_pressed_no_signal(Settings.reduced_motion)
 	%ResetButton.text = "Vymazať postup"
+	%RecordButton.text = "Záznam"
 	_settings.visible = true
 	%Buttons.visible = false
 	$Tagline.visible = false  # panel s nastaveniami siaha až pod logo
@@ -158,6 +160,14 @@ func _close_settings() -> void:
 
 
 ## Prvé stlačenie sa pýta, druhé vymaže lekcie, misie, arkádu aj návod.
+## Záznam pre učiteľa: CSV s prvými odpoveďami, priečinok sa otvorí v prieskumníkovi.
+func _on_record() -> void:
+	var path := Campaign.export_record()
+	%RecordButton.text = "Uložené" if path else "Chyba"
+	if path:
+		OS.shell_show_in_file_manager(path)
+
+
 func _on_reset() -> void:
 	if %ResetButton.text == "Vymazať postup":
 		%ResetButton.text = "Naozaj? Stlač znova"
