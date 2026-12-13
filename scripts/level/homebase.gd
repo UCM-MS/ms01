@@ -505,12 +505,54 @@ func _open_missions() -> void:
 
 # ---------------------------------------------------------------- Vyhliadka
 
+## Kým ďalekohľad nebeží, terminál otvorí rovno jeho opravu; potom záznam všetkých opráv.
 func _open_observatory() -> void:
+	if Campaign.observatory < 2:
+		_open_repair(ObservatoryRepair.jobs()[0])
+	else:
+		_open_repair_log("")
+
+
+func _open_repair(job: Dictionary) -> void:
 	var repair := ObservatoryRepair.new()
+	repair.job = job
 	repair.previewed.connect(_preview_telescope)
-	repair.activated.connect(_telescope_online)
-	_open_panel("ĎALEKOHĽAD · OŽIV VYHLIADKU", [["Späť", _close_panel]], "", repair)
+	repair.activated.connect(_repair_done.bind(job))
+	_open_panel("%s · OŽIV VYHLIADKU" % job["title"], [["Späť", _close_panel]], "", repair)
 	repair.add_button.grab_focus()
+
+
+## Záznam opráv: hotové majú ✓, každú sa dá zopakovať; „Hotovo“ je rovnako jasný odchod.
+func _open_repair_log(message: String) -> void:
+	var entries: Array = []
+	for job: Dictionary in ObservatoryRepair.jobs():
+		entries.append([job["title"] + ("  ✓" if _repaired(job) else ""), _open_repair.bind(job)])
+	entries.append(["Hotovo", _close_panel])
+	_open_panel("VYHLIADKA · ZÁZNAM OPRÁV", entries, (message + " " if message else "") + "Vyber ďalšiu opravu alebo skonči.")
+
+
+func _repair_done(job: Dictionary) -> void:
+	_telescope_marker.text = job["marker"]
+	_telescope_online()
+	var offer := create_tween()
+	offer.tween_interval(1.6)
+	offer.tween_callback(func() -> void:
+		if not _panel.visible and not _leaving:
+			_open_repair_log("Oprava hotová."))
+
+
+## Staršie uloženia majú hotový ďalekohľad len v stave vyhliadky.
+func _repaired(job: Dictionary) -> bool:
+	return Campaign.repairs.has(job["id"]) or (job["id"] == "telescope" and Campaign.observatory == 2)
+
+
+## Text značky podľa poslednej hotovej opravy v poradí z dát.
+func _latest_marker() -> String:
+	var marker := ""
+	for job: Dictionary in ObservatoryRepair.jobs():
+		if _repaired(job):
+			marker = job["marker"]
+	return marker
 
 
 ## Pozvánka z dielne: R-7 stojí pri ďalekohľade a oprava je otvorená.
@@ -564,7 +606,7 @@ func _build_telescope(at: Array) -> void:
 	lens.material_override = _material(Color("#82f3ff"), true)
 	_telescope_tube.add_child(lens)
 	_telescope_marker = Label3D.new()
-	_telescope_marker.text = "POZOROVANIE 1\nTHEIA PRIME"
+	_telescope_marker.text = _latest_marker()
 	_telescope_marker.font = FONT
 	_telescope_marker.font_size = 52
 	_telescope_marker.pixel_size = 0.0075
@@ -602,21 +644,21 @@ func _pose_telescope() -> void:
 
 
 ## Náhľad: ďalekohľad sa pootočí podľa nabitia (málo = nedotočí, priveľa = pretočí) a vráti sa späť.
-func _preview_telescope(count: int) -> void:
+func _preview_telescope(count: int, target: int) -> void:
 	var rest := _telescope_pose(Campaign.observatory == 2)
 	var aim := _telescope_pose(true)
-	var reach := float(count) / ObservatoryRepair.TARGET
+	var reach := float(count) / target
 	_pose_telescope()
 	_telescope_motion = create_tween().set_trans(Tween.TRANS_SINE)
 	_telescope_motion.tween_property(_telescope, "rotation:y", lerpf(rest.x, aim.x, reach), 0.45)
 	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", lerpf(rest.y, aim.y, minf(reach, 1.0)), 0.45)
-	if count != ObservatoryRepair.TARGET:
+	if count != target:
 		_telescope_motion.tween_interval(0.25)
 		_telescope_motion.tween_property(_telescope, "rotation:y", rest.x, 0.4)
 		_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", rest.y, 0.4)
 
 
-## Postup je už uložený; ďalekohľad sa dotočí, rozsvieti značku a R-7 sa pozrie von.
+## Postup je už uložený; ďalekohľad sa dotočí (z náhľadu), rozsvieti značku a R-7 sa pozrie von.
 func _telescope_online() -> void:
 	# Zatvorenie panelu vracia uloženú polohu; dotáčanie pokračuje odtiaľ, kam došiel náhľad.
 	var turned := Vector2(_telescope.rotation.y, _telescope_tube.rotation.x)

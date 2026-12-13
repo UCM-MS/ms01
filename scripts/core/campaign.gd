@@ -70,6 +70,8 @@ var god_mode := false
 var observatory := 0
 ## Dielňa poslala hráča rovno k ďalekohľadu (jednorazovo, neukladá sa).
 var open_observatory := false
+## Hotové opravy na vyhliadke: id úlohy -> prvý test bol správny bez pomoci (záznam pre pilot).
+var repairs: Dictionary = {}
 
 
 func _ready() -> void:
@@ -114,6 +116,13 @@ func complete_foundation(episode: String) -> void:
 func reach_observatory(stage: int) -> void:
 	if stage > observatory:
 		observatory = mini(stage, 2)
+		save_progress()
+
+
+## Zapíše len prvé dokončenie, aby opakovanie neprepísalo samostatnú odpoveď.
+func record_repair(id: String, independent: bool) -> void:
+	if not repairs.has(id):
+		repairs[id] = independent
 		save_progress()
 
 
@@ -197,6 +206,7 @@ func reset() -> void:
 	god_mode = false
 	observatory = 0
 	open_observatory = false
+	repairs = {}
 
 
 func save_progress() -> void:
@@ -211,6 +221,7 @@ func save_progress() -> void:
 	file.set_value("learning", "checkpoint", learning_checkpoint)
 	file.set_value("learning", "legacy_campaign_access", legacy_campaign_access)
 	file.set_value("observatory", "stage", observatory)
+	file.set_value("observatory", "repairs", repairs)
 	file.save(save_path)
 
 
@@ -228,6 +239,8 @@ func load_progress() -> void:
 	learning_checkpoint = file.get_value("learning", "checkpoint", {})
 	var stage: Variant = file.get_value("observatory", "stage", 0)
 	observatory = clampi(stage, 0, 2) if stage is int else 0
+	var done: Variant = file.get_value("observatory", "repairs", {})
+	repairs = done if done is Dictionary else {}
 	legacy_campaign_access = file.get_value(
 		"learning", "legacy_campaign_access",
 		not file.has_section("learning") and (FIRST_LESSON in lessons_done or not ranks.is_empty())
