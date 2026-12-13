@@ -1,0 +1,22 @@
+{
+	"reactor": {"title": "REAKTOR", "jobs": [
+		{"id": "reactor_half_1", "kind": "half", "prompt": "Chladič sa otvorí až pri polovici nabitia. Ktorá kazeta ho otvorí? Najprv odhadni, potom otestuj.", "options": [[4, 9], [5, 8]]},
+		{"id": "reactor_half_2", "kind": "half", "prompt": "Ten istý chladič, iné kazety. Ktorá má aspoň polovicu?", "options": [[5, 9], [3, 7]]},
+		{"id": "reactor_one_1", "kind": "one", "prompt": "Obe kazety majú viac ako polovicu. Ktorá je bližšie k plnej? Pozri, koľko každej chýba do celku.", "options": [[2, 3], [3, 4]]},
+		{"id": "reactor_one_2", "kind": "one", "prompt": "Ktorá kazeta je bližšie k plnej?", "options": [[5, 6], [4, 5]]}
+	]},
+	"supply": {"title": "SKLAD", "jobs": [
+		{"id": "supply_quantity_1", "kind": "quantity", "prompt": "Pošli tri štvrtiny z 12 článkov. Rozdeľ články do rovnakých priečinkov a vyber, koľko priečinkov letí.", "total": 12, "fraction": [3, 4]},
+		{"id": "supply_quantity_2", "kind": "quantity", "prompt": "Pošli dve pätiny z 10 článkov.", "total": 10, "fraction": [2, 5]},
+		{"id": "supply_quantity_3", "kind": "quantity", "prompt": "Pošli päť šestín z 18 článkov.", "total": 18, "fraction": [5, 6]},
+		{"id": "supply_share_1", "kind": "share", "prompt": "Tri rovnaké pásy energie sa delia spravodlivo medzi štyri drony. Koľko jedného pásu dostane každý dron?", "strips": 3, "receivers": 4, "options": [[1, 4], [3, 4], [4, 3], [1, 3]]},
+		{"id": "supply_share_2", "kind": "share", "prompt": "Dva rovnaké pásy sa delia medzi troch dronov. Koľko jedného pásu dostane každý?", "strips": 2, "receivers": 3, "options": [[1, 3], [2, 3], [3, 2], [1, 2]]}
+	]},
+	"exchange": {"title": "SPOJOVŇA", "jobs": [
+		{"id": "exchange_add_1", "kind": "add", "prompt": "Spoj polovicu a štvrtinu do jedného konektora. Rôzne dieliky sa spojiť nedajú, najprv ich rozmeň na rovnaké.", "pieces": [[1, 2], [1, 4]]},
+		{"id": "exchange_add_2", "kind": "add", "prompt": "Spoj tretinu a šestinu.", "pieces": [[1, 3], [1, 6]]},
+		{"id": "exchange_add_3", "kind": "add", "prompt": "Spoj polovicu a tretinu. Tu treba rozmeniť oba dieliky.", "pieces": [[1, 2], [1, 3]]},
+		{"id": "exchange_sub_1", "kind": "subtract", "prompt": "Od piatich šestín odpoj tretinu.", "pieces": [[5, 6], [1, 3]]},
+		{"id": "exchange_sub_2", "kind": "subtract", "prompt": "Od troch štvrtín odpoj polovicu.", "pieces": [[3, 4], [1, 2]]}
+	]}
+}

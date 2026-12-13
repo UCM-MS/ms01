@@ -32,6 +32,7 @@ var _lesson_scroll: ScrollContainer
 var _notation: FractionStrip
 var _display: PanelContainer
 var _board: Workbench
+var _machine: WorkshopMachine
 var _choices: VBoxContainer
 var _tools: HBoxContainer
 var _section_choice: Label
@@ -114,6 +115,8 @@ func _show_task() -> void:
 	_next.hide()
 	_reset_controls()
 	_show_sidebar()
+	_machine.reset()
+	_board.reset()
 	_draw_task()
 
 
@@ -284,7 +287,13 @@ func _change_amount(delta: int) -> void:
 		_set_point(clampi(maxi(_selected, 0) + delta, 0, int(_task["answer"][1])))
 	else:
 		_numerator = clampi(_numerator + delta, 0, _denominator)
+		Audio.sfx("tick", 1.0 + _numerator * 0.05)
 		_draw_task()
+
+
+func _drag_piece(delta: int) -> void:
+	if not _finished and not _retry:
+		_change_amount(delta)
 
 
 func _draw_task() -> void:
@@ -321,7 +330,24 @@ func _draw_task() -> void:
 		items = [_fraction_item(_task["answer"])]
 	if _task.has("equation") and (kind != "worked" or _revealed):
 		items = [_fraction_item(_task["equation"][0]), "=", _fraction_item(_task["equation"][1])]
+	_board.draggable = kind == "build" and not _finished and not _retry
 	_board.show_model(strips, axis, overlay, kind == "line" and not _finished and not _retry)
+	match kind:
+		"build":
+			_machine.show_value(_numerator, _denominator)
+		"line":
+			_machine.show_value(maxi(_selected, 0), int(_task["answer"][1]))
+		"partition":
+			_machine.show_value(0, (strips[0]["cuts"] as Array).size())
+		_:
+			if _task.has("notation") and _revealed:
+				_machine.show_value(int(_task["notation"][0]), int(_task["notation"][1]))
+			elif not strips.is_empty():
+				var first: Variant = strips[0]
+				var parts: int = (first["cuts"] as Array).size() if first is Dictionary else int(first[1])
+				_machine.show_value(int(first["filled"]) if first is Dictionary else int(first[0]), parts)
+			else:
+				_machine.show_value(0, 1)
 	_notation.items = items
 	_notation.visible = not items.is_empty() or (kind == "worked" and (_task.has("notation") or _task.has("equation")))
 	if is_instance_valid(_section_choice) and not _finished and not _retry:
@@ -356,6 +382,9 @@ func _verify() -> void:
 		return
 	_feedback.text = _task["hint"]
 	_feedback.modulate = GOLD
+	Audio.sfx("wrong")
+	_board.flash_wrong()
+	_machine.fail()
 	if _step >= 2:
 		_retry = true
 		_variant += 1
@@ -379,6 +408,8 @@ func _accept(message: String) -> void:
 	_feedback.text = message
 	_feedback.modulate = CYAN
 	Audio.sfx("correct")
+	_board.celebrate()
+	_machine.power_up()
 	if _step == STAGES.size() - 1 and not _review:
 		Campaign.complete_foundation(_episodes[_episode]["id"])
 	elif not _review:
@@ -486,11 +517,14 @@ func _build_ui() -> void:
 	_board = Workbench.new()
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_board.point_selected.connect(_set_point)
+	_board.piece_dragged.connect(_drag_piece)
 	display_row.add_child(_board)
 	_notation = FractionStrip.new()
 	_notation.custom_minimum_size.x = 150
 	_notation.font_size = 30
 	display_row.add_child(_notation)
+	_machine = WorkshopMachine.new()
+	display_row.add_child(_machine)
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 4)
 	column.add_child(_choices)
