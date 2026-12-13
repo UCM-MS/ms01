@@ -40,6 +40,7 @@ var _next: Button
 var _back: Button
 var _return_button: Button
 var _prep: Button
+var _observatory: Button
 var _choice_buttons: Array[Button] = []
 var _subtract: Button
 var _add: Button
@@ -108,6 +109,7 @@ func _show_task() -> void:
 	_lesson_scroll.scroll_vertical = 0
 	_display.show()
 	_prep.hide()
+	_observatory.hide()
 	_back.visible = _review
 	_next.hide()
 	_reset_controls()
@@ -132,6 +134,7 @@ func _show_overview(message: String) -> void:
 	_next.hide()
 	_back.hide()
 	_prep.visible = Campaign.FIRST_LESSON not in Campaign.lessons_done
+	_observatory.visible = Campaign.observatory < 2
 	(_prep if _prep.visible else _return_button).grab_focus()
 
 
@@ -417,6 +420,12 @@ func _resume() -> void:
 		_open_episode(index)
 
 
+## Jednorazová pozvánka: základňa otvorí opravu ďalekohľadu a požiadavku zmaže.
+func _open_observatory() -> void:
+	Campaign.open_observatory = true
+	Settings.go_to(Campaign.HOMEBASE)
+
+
 func _open_prep() -> void:
 	Campaign.open_lesson(Campaign.FIRST_LESSON, Campaign.after_learning)
 
@@ -506,6 +515,9 @@ func _build_ui() -> void:
 	_prep = _button("Krátenie pred kampaňou", true)
 	_prep.pressed.connect(_open_prep)
 	foot.add_child(_prep)
+	_observatory = _button("Oživ vyhliadku", true)
+	_observatory.pressed.connect(_open_observatory)
+	foot.add_child(_observatory)
 
 
 func _label(caption: String, font_size: int, color: Color, bold := false) -> Label:

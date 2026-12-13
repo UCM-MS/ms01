@@ -19,6 +19,8 @@ var bars: Array = []
 var line: Array = []
 var overlay: Array = []
 var interactive := false
+## Koľko celkov má os (0, 1, 2…); pruhy aj os sa delia na rovnaké priehradky.
+var wholes := 1
 
 
 func show_model(strips: Array, axis: Array, pieces: Array, can_place: bool) -> void:
@@ -68,6 +70,9 @@ func _draw() -> void:
 		else:
 			_draw_bar(sizes, filled, y, breadth, color)
 		y += BAR_SPACING
+	for whole in range(1, wholes):
+		var edge := _start() + _width() * whole / wholes
+		draw_line(Vector2(edge, BAR_TOP - 8.0), Vector2(edge, y - BAR_SPACING + BAR_HEIGHT + 8.0), INK, 4.0)
 	if not overlay.is_empty():
 		_draw_overlay(y)
 	if not line.is_empty():
@@ -149,8 +154,9 @@ func _draw_axis(y: float) -> void:
 	for tick in range(divisions + 1):
 		var at := from + Vector2(step * tick, 0.0)
 		draw_line(at - Vector2(0, 9), at + Vector2(0, 9), INK, 2.0, true)
-	draw_string(FONT, from + Vector2(-4, 34), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
-	draw_string(FONT, from + Vector2(_width() - 7, 34), "1", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	for whole in wholes + 1:
+		var label_at := from + Vector2(_width() * whole / wholes - (4.0 if whole == 0 else 7.0), 34)
+		draw_string(FONT, label_at, str(whole), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
 	var point := int(line[1])
 	if point < 0:
 		return
