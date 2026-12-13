@@ -34,6 +34,7 @@
 	"stations": [
 		{"id":"workshop","at":[17.15,10.15],"rot":90,"name":"DIELŇA ZLOMKOV","info":"uč sa zlomky","learning":true},
 		{"id":"lift","at":[18.65,14.4],"rot":0,"name":"KAMPAŇ","info":"výťah k misiám","mission":true},
+		{"id":"observatory","at":[14.2,3.4],"rot":0,"name":"ĎALEKOHĽAD","info":"oživ vyhliadku","observatory":true,"telescope":[13,2.3]},
 		{"id":"lab","at":[21.75,10.15],"rot":-90,"name":"FRAKTÁLY","info":"vyskúšaj tri rastúce vzory","fractal_lab":true},
 		{"id":"reduce","at":[5.85,7.15],"rot":0,"name":"KRÁTENIE","info":"lekcia · prax · arkáda","lesson":"res://data/prologue.json","topic":"zaklady"},
 		{"id":"compare","at":[3.75,7.15],"rot":0,"name":"POROVNÁVANIE","info":"lekcia · prax · arkáda","lesson":"res://data/lessons/porovnavanie.json","topic":"porovnavanie"},

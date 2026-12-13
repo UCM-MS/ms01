@@ -271,6 +271,7 @@ func _homebase() -> void:
 		base._yaw = side * 0.42
 		await _wait(0.25)
 		await _shot("03_homebase_view_%d" % side)
+	base = await _observatory(base)
 	var topic := _base_station(base, "add")
 	_approach_station(base, topic)
 	base.use_station(topic)
@@ -345,6 +346,68 @@ func _homebase() -> void:
 	_check(Campaign.lessons_complete() and Campaign.unlocked(Campaign.MISSIONS.size() - 1), "Kód unlockall neodomkol misie")
 	base.start_mission(0)
 	await _wait(1.2)
+
+
+## Oprava vyhliadky: pozvánka z dielne, hranice 0 a 8, náhľad 4/5/6, zrušenie náhľadu po úprave a uloženie.
+func _observatory(base: Homebase) -> Homebase:
+	_approach_station(base, _base_station(base, "workshop"))
+	await _wait(0.25)
+	await _key(KEY_E)
+	await _wait(0.65)
+	var workshop := _scene()
+	_check(workshop._observatory.visible, "Dielňa neponúkla opravu vyhliadky")
+	workshop._observatory.pressed.emit()
+	await _wait(0.65)
+	base = _scene() as Homebase
+	_check(base._panel.visible and not Campaign.open_observatory and base._near.get("id") == "observatory", "Pozvánka neotvorila ďalekohľad")
+	var repair := base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.add_button.has_focus(), "Oprava nemá fokus")
+	_check(ObservatoryRepair.pieces(3) == "tri štvrtiny" and ObservatoryRepair.pieces(5) == "päť štvrtín", "Zlý slovenský tvar štvrtín")
+	await _shot("21_observatory_start")
+	repair.change(-1)
+	_check(repair.count == 0, "Počet dielikov klesol pod nulu")
+	for piece in 4:
+		await _key(KEY_ENTER)
+	_check(repair.count == 4 and Campaign.observatory == 1, "Enter nepridal dieliky alebo sa neuložil prvý celok")
+	repair.test()
+	_check(repair.launch_button.disabled and repair._feedback.text.begins_with("Chýba jedna štvrtina"), "Štyri štvrtiny prešli")
+	await _key(KEY_ESCAPE)
+	var rest := base._telescope_pose(false)
+	_check(not base._panel.visible and is_equal_approx(base._telescope.rotation.y, rest.x), "Zrušený náhľad nevrátil ďalekohľad")
+	await _wait(0.2)
+	base.use_station(_base_station(base, "observatory"))
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 4, "Oprava nepokračovala od jedného celku")
+	await _shot("21_observatory_reopen")
+	for piece in 5:
+		repair.change(1)
+	_check(repair.count == 8, "Počet dielikov prešiel cez dve priehradky")
+	repair.change(-2)
+	repair.test()
+	_check(repair._feedback.text.begins_with("Jedna štvrtina je navyše"), "Šesť štvrtín sa neohlásilo ako navyše")
+	repair.launch()
+	_check(Campaign.observatory == 1, "Ďalekohľad sa spustil bez správneho náhľadu")
+	repair.change(-1)
+	repair.test()
+	_check(not repair.launch_button.disabled, "Päť štvrtín neprešlo")
+	await _shot("21_observatory_aligned")
+	repair.change(1)
+	repair.change(-1)
+	repair.launch()
+	_check(repair.launch_button.disabled and Campaign.observatory == 1, "Úprava po úspechu nezrušila náhľad")
+	repair.test()
+	base._yaw += TAU * 3.0  # hráč sa predtým veľakrát otočil
+	repair.launch_button.pressed.emit()
+	Campaign.load_progress()
+	_check(Campaign.observatory == 2 and not base._panel.visible and base._telescope_marker.visible, "Spustenie sa neuložilo alebo neukázalo výhľad")
+	await _wait(0.8)
+	await _shot("21_observatory_online")
+	_check(absf(base._yaw - TAU * 3.0 - base._telescope_pose(true).x) < 1.0, "Odhalenie roztočilo kameru")
+	base.use_station(_base_station(base, "observatory"))
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 5, "Hotová oprava sa neobnovila")
+	await _key(KEY_ESCAPE)
+	return base
 
 
 func _fractal_lab() -> void:
@@ -900,6 +963,19 @@ func _test_campaign() -> void:
 	Campaign.reset()
 	Campaign.load_progress()
 	_check(Campaign.learning_done.is_empty() and Campaign.unlocked(1) and Campaign.ranks[first] == "P", "Starý postup sa nezachoval")
+	_check(Campaign.observatory == 0, "Starý postup bez vyhliadky nezačal od nuly")
+	legacy.set_value("observatory", "stage", "zlé")
+	legacy.save(Campaign.save_path)
+	Campaign.load_progress()
+	_check(Campaign.observatory == 0, "Neplatný stav vyhliadky prešiel")
+	legacy.set_value("observatory", "stage", 9)
+	legacy.save(Campaign.save_path)
+	Campaign.load_progress()
+	_check(Campaign.observatory == 2, "Stav vyhliadky mimo rozsahu sa neobmedzil")
+	Campaign.reach_observatory(1)
+	_check(Campaign.observatory == 2, "Opakovanie znížilo postup vyhliadky")
+	Campaign.reset()
+	_check(Campaign.observatory == 0, "Nová hra nezmazala vyhliadku")
 
 
 func _scene() -> Node:
