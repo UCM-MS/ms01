@@ -21,6 +21,10 @@ var overlay: Array = []
 var interactive := false
 ## Koľko celkov má os (0, 1, 2…); pruhy aj os sa delia na rovnaké priehradky.
 var wholes := 1
+## false: os ukáže len krajné čísla a pruh nedelí celky (hráč hľadá jeden celok sám).
+var show_wholes := true
+## Zvýraznené úseky osi [od, do] v dielikoch (pomoc).
+var marks: Array = []
 
 
 func show_model(strips: Array, axis: Array, pieces: Array, can_place: bool) -> void:
@@ -70,7 +74,7 @@ func _draw() -> void:
 		else:
 			_draw_bar(sizes, filled, y, breadth, color)
 		y += BAR_SPACING
-	for whole in range(1, wholes):
+	for whole in range(1, wholes if show_wholes else 1):
 		var edge := _start() + _width() * whole / wholes
 		draw_line(Vector2(edge, BAR_TOP - 8.0), Vector2(edge, y - BAR_SPACING + BAR_HEIGHT + 8.0), INK, 4.0)
 	if not overlay.is_empty():
@@ -155,8 +159,12 @@ func _draw_axis(y: float) -> void:
 		var at := from + Vector2(step * tick, 0.0)
 		draw_line(at - Vector2(0, 9), at + Vector2(0, 9), INK, 2.0, true)
 	for whole in wholes + 1:
+		if not show_wholes and whole not in [0, wholes]:
+			continue
 		var label_at := from + Vector2(_width() * whole / wholes - (4.0 if whole == 0 else 7.0), 34)
 		draw_string(FONT, label_at, str(whole), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	for mark: Array in marks:
+		draw_line(from + Vector2(step * mark[0], 0), from + Vector2(step * mark[1], 0), GOLD, 7.0)
 	var point := int(line[1])
 	if point < 0:
 		return

@@ -1,0 +1,6 @@
+[
+	{"id":"telescope","title":"ĎALEKOHĽAD","prompt":"Ďalekohľad potrebuje päť štvrtín jednej priehradky. Pridaj dieliky a otestuj.","unit":4,"start":0,"target":5,"launch":"Spustiť ďalekohľad","marker":"POZOROVANIE 1\nTHEIA PRIME"},
+	{"id":"zoom","title":"PRIBLÍŽENIE","prompt":"Priblíženie potrebuje päť štvrtín. V priehradkách sú už tri štvrtiny. Koľko treba pridať?","unit":4,"start":3,"target":5,"launch":"Priblížiť","marker":"POZOROVANIE 2\nPOLÁRNA ČIAPKA"},
+	{"id":"filter","title":"FILTER","prompt":"Filter znesie len tri štvrtiny. V priehradkách je šesť štvrtín. Odober, čo je navyše.","unit":4,"start":6,"target":3,"launch":"Zapnúť filter","marker":"POZOROVANIE 3\nOBLAČNÉ PÁSY"},
+	{"id":"calibrate","title":"KALIBRÁCIA","prompt":"Nová os má iné značky a končí pri 2. Nájdi, kde končí jeden celok, a nabi sedem šestín.","unit":6,"start":0,"target":7,"hide_one":true,"launch":"Kalibrovať","marker":"POZOROVANIE 4\nKALIBROVANÝ ĎALEKOHĽAD"}
+]
