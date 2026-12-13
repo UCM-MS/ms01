@@ -72,6 +72,10 @@ var observatory := 0
 var open_observatory := false
 ## Hotové opravy na vyhliadke: id úlohy -> prvý test bol správny bez pomoci (záznam pre pilot).
 var repairs: Dictionary = {}
+## Miestnosti základne, ktorých dvere sa už otvorili (animácia otvorenia len raz).
+var rooms_seen: Array = []
+## Najlepší výsledok vo Výzvach: koľko z piatich úloh prešlo na prvý pokus.
+var challenge_best := 0
 
 
 func _ready() -> void:
@@ -117,6 +121,28 @@ func reach_observatory(stage: int) -> void:
 	if stage > observatory:
 		observatory = mini(stage, 2)
 		save_progress()
+
+
+## Podmienka dverí miestnosti z data/homebase.json, napr. "episode:comparison" alebo "rooms:supply,reactor".
+func room_open(needs: String) -> bool:
+	if all_unlocked or legacy_campaign_access:
+		return true
+	var arg := needs.substr(needs.find(":") + 1)  # cesta lekcie sama obsahuje "res://"
+	match needs.get_slice(":", 0):
+		"observatory":
+			return observatory == 2
+		"episode":
+			return arg in learning_done
+		"lesson":
+			return arg in lessons_done
+		"rooms":
+			return Array(arg.split(",")).all(room_done)
+	return false
+
+
+## Všetky úlohy hry v miestnosti (data/games.json) sú hotové.
+func room_done(room: String) -> bool:
+	return RoomGame.games()[room]["jobs"].all(func(job: Dictionary) -> bool: return repairs.has(job["id"]))
 
 
 ## Zapíše len prvé dokončenie, aby opakovanie neprepísalo samostatnú odpoveď.
@@ -207,6 +233,8 @@ func reset() -> void:
 	observatory = 0
 	open_observatory = false
 	repairs = {}
+	rooms_seen = []
+	challenge_best = 0
 
 
 func save_progress() -> void:
@@ -222,6 +250,8 @@ func save_progress() -> void:
 	file.set_value("learning", "legacy_campaign_access", legacy_campaign_access)
 	file.set_value("observatory", "stage", observatory)
 	file.set_value("observatory", "repairs", repairs)
+	file.set_value("base", "rooms_seen", rooms_seen)
+	file.set_value("base", "challenge_best", challenge_best)
 	file.save(save_path)
 
 
@@ -241,6 +271,10 @@ func load_progress() -> void:
 	observatory = clampi(stage, 0, 2) if stage is int else 0
 	var done: Variant = file.get_value("observatory", "repairs", {})
 	repairs = done if done is Dictionary else {}
+	var seen: Variant = file.get_value("base", "rooms_seen", [])
+	rooms_seen = seen if seen is Array else []
+	var best: Variant = file.get_value("base", "challenge_best", 0)
+	challenge_best = clampi(best, 0, 5) if best is int else 0
 	legacy_campaign_access = file.get_value(
 		"learning", "legacy_campaign_access",
 		not file.has_section("learning") and (FIRST_LESSON in lessons_done or not ranks.is_empty())

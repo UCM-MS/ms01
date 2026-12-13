@@ -40,6 +40,8 @@ var sfx_volume := 1.0
 var assist := false
 ## Študentský režim: roboty stoja a strážca nemá časový limit, na odpoveď je neobmedzený čas.
 var student := false
+## Menej pohybu: animácie skočia rovno na koniec (rovnaký výsledok, bez pohybu).
+var reduced_motion := false
 
 
 func _ready() -> void:
@@ -63,6 +65,7 @@ func save_settings() -> void:
 	file.set_value("game", "approach_time", approach_time)
 	file.set_value("game", "assist", assist)
 	file.set_value("game", "student", student)
+	file.set_value("game", "reduced_motion", reduced_motion)
 	file.set_value("audio", "music", music_volume)
 	file.set_value("audio", "sfx", sfx_volume)
 	file.save(PATH)
@@ -76,6 +79,7 @@ func load_settings() -> void:
 	approach_time = clampf(file.get_value("game", "approach_time", approach_time), MIN_TIME, MAX_TIME)
 	assist = file.get_value("game", "assist", assist)
 	student = file.get_value("game", "student", student)
+	reduced_motion = file.get_value("game", "reduced_motion", reduced_motion)
 	music_volume = file.get_value("audio", "music", music_volume)
 	sfx_volume = file.get_value("audio", "sfx", sfx_volume)
 

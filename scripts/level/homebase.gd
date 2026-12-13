@@ -6,6 +6,13 @@ const DATA := "res://data/homebase.json"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const HOLOGRAM: PackedScene = preload("res://scenes/ui/fractal_hologram.tscn")
 const SpaceView := preload("res://scripts/level/space_view.gd")
+## Hra podľa druhu úlohy v data/games.json.
+const GAME_SCRIPTS := {
+	"half": preload("res://scripts/ui/benchmark_game.gd"), "one": preload("res://scripts/ui/benchmark_game.gd"),
+	"quantity": preload("res://scripts/ui/supply_game.gd"), "share": preload("res://scripts/ui/supply_game.gd"),
+	"add": preload("res://scripts/ui/exchange_game.gd"), "subtract": preload("res://scripts/ui/exchange_game.gd"),
+}
+const CHALLENGE_SIZE := 5
 const FONT: Font = preload("res://assets/ui/font_bold.tres")
 const SPEED := 4.0
 const TURN_SPEED := 2.4
@@ -49,6 +56,11 @@ var _telescope: Node3D
 var _telescope_tube: Node3D
 var _telescope_marker: Label3D
 var _telescope_motion: Tween
+## Dvere miestností: kópie záznamov "gates" s uzlami "field", "label" a stavom "open".
+var _gates: Array = []
+var _toast: Label
+var _challenge: Array = []
+var _challenge_score := 0
 ## R-7 stojí pri tajnej skrinke; na začiatku true, aby sa po návrate hneď neotvorila.
 
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -73,6 +85,8 @@ func _ready() -> void:
 			_add_lab_hologram(station)
 		if station.has("telescope"):
 			_build_telescope(station["telescope"])
+	for gate: Dictionary in _data.get("gates", []):
+		_build_gate(gate.duplicate())
 	var spot: Array = [_data["start"][0], _data["start"][1], 0.0]
 	if Campaign.base_spot is Array and Campaign.base_spot.size() == 3:
 		if _free(builder.to_world(Campaign.base_spot)):
@@ -83,6 +97,7 @@ func _ready() -> void:
 	rig.right_arm.visible = false
 	_build_ui()
 	_update_status()
+	_refresh_gates()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Audio.music("home_base")
 	if Campaign.open_observatory:
@@ -133,7 +148,8 @@ func _process(delta: float) -> void:
 	rig.rotation.y = _yaw
 	rig.camera.rotation.x = _pitch
 	_near = _nearest_station()
-	var on_deck := rig.global_position.z < 6.0 * builder.cell_size
+	var cell := rig.global_position / builder.cell_size
+	var on_deck := cell.z < 6.0 and cell.x >= 8.0 and cell.x < 16.0
 	_status.visible = not on_deck and not _panel.visible
 	_controls_hint.visible = _hint_time > 0.0 and not on_deck and not _panel.visible
 	_prompt.visible = not _near.is_empty() and not _panel.visible
@@ -168,7 +184,7 @@ func _axis(negative: Key, positive: Key) -> float:
 
 
 func _free(point: Vector3) -> bool:
-	if not builder.is_open(point, RADIUS):
+	if not builder.is_open(point, RADIUS) or _locked_at(point):
 		return false
 	for station: Dictionary in _stations:
 		if _flat(point).distance_to(_flat(builder.to_world(station["at"]))) < DESK_RADIUS:
@@ -194,6 +210,8 @@ func _nearest_station() -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance := REACH
 	for station: Dictionary in _stations:
+		if room_locked(station.get("room", "")):
+			continue  # terminál za zamknutými dverami sa nedá použiť cez stenu
 		var distance := _flat(rig.global_position).distance_to(_flat(builder.to_world(station["at"])))
 		if distance < best_distance:
 			best = station
@@ -223,6 +241,10 @@ func use_station(station: Dictionary) -> void:
 		_leave(Campaign.open_fractal_lab.bind(scene_file_path))
 	elif station.get("observatory", false):
 		_open_observatory()
+	elif station.has("game"):
+		_open_room_log(station["game"], "")
+	elif station.get("challenge", false):
+		_open_challenge()
 	else:
 		_open_topic_station(station)
 
@@ -429,6 +451,18 @@ func _build_ui() -> void:
 	_controls_hint.text = "WASD / šípky · myš · E terminál · Esc menu"
 	root.add_child(_controls_hint)
 
+	_toast = Label.new()
+	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast.offset_left = -420
+	_toast.offset_right = 420
+	_toast.offset_top = 70
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_font_size_override("font_size", 28)
+	_toast.add_theme_color_override("font_color", Color("#ffc989"))
+	_toast.add_theme_constant_override("outline_size", 8)
+	_toast.visible = false
+	root.add_child(_toast)
+
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -627,6 +661,11 @@ func _material(color: Color, glow := false) -> StandardMaterial3D:
 	return mat
 
 
+## Dĺžka pohybu; pri Menej pohybu skočí rovno na koniec.
+func _motion(seconds: float) -> float:
+	return 0.0 if Settings.reduced_motion else seconds
+
+
 ## Uložená poloha: kým ďalekohľad nebeží, hlaveň visí nadol a natočená nabok.
 func _telescope_pose(online: bool) -> Vector2:
 	return Vector2(0.03, 0.2) if online else Vector2(0.55, -0.35)
@@ -650,12 +689,12 @@ func _preview_telescope(count: int, target: int) -> void:
 	var reach := float(count) / target
 	_pose_telescope()
 	_telescope_motion = create_tween().set_trans(Tween.TRANS_SINE)
-	_telescope_motion.tween_property(_telescope, "rotation:y", lerpf(rest.x, aim.x, reach), 0.45)
-	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", lerpf(rest.y, aim.y, minf(reach, 1.0)), 0.45)
+	_telescope_motion.tween_property(_telescope, "rotation:y", lerpf(rest.x, aim.x, reach), _motion(0.45))
+	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", lerpf(rest.y, aim.y, minf(reach, 1.0)), _motion(0.45))
 	if count != target:
-		_telescope_motion.tween_interval(0.25)
-		_telescope_motion.tween_property(_telescope, "rotation:y", rest.x, 0.4)
-		_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", rest.y, 0.4)
+		_telescope_motion.tween_interval(_motion(0.25))
+		_telescope_motion.tween_property(_telescope, "rotation:y", rest.x, _motion(0.4))
+		_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", rest.y, _motion(0.4))
 
 
 ## Postup je už uložený; ďalekohľad sa dotočí (z náhľadu), rozsvieti značku a R-7 sa pozrie von.
@@ -669,10 +708,153 @@ func _telescope_online() -> void:
 	var aim := _telescope_pose(true)
 	_telescope_marker.visible = true
 	_telescope_motion = create_tween().set_trans(Tween.TRANS_SINE)
-	_telescope_motion.tween_property(_telescope, "rotation:y", aim.x, 0.6)
-	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", aim.y, 0.6)
-	_telescope_motion.parallel().tween_property(self, "_yaw", _yaw + angle_difference(_yaw, aim.x), 0.6)
-	_telescope_motion.parallel().tween_property(self, "_pitch", 0.15, 0.6)
+	_telescope_motion.tween_property(_telescope, "rotation:y", aim.x, _motion(0.6))
+	_telescope_motion.parallel().tween_property(_telescope_tube, "rotation:x", aim.y, _motion(0.6))
+	_telescope_motion.parallel().tween_property(self, "_yaw", _yaw + angle_difference(_yaw, aim.x), _motion(0.6))
+	_telescope_motion.parallel().tween_property(self, "_pitch", 0.15, _motion(0.6))
+	_refresh_gates()
+
+
+# ---------------------------------------------------------------- Miestnosti
+
+## Silové pole cez bunky dverí a nápis nad nimi; stav nastaví `_refresh_gates`.
+func _build_gate(gate: Dictionary) -> void:
+	var cells: Array = gate["cells"]
+	var first := builder.to_world(cells[0])
+	var last := builder.to_world(cells[-1])
+	var center := (first + last) / 2.0 + Vector3.ONE * builder.cell_size / 2.0
+	var field := _fixture(Vector3(center.x, 1.5, center.z), Vector3(last.x - first.x + builder.cell_size, 3.0, 0.12), Color(1.0, 0.3, 0.3, 0.35), true)
+	var mat := field.material_override as StandardMaterial3D
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var label := Label3D.new()
+	label.position = Vector3(center.x, 3.3, center.z)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font = FONT
+	label.font_size = 48
+	label.pixel_size = 0.006
+	label.outline_size = 12
+	builder.add_child(label)
+	gate["field"] = field
+	gate["label"] = label
+	gate["open"] = false
+	_gates.append(gate)
+
+
+## Otvorí dvere, ktorých podmienka sa splnila; nové otvorenie sa raz ukáže a ohlási.
+func _refresh_gates() -> void:
+	for gate: Dictionary in _gates:
+		var open := Campaign.room_open(gate["needs"])
+		var field: MeshInstance3D = gate["field"]
+		var label: Label3D = gate["label"]
+		label.text = gate["name"] + ("" if open else "\nzamknuté")
+		label.modulate = Color("#82f3ff") if open else Color("#ff8a8a")
+		if open and not gate["open"] and gate["room"] not in Campaign.rooms_seen:
+			Campaign.rooms_seen.append(gate["room"])
+			Campaign.save_progress()
+			Audio.sfx("door")
+			show_toast("Otvorila sa nová miestnosť: " + gate["name"])
+			var fade := create_tween()
+			fade.tween_property(field, "scale:y", 0.01, 0.0 if Settings.reduced_motion else 1.0)
+			fade.tween_callback(field.hide)
+		else:
+			field.visible = not open
+		gate["open"] = open
+
+
+func show_toast(message: String) -> void:
+	_toast.text = message
+	_toast.modulate.a = 1.0
+	_toast.visible = true
+	var fade := create_tween()
+	fade.tween_interval(3.0)
+	fade.tween_property(_toast, "modulate:a", 0.0, _motion(0.6))
+	fade.tween_callback(_toast.hide)
+
+
+func room_locked(room: String) -> bool:
+	for gate: Dictionary in _gates:
+		if gate["room"] == room:
+			return not gate["open"]
+	return false
+
+
+## Bod (s polomerom R-7) zasahuje do buniek zamknutých dverí.
+func _locked_at(point: Vector3) -> bool:
+	for gate: Dictionary in _gates:
+		if gate["open"]:
+			continue
+		for cell: Array in gate["cells"]:
+			var area := Rect2(float(cell[0]) * builder.cell_size, float(cell[1]) * builder.cell_size, builder.cell_size, builder.cell_size).grow(RADIUS)
+			if area.has_point(_flat(point)):
+				return true
+	return false
+
+
+## Zoznam úloh hry v miestnosti; hotové majú ✓ a dajú sa zopakovať.
+func _open_room_log(room: String, message: String) -> void:
+	var game: Dictionary = RoomGame.games()[room]
+	var jobs: Array = game["jobs"]
+	var entries: Array = []
+	var done := 0
+	for index in jobs.size():
+		var job: Dictionary = jobs[index]
+		var finished := Campaign.repairs.has(job["id"])
+		done += int(finished)
+		entries.append(["Úloha %d%s" % [index + 1, "  ✓" if finished else ""], _open_game.bind(job, game["title"], _open_room_log.bind(room, "Úloha hotová.")) ])
+	entries.append(["Hotovo", _close_panel])
+	_open_panel(game["title"], entries, (message + " " if message else "") + "Hotové %d z %d úloh." % [done, jobs.size()])
+
+
+func _open_game(job: Dictionary, title: String, after: Callable, no_help := false) -> RoomGame:
+	var game: RoomGame = GAME_SCRIPTS[job["kind"]].new()
+	game.job = job
+	game.no_help = no_help
+	if after.is_valid():
+		game.solved.connect(_game_solved.bind(after, game))
+	_open_panel(title, [["Späť", _close_panel]], "", game)
+	game.first_control().grab_focus()
+	return game
+
+
+## Výsledok ostane chvíľu na obrazovke, potom pokračuje `after` (zoznam úloh alebo ďalšia výzva).
+func _game_solved(after: Callable, game: RoomGame) -> void:
+	_refresh_gates()
+	var wait := create_tween()
+	wait.tween_interval(0.2 if Settings.reduced_motion else 1.6)
+	wait.tween_callback(func() -> void:
+		# Len ak hráč medzitým neotvoril iný panel.
+		if is_instance_valid(game) and game.is_inside_tree() and _panel.visible and not _leaving:
+			after.call())
+
+
+func _open_challenge() -> void:
+	var best := "Najlepšie: %d z %d na prvý pokus." % [Campaign.challenge_best, CHALLENGE_SIZE]
+	_open_panel("VÝZVY", [["Začať výzvu", start_challenge], ["Späť", _close_panel]], "Päť zmiešaných úloh zo skladu, reaktora a spojovne, bez pomoci. " + best)
+
+
+func start_challenge() -> void:
+	_challenge = RoomGame.all_jobs()
+	_challenge.shuffle()
+	_challenge.resize(CHALLENGE_SIZE)
+	_challenge_score = 0
+	_next_challenge(false)
+
+
+## `scored`: predošlá úloha prešla na prvý pokus (uzol hry už môže byť uvoľnený).
+func _next_challenge(scored: bool) -> void:
+	_challenge_score += int(scored)
+	if _challenge.is_empty():
+		var record := _challenge_score > Campaign.challenge_best
+		Campaign.challenge_best = maxi(Campaign.challenge_best, _challenge_score)
+		Campaign.save_progress()
+		_open_panel("VÝZVA HOTOVÁ", [["Znova", start_challenge], ["Hotovo", _close_panel]],
+			"Na prvý pokus: %d z %d.%s" % [_challenge_score, CHALLENGE_SIZE, " Nový rekord!" if record else ""])
+		return
+	var job: Dictionary = _challenge.pop_front()
+	var number := CHALLENGE_SIZE - _challenge.size()
+	var game := _open_game(job, "VÝZVA %d / %d" % [number, CHALLENGE_SIZE], Callable(), true)
+	game.solved.connect(func() -> void: _game_solved(_next_challenge.bind(game._independent == true), game))
 
 
 ## Terminál v tajnej skrinke: správny kód označí všetky lekcie za hotové.
@@ -709,6 +891,7 @@ func _on_secret_code(text: String) -> void:
 	for station: Dictionary in _stations:
 		_add_sign(station)
 	_update_status()
+	_refresh_gates()
 	_open_panel("PRÍSTUP POVOLENÝ", [["Späť", _close_panel]], "Všetky lekcie sú hotové a prax, arkády aj všetky misie kampane sú odomknuté.")
 
 
@@ -786,5 +969,5 @@ func _leave(then: Callable) -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.get_parent().add_child(fade)
 	var tween := create_tween()
-	tween.tween_property(fade, "color:a", 1.0, 0.4)
+	tween.tween_property(fade, "color:a", 1.0, _motion(0.4))
 	tween.tween_callback(then)
