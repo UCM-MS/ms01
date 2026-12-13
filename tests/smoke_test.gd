@@ -140,7 +140,11 @@ func _play_foundations() -> void:
 	workshop._advance()
 	workshop._select(0)
 	workshop._verify()
-	_check(workshop._retry and Campaign.learning_checkpoint.get("variant") == 1, "Pomoc nevytvorila novú úlohu")
+	_check(not workshop._retry and workshop._missed and not workshop._confirm.disabled, "Po zlej odpovedi sa úloha nedá opraviť")
+	workshop._select(int(workshop._task["answer"]))
+	workshop._verify()
+	_check(workshop._retry and Campaign.learning_checkpoint.get("variant") == 1, "Po oprave neprišla nová podobná úloha")
+	_check(Campaign.repairs.get("dielna:equal_parts:2:0") == false, "Zlá prvá odpoveď v dielni sa nezapísala")
 	await _key(KEY_ESCAPE)
 	await _wait(0.35)
 	Campaign.load_progress()
@@ -484,7 +488,7 @@ func _observatory(base: Homebase) -> Homebase:
 	await _wait(1.8)
 	await _key(KEY_ESCAPE)
 	Campaign.load_progress()
-	_check(Campaign.repairs.size() == 4, "Záznam opráv sa neuložil")
+	_check(ObservatoryRepair.jobs().all(func(job: Dictionary) -> bool: return Campaign.repairs.has(job["id"])), "Záznam opráv sa neuložil")
 	return base
 
 
@@ -585,6 +589,14 @@ func _rooms(base: Homebase) -> Homebase:
 	_check(Campaign.challenge_best == Homebase.CHALLENGE_SIZE and _panel_button(base, "Znova") != null, "Výzva sa nedokončila alebo neuložila rekord")
 	await _shot("22_challenge_done")
 	await _key(KEY_ESCAPE)
+	Campaign.played["reactor"] = Campaign.today() - 2
+	base._toast.visible = false
+	base.suggest_review()
+	_check(base._toast.text.begins_with("Čas zopakovať: REAKTOR (naposledy pred 2 dňami)"), "Po pauze sa neponúklo opakovanie")
+	var record := Campaign.export_record("user://zaznam_test.csv")
+	var csv := FileAccess.get_file_as_string("user://zaznam_test.csv")
+	_check(not record.is_empty() and csv.contains("reactor_half_1;nie") and csv.contains("dielna:equal_parts:2:0;nie") and csv.contains("calibrate;ano"), "Záznam pre učiteľa nemá prvé odpovede")
+	DirAccess.remove_absolute(record)
 	return base
 
 
