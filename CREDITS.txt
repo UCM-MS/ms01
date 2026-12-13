@@ -214,3 +214,11 @@ audio/sfx/telescope_on.wav
   "Mecha TURN ON - OFF 3" z MECHA SOUNDS ASSET PACK od Helton Yan (URL: DOPLNIŤ, balík neobsahuje odkaz).
   Licencia: CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
   Úpravy: stereo zmiešané do mono. Zvuk ďalekohľadu na vyhliadke základne po oprave.
+
+audio/sfx/cut.wav, machine_on.wav
+  "laser-zing-shot" a "quick-charge-ready" zo Sci-Fi Weapon Sound Effects od Qvantor (https://chisper.qvantor.org).
+  Licencia: CC0 1.0. Úpravy: prevedené na mono 16 bit, skrátené na 0,45 s a 0,6 s. Rez celku a nabitie stroja v dielni zlomkov.
+
+audio/sfx/wrong.wav
+  "corrupted-error-beep" z Glitch Sound Effects od Qvantor (https://chisper.qvantor.org).
+  Licencia: CC0 1.0. Úpravy: prevedené na mono 16 bit, skrátené na 0,5 s. Krátky glitch pri zlej odpovedi v dielni a hrách.

@@ -31,6 +31,11 @@ func _ready() -> void:
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
+		if OS.get_environment("ZK_QUICK") == "1":  # rýchly beh: len menu, dielňa a základňa
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(Campaign.save_path))
+			print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
+			get_tree().quit(0 if _errors.is_empty() else 1)
+			return
 	else:
 		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 		if OS.get_environment("ZK_CHECKPOINT") != "":
@@ -144,6 +149,7 @@ func _play_foundations() -> void:
 	workshop = _scene()
 	_check(workshop._step == 2 and workshop._variant == 1, "Dielňa nepokračovala na novej úlohe")
 	var photographed: Array[int] = []
+	var drag_tested := false
 	for attempt in 30:
 		if workshop._overview:
 			break
@@ -161,7 +167,24 @@ func _play_foundations() -> void:
 				if units.size() > 1:
 					workshop._tools.get_child(0).item_selected.emit(units.find(target[1]))
 				var count := roundi(float(target[0]) * workshop._denominator / float(target[1]))
-				for piece in count:
+				var dragged := 0
+				if not drag_tested and count > 0:
+					var board: Control = workshop._board
+					_check(board.draggable, "Pri skladaní chýba podnos s dielikom")
+					var press := InputEventMouseButton.new()
+					press.button_index = MOUSE_BUTTON_LEFT
+					press.pressed = true
+					press.position = board._tray_rect().get_center()
+					board._gui_input(press)
+					var release := press.duplicate() as InputEventMouseButton
+					release.pressed = false
+					release.position = board._last_bar_rect().get_center()
+					board._gui_input(release)
+					_check(workshop._numerator == 1, "Pretiahnutý dielik sa nepridal")
+					await _shot("01_workshop_drag")
+					drag_tested = true
+					dragged = 1
+				for piece in count - dragged:
 					workshop._add.pressed.emit()
 				await _check_workshop_counter(workshop, "build")
 				workshop._verify()
@@ -190,6 +213,10 @@ func _play_foundations() -> void:
 		workshop._advance()
 		await get_tree().process_frame
 	_check(workshop._overview and Campaign.foundations_complete(), "Dielňa neuložila všetkých päť tém")
+	Settings.reduced_motion = true
+	workshop._board.show_model([[3, 4]], [4, 3], [], false)
+	_check(workshop._board._shown[0] == 3.0 and workshop._board._shown_point == 3.0, "Menej pohybu nevyplo animáciu")
+	Settings.reduced_motion = false
 	await _shot("01_workshop_completed")
 	workshop._open_episode(0)
 	_check(workshop._review and Campaign.learning_checkpoint.is_empty(), "Opakovanie prepísalo postup")
@@ -272,6 +299,7 @@ func _homebase() -> void:
 		await _wait(0.25)
 		await _shot("03_homebase_view_%d" % side)
 	base = await _observatory(base)
+	base = await _rooms(base)
 	var topic := _base_station(base, "add")
 	_approach_station(base, topic)
 	base.use_station(topic)
@@ -458,6 +486,125 @@ func _observatory(base: Homebase) -> Homebase:
 	Campaign.load_progress()
 	_check(Campaign.repairs.size() == 4, "Záznam opráv sa neuložil")
 	return base
+
+
+## Miestnosti: zamknuté dvere blokujú, hry v sklade, reaktore a spojovni, potom výzvy.
+func _rooms(base: Homebase) -> Homebase:
+	_check(not base.room_locked("reactor") and not base.room_locked("supply"), "Reaktor alebo sklad sa neotvorili po dielni a ďalekohľade")
+	_check(base.room_locked("exchange") and base.room_locked("challenge"), "Spojovňa alebo výzvy sú otvorené bez postupu")
+	var gate: Dictionary = base._gates.filter(func(g: Dictionary) -> bool: return g["room"] == "exchange")[0]
+	_check(not base._free(base.builder.to_world(gate["cells"][0]) + Vector3.ONE), "Zamknuté dvere sa dajú prejsť")
+	_check(base._nearest_station().get("room", "") != "exchange", "Terminál za zamknutými dverami je dostupný")
+	base.rig.global_position = base.builder.to_world([2, 11.2])
+	base._yaw = PI
+	await _wait(0.3)
+	await _shot("23_gate_exchange_locked")
+	await _hold(KEY_W, 1.2)
+	_check(base.rig.global_position.z < 13.0 * base.builder.cell_size, "R-7 prešiel zamknutými dverami")
+	base.rig.global_position = base.builder.to_world([2, 7.4])
+	base._yaw = 0.0
+	await _wait(0.3)
+	await _shot("23_gate_supply_open")
+	await _hold(KEY_W, 2.0)
+	_check(base.rig.global_position.z < 4.8 * base.builder.cell_size, "R-7 neprešiel otvorenými dverami do skladu: %s" % (base.rig.global_position / base.builder.cell_size))
+	await _shot("23_room_supply")
+	# Reaktor cez terminál: zlý a potom dobrý odhad.
+	var reactor := _base_station(base, "reactor")
+	_approach_station(base, reactor)
+	await _wait(0.25)
+	await _shot("22_room_reactor")
+	await _key(KEY_E)
+	await _wait(0.2)
+	_panel_button(base, "Úloha 1").pressed.emit()
+	var game := base._panel_box.get_child(2) as RoomGame
+	_check(game.first_control().has_focus(), "Hra v reaktore nemá fokus")
+	game._picked = 0
+	game.check()
+	_check(not game._done and game._feedback.text.begins_with("4/9 je pod polovicou"), "Zlá kazeta prešla")
+	game._picked = 1
+	game.check()
+	_check(game._done and Campaign.repairs.get("reactor_half_1") == false, "Reaktor nezapísal úlohu")
+	await _shot("22_reactor_solved")
+	await _wait(1.8)
+	_check(base._panel.visible and _panel_button(base, "Úloha 1  ✓") != null, "Po úlohe sa nevrátil zoznam úloh")
+	await _key(KEY_ESCAPE)
+	# Sklad: nerovnaké priečinky, potom správne.
+	var data := RoomGame.games()
+	game = base._open_game(data["supply"]["jobs"][0], "SKLAD", Callable())
+	game.trays = 5
+	game.sent = 3
+	game.check()
+	_check(game._feedback.text.contains("nerozdelí"), "Nerovnaké priečinky prešli")
+	game._refresh()
+	await _shot("22_supply_uneven")
+	# Spojovňa: spojenie rôznych dielikov a nemožné rozmenenie.
+	game = base._open_game(data["exchange"]["jobs"][0], "SPOJOVŇA", Callable())
+	game.check()
+	_check(game._feedback.text.contains("2/6"), "Spojenie rôznych dielikov neukázalo 2/6")
+	await _shot("22_exchange_naive")
+	game = base._open_game(data["exchange"]["jobs"][2], "SPOJOVŇA", Callable())
+	game._unit = 4
+	game.exchange()
+	_check(game._feedback.text.begins_with("1/3 sa na 1/4 rozmeniť nedá"), "Tretina sa rozmenila na štvrtiny")
+	game._unit = 8
+	game.exchange()
+	game._unit = 6
+	game.exchange()
+	game.check()
+	_check(game._done and game._independent == false, "Rozmenenie sa nedalo vrátiť alebo sa nezapočítal pokus")
+	await _key(KEY_ESCAPE)
+	for room: String in ["reactor", "supply", "exchange"]:
+		for job: Dictionary in data[room]["jobs"]:
+			game = base._open_game(job, room, Callable())
+			_solve(game)
+			_check(game._done, "Úloha %s neprešla správnou odpoveďou" % job["id"])
+	await _key(KEY_ESCAPE)
+	Campaign.complete_lesson("res://data/lessons/scitanie.json")
+	base._refresh_gates()
+	_check(not base.room_locked("exchange") and not base.room_locked("challenge") and base._free(base.builder.to_world(gate["cells"][0]) + Vector3.ONE), "Dvere sa po splnení neotvorili")
+	base.rig.global_position = base.builder.to_world([2, 11.2])
+	base._yaw = PI
+	await _hold(KEY_W, 1.4)
+	_check(base.rig.global_position.z > 13.5 * base.builder.cell_size, "R-7 neprešiel otvorenými dverami do spojovne")
+	await _shot("23_room_exchange")
+	# Ďalšia časť testu čaká lekciu sčítania nespravenú.
+	Campaign.lessons_done.erase("res://data/lessons/scitanie.json")
+	base._refresh_gates()
+	await _wait(1.2)
+	# Výzvy: päť úloh bez pomoci.
+	base.rig.global_position = base.builder.to_world([25, 15.2])
+	base._yaw = PI
+	await _wait(0.3)
+	await _shot("22_room_challenge")
+	base.start_challenge()
+	for round in Homebase.CHALLENGE_SIZE:
+		game = base._panel_box.get_child(2) as RoomGame
+		_check(not game.help_button.visible, "Výzva ukazuje pomoc")
+		_solve(game)
+		await _wait(1.9)
+	_check(Campaign.challenge_best == Homebase.CHALLENGE_SIZE and _panel_button(base, "Znova") != null, "Výzva sa nedokončila alebo neuložila rekord")
+	await _shot("22_challenge_done")
+	await _key(KEY_ESCAPE)
+	return base
+
+
+## Správna odpoveď pre ľubovoľnú hru v miestnosti.
+func _solve(game: RoomGame) -> void:
+	var job := game.job
+	match job["kind"]:
+		"half", "one":
+			game._picked = game._best()
+		"quantity":
+			game.trays = int(job["fraction"][1])
+			game.sent = int(job["fraction"][0])
+		"share":
+			game._picked = job["options"].find([job["strips"], job["receivers"]])
+		_:
+			var a: int = job["pieces"][0][1]
+			var b: int = job["pieces"][1][1]
+			game._unit = a * b / Fraction.gcd(a, b)
+			game.exchange()
+	game.check()
 
 
 func _panel_button(base: Homebase, prefix: String) -> Button:
@@ -1033,6 +1180,10 @@ func _test_campaign() -> void:
 	_check(Campaign.observatory == 2, "Opakovanie znížilo postup vyhliadky")
 	Campaign.reset()
 	_check(Campaign.observatory == 0, "Nová hra nezmazala vyhliadku")
+	_check(not Campaign.room_open("episode:comparison") and not Campaign.room_open("rooms:supply"), "Miestnosť je otvorená bez postupu")
+	Campaign.all_unlocked = true
+	_check(Campaign.room_open("rooms:supply,reactor,exchange"), "Kód unlockall neotvoril miestnosti")
+	Campaign.reset()
 
 
 func _scene() -> Node:
