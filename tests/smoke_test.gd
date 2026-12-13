@@ -362,7 +362,7 @@ func _observatory(base: Homebase) -> Homebase:
 	_check(base._panel.visible and not Campaign.open_observatory and base._near.get("id") == "observatory", "Pozvánka neotvorila ďalekohľad")
 	var repair := base._panel_box.get_child(2) as ObservatoryRepair
 	_check(repair.add_button.has_focus(), "Oprava nemá fokus")
-	_check(ObservatoryRepair.pieces(3) == "tri štvrtiny" and ObservatoryRepair.pieces(5) == "päť štvrtín", "Zlý slovenský tvar štvrtín")
+	_check(ObservatoryRepair.pieces(3) == "tri štvrtiny" and ObservatoryRepair.pieces(5) == "päť štvrtín" and ObservatoryRepair.pieces(7, 6) == "sedem šestín", "Zlý slovenský tvar dielikov")
 	await _shot("21_observatory_start")
 	repair.change(-1)
 	_check(repair.count == 0, "Počet dielikov klesol pod nulu")
@@ -403,11 +403,68 @@ func _observatory(base: Homebase) -> Homebase:
 	await _wait(0.8)
 	await _shot("21_observatory_online")
 	_check(absf(base._yaw - TAU * 3.0 - base._telescope_pose(true).x) < 1.0, "Odhalenie roztočilo kameru")
-	base.use_station(_base_station(base, "observatory"))
+	_check(Campaign.repairs.get("telescope") == false, "Prvá zlá odpoveď sa zapísala ako samostatná")
+	await _wait(1.0)
+	_check(base._panel.visible and _panel_button(base, "PRIBLÍŽENIE") != null and _panel_button(base, "Hotovo") != null, "Po oprave sa neponúkla ďalšia oprava a odchod")
+	await _shot("21_observatory_log")
+	_panel_button(base, "ĎALEKOHĽAD").pressed.emit()
 	repair = base._panel_box.get_child(2) as ObservatoryRepair
 	_check(repair.count == 5, "Hotová oprava sa neobnovila")
+	repair.bundle()
+	_check(repair._board.bars[0] is Dictionary and repair._board.bars[0]["cuts"][0] == 4 and repair.count == 5, "Zviazanie zmenilo množstvo alebo nezviazalo celok")
 	await _key(KEY_ESCAPE)
+	# Pridanie: z 3/4 na 5/4.
+	base.use_station(_base_station(base, "observatory"))
+	_panel_button(base, "PRIBLÍŽENIE").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 3, "Priblíženie nezačalo od troch štvrtín")
+	repair.test()
+	_check(repair._feedback.text.begins_with("Chýbajú dve štvrtiny"), "Zlý text pri chýbajúcich dvoch štvrtinách")
+	repair.change(1)
+	repair.change(1)
+	repair.test()
+	_check(repair._feedback.text.begins_with("3/4 + 2/4 = 5/4"), "Chýba zápis sčítania")
+	repair.launch()
+	_check(Campaign.repairs.get("zoom") == false and base._telescope_marker.text.begins_with("POZOROVANIE 2"), "Priblíženie sa nezapísalo")
+	await _wait(1.8)
+	await _key(KEY_ESCAPE)
+	# Odobratie s pomocou: zo 6/4 na 3/4, tretí krok pomoci ukáže jeden pohyb.
+	base.use_station(_base_station(base, "observatory"))
+	_panel_button(base, "FILTER").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	repair.show_step()
+	_check(repair._board.marks == [[0, 4]], "Prvá pomoc nevyznačila jeden celok")
+	repair.show_step()
+	repair.show_step()
+	_check(repair.count == 5, "Ukážka neodobrala jeden dielik")
+	repair.change(-2)
+	repair.test()
+	repair.launch()
+	_check(Campaign.repairs.get("filter") == false, "Odpoveď po pomoci sa zapísala ako samostatná")
+	await _wait(1.8)
+	# Kalibrácia: šestiny, os bez značky 1.
+	_panel_button(base, "KALIBRÁCIA").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(not repair._board.show_wholes and not repair.bundle_button.visible, "Kalibrácia prezradila jeden celok")
+	for piece in 7:
+		repair.change(1)
+	repair.test()
+	_check(repair._feedback.text.begins_with("7/6 = 1 + 1/6"), "Kalibrácia neprijala sedem šestín")
+	await _shot("21_observatory_calibrate")
+	repair.launch()
+	_check(Campaign.repairs.get("calibrate") == true, "Samostatná odpoveď sa nezapísala")
+	await _wait(1.8)
+	await _key(KEY_ESCAPE)
+	Campaign.load_progress()
+	_check(Campaign.repairs.size() == 4, "Záznam opráv sa neuložil")
 	return base
+
+
+func _panel_button(base: Homebase, prefix: String) -> Button:
+	for button: Button in base._panel_box.find_children("*", "Button", true, false):
+		if button.text.begins_with(prefix):
+			return button
+	return null
 
 
 func _fractal_lab() -> void:
