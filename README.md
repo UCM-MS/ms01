@@ -176,4 +176,5 @@ Chybu v ovládaní zaznač samostatne. Opakovaná ťažkosť je podnet na úprav
 ## Licencie
 
 Všetky zdroje sú v [CREDITS.txt](CREDITS.txt). Viacero modelov má licenciu CC BY 4.0, takže
-ich autorov treba uviesť v hre aj pri odovzdaní.
+ich autorov treba uviesť v hre aj pri odovzdaní. Robota tím nakreslil v Pixel Studio a na
+3D model ho previedol nástrojom TRELLIS.

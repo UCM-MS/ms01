@@ -9,8 +9,8 @@ assets/models/ucm_blaster_9000.glb
 
 assets/models/robot.glb
   Hlavný robot (pôvodne "sample (1).glb").
-  Vygenerovaný tímom Fraktality. Nástroj: DOPLNIŤ názov generátora a skontrolovať
-  jeho podmienky použitia (komerčné/školské použitie, uvedenie zdroja).
+  Vlastné dielo tímu Fraktality: robot nakreslený v aplikácii Pixel Studio a z obrázka
+  prevedený na 3D model nástrojom TRELLIS (Microsoft, image-to-3D).
 
 assets/models/psx_industrial/*.glb
   PSX Industrial Props Vol. 1 od BigFatCaracal (https://bigfatcaracal.itch.io)
