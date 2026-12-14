@@ -15,6 +15,7 @@ var _leaving := false
 
 
 func _ready() -> void:
+	Audio.music("home_base")
 	%Wheel.picked.connect(_on_picked)
 	%Demo.message.connect(_on_demo_message)
 	%Demo.solved.connect(_on_demo_solved)

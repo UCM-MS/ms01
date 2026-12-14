@@ -37,7 +37,7 @@ var _step := 0
 
 
 func _ready() -> void:
-	Audio.music("menu")
+	Audio.music("home_base" if Campaign.after_fractal_lab == Campaign.HOMEBASE else "menu")
 	var tabs: Array[Button] = [%Triangle, %Snowflake, %Tree]
 	var group := ButtonGroup.new()
 	for i in tabs.size():

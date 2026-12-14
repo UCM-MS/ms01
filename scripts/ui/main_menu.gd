@@ -29,12 +29,14 @@ func _ready() -> void:
 	Audio.music("menu")
 	_build_stage()
 	%PlayButton.pressed.connect(_on_play)
+	%BaseButton.pressed.connect(func() -> void: Settings.go_to(Campaign.HOMEBASE))
 	%CampaignButton.pressed.connect(_open_campaign)
 	%LabButton.pressed.connect(_open_lab)
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect(get_tree().quit)
 	%SettingsBack.pressed.connect(_close_settings)
 	%ResetButton.pressed.connect(_on_reset)
+	%RecordButton.pressed.connect(_on_record)
 	var group := ButtonGroup.new()
 	for level: int in _difficulty_buttons:
 		var button: Button = _difficulty_buttons[level]
@@ -46,6 +48,7 @@ func _ready() -> void:
 	%MusicSlider.value_changed.connect(func(v: float) -> void: Settings.music_volume = v; Settings.apply_volume())
 	%AssistToggle.toggled.connect(func(on: bool) -> void: Settings.assist = on)
 	%StudentToggle.toggled.connect(func(on: bool) -> void: Settings.student = on)
+	%MotionToggle.toggled.connect(func(on: bool) -> void: Settings.reduced_motion = on)
 	%SfxSlider.value_changed.connect(func(v: float) -> void: Settings.sfx_volume = v; Settings.apply_volume())
 	_missions.visible = false
 	_missions.position = Vector2(60, 250)
@@ -69,9 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_play() -> void:
 	Audio.sfx("ui_select")
-	# Nová hra začína príbehom a prológom, potom už rovno základňa.
-	Campaign.lesson = Campaign.FIRST_LESSON
-	Settings.go_to(Campaign.HOMEBASE if Campaign.started() else STORY)
+	Campaign.open_learning(scene_file_path)
 
 
 func _open_lab() -> void:
@@ -88,17 +89,32 @@ func _open_campaign() -> void:
 	var grid := MissionGrid.new()
 	grid.picked.connect(func(i: int) -> void: Audio.sfx("ui_select"); Settings.go_to(Campaign.MISSIONS[i]["scene"]))
 	_missions.add_child(grid)
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 14)
+	_missions.add_child(controls)
 	var back := Button.new()
 	back.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	back.text = "Späť"
 	back.custom_minimum_size = Vector2(170, 0)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(_close_campaign)
-	_missions.add_child(back)
+	controls.add_child(back)
+	var story := Button.new()
+	story.text = "Pozrieť príbeh"
+	story.pressed.connect(Settings.go_to.bind(STORY))
+	controls.add_child(story)
+	if not Campaign.unlocked(0):
+		var prep := Button.new()
+		if Campaign.foundations_complete() or Campaign.legacy_campaign_access:
+			prep.text = "Precvičiť krátenie"
+			prep.pressed.connect(Campaign.open_lesson.bind(Campaign.FIRST_LESSON, scene_file_path))
+		else:
+			prep.text = "Uč sa zlomky"
+			prep.pressed.connect(_on_play)
+		controls.add_child(prep)
+		_missions.add_child(_hint(Campaign.campaign_hint()))
 	_missions.visible = true
 	%Buttons.visible = false
-	if not Campaign.lessons_done.has(Campaign.FIRST_LESSON):
-		_missions.add_child(_hint("Misie sa otvoria po lekcii v základni."))
 	(grid.first_open() if grid.first_open() != null else back).grab_focus()
 
 
@@ -125,7 +141,9 @@ func _open_settings() -> void:
 	%SfxSlider.set_value_no_signal(Settings.sfx_volume)
 	%AssistToggle.set_pressed_no_signal(Settings.assist)
 	%StudentToggle.set_pressed_no_signal(Settings.student)
+	%MotionToggle.set_pressed_no_signal(Settings.reduced_motion)
 	%ResetButton.text = "Vymazať postup"
+	%RecordButton.text = "Záznam"
 	_settings.visible = true
 	%Buttons.visible = false
 	$Tagline.visible = false  # panel s nastaveniami siaha až pod logo
@@ -142,6 +160,14 @@ func _close_settings() -> void:
 
 
 ## Prvé stlačenie sa pýta, druhé vymaže lekcie, misie, arkádu aj návod.
+## Záznam pre učiteľa: CSV s prvými odpoveďami, priečinok sa otvorí v prieskumníkovi.
+func _on_record() -> void:
+	var path := Campaign.export_record()
+	%RecordButton.text = "Uložené" if path else "Chyba"
+	if path:
+		OS.shell_show_in_file_manager(path)
+
+
 func _on_reset() -> void:
 	if %ResetButton.text == "Vymazať postup":
 		%ResetButton.text = "Naozaj? Stlač znova"

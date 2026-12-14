@@ -86,8 +86,7 @@ var _siren: AudioStreamPlayer = null
 var _gun_pickup: Node3D = null
 ## Vzduch a drobné úlomky, ktoré to ťahá k diere v trupe ("suction"); zastavia sa, keď sa diera zacelí.
 var _suction: Array[CPUParticles3D] = []
-## Kamera vesmíru v plnom rozlíšení (len levely s "sky").
-var _space_camera: Camera3D = null
+const SpaceView := preload("res://scripts/level/space_view.gd")
 
 @onready var view: SubViewportContainer = %GameView
 @onready var builder: LevelBuilder = %LevelBuilder
@@ -133,7 +132,7 @@ func _ready() -> void:
 	hud.set_ult_charge(0, ULT_STREAK)
 	_update_objective()
 	hud.show_intro(_data["intro"])
-	Audio.music("level")
+	Audio.music(_data.get("music", "section_1"))
 	_base_fov = rig.camera.fov
 	_setup_space()
 	if _data.has("alarm") and not _data.has("impact"):  # po náraze sa siréna zapne až v _begin
@@ -378,55 +377,13 @@ func _pick_up_gun(config: Dictionary) -> void:
 	rig.set_meteor_mode(false)
 
 
-## Vesmír levelu: obloha zo skyboxu ("sky"), bez hmly ("fog": false) a ďalší dohľad kamery ("camera_far").
-## Vesmír v plnom rozlíšení: obloha, videá čiernych dier a planéty sa kreslia v samostatnom viewporte za
-## pixelovým obrazom levelu, ktorý má priehľadné pozadie. Kamera vesmíru kopíruje aktívnu kameru levelu.
-func _add_space_layer(env: Environment) -> void:
-	var low := view.get_node("SubViewport") as SubViewport
-	low.transparent_bg = true
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	var layer := SubViewportContainer.new()
-	layer.stretch = true
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var port := SubViewport.new()
-	port.own_world_3d = true
-	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	layer.add_child(port)
-	add_child(layer)
-	move_child(layer, view.get_index())  # za pixelový obraz
-	var sky_env := Environment.new()
-	sky_env.background_mode = Environment.BG_SKY
-	sky_env.sky = env.sky
-	sky_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	sky_env.ambient_light_color = Color.WHITE
-	var world_env := WorldEnvironment.new()
-	world_env.environment = sky_env
-	port.add_child(world_env)
-	_space_camera = Camera3D.new()
-	port.add_child(_space_camera)
-	_space_camera.current = true
-	for node in builder.space_nodes:
-		node.reparent(port)
-	RenderingServer.frame_pre_draw.connect(_sync_space_camera)  # až po pohybe všetkých kamier v snímke
-
-
-## Vesmír ide s kamerou, ktorá je práve aktívna (aj záber zvonka a koniec levelu).
-func _sync_space_camera() -> void:
-	var eye := (view.get_node("SubViewport") as SubViewport).get_camera_3d()
-	if eye != null:
-		_space_camera.global_transform = eye.global_transform
-		_space_camera.fov = eye.fov
-		_space_camera.far = maxf(eye.far, 3000.0)  # planéty a čierna diera sú stovky metrov za oknom
-
-
 func _setup_space() -> void:
 	var env: Environment = ($GameView/SubViewport/WorldEnvironment as WorldEnvironment).environment
-	if _data.has("sky"):
-		(env.sky.sky_material as PanoramaSkyMaterial).panorama = load(_data["sky"])
-		_add_space_layer(env)
 	if not _data.get("fog", true):
 		env.fog_enabled = false
+	if _data.has("sky"):
+		(env.sky.sky_material as PanoramaSkyMaterial).panorama = load(_data["sky"])
+		SpaceView.new().mount(view, env.sky, builder.space_nodes)
 	rig.camera.far = float(_data.get("camera_far", rig.camera.far))
 	# Ruky R-7 na vlastnej vrstve: v pohľade zhora ich kamera nekreslí.
 	for arm: Node3D in [rig.right_arm, rig.left_arm, rig.meteor_arm]:
@@ -719,6 +676,7 @@ func _on_arrived() -> void:
 ## Súboj so strážcom: časti bossa sú v `_alive` ako nepriatelia, A/W/D vyberie časť.
 func _start_boss(config: Dictionary) -> void:
 	_boss_config = config
+	Audio.music("boss")
 	hud.log_line("kontrolný bod uložený · batéria nabitá", Color(0.4, 0.9, 1.0))
 	_cells = MAX_CELLS
 	hud.set_cells(_cells)
@@ -905,6 +863,7 @@ func _start_reactor(config: Dictionary) -> void:
 	_circuit_since = Time.get_ticks_msec()
 	if config.has("meltdown"):  # boss 3: časový limit, obnoví sa na kontrolnom bode
 		hud.meltdown.start(float(config["meltdown"]))
+		Audio.music("meltdown")
 	if _holes.has(config):
 		_holes[config].queue_free()
 		_holes.erase(config)
@@ -1034,6 +993,7 @@ func _spawn(entry: Dictionary) -> void:
 	enemy.position = builder.to_world(entry["at"], float(entry.get("y", 0.0)))
 	if entry.has("to"):
 		enemy.haul_to = builder.to_world(entry["to"])
+	_prepare_enemy(enemy)
 	enemies_root.add_child(enemy)
 	enemy.destroyed.connect(_on_enemy_destroyed)
 	enemy.touched.connect(_on_enemy_touched)
@@ -1043,6 +1003,10 @@ func _spawn(entry: Dictionary) -> void:
 	Audio.sfx("enemy_glitch", 0.8)
 	if target == null or (_top_view and target.is_repair() and not enemy.is_repair()):  # útočník preruší spájanie káblov
 		_select(enemy)
+
+
+func _prepare_enemy(_enemy: Enemy) -> void:
+	pass
 
 
 func _on_enemy_destroyed(enemy: Enemy) -> void:
@@ -1092,7 +1056,7 @@ func _on_cargo_dropped(enemy: Enemy) -> void:
 func _drop_crate(model: String, size: float) -> void:
 	var crate: Node3D = load(model).instantiate()
 	crate.scale = Vector3.ONE * size
-	add_child(crate)
+	enemies_root.add_child(crate)
 	var front := rig.global_position - rig.global_basis.z * 1.6
 	crate.global_position = front + Vector3.UP * 7.0
 	crate.rotation.y = rig.rotation.y + randf_range(-0.4, 0.4)
@@ -1102,7 +1066,7 @@ func _drop_crate(model: String, size: float) -> void:
 		Audio.sfx("explosion_debris")
 		rig.rumble(0.35))
 	fall.tween_interval(4.0)
-	fall.tween_property(crate, "scale", Vector3.ZERO, 0.3)
+	fall.tween_property(crate, "scale", Vector3.ONE * 0.01, 0.3)
 	fall.tween_callback(crate.queue_free)
 
 
@@ -1215,7 +1179,7 @@ func _nearest(small_only := false) -> Enemy:
 	var best: Enemy = null
 	var best_distance := INF
 	for enemy in _alive:
-		if small_only and enemy is BossPart:
+		if not enemy.is_active() or (small_only and enemy is BossPart):
 			continue
 		# Vzdialenosť + trest za otočenie: ďalší cieľ radšej ten, ku ktorému sa kamera netočí cez pol miestnosti.
 		var to := enemy.global_position - rig.global_position
@@ -1315,8 +1279,7 @@ func _finish(won: bool) -> void:
 	hud.meltdown.stop()
 	if _siren != null:
 		_siren.stop()
-	Audio.stop_music()
-	Audio.sfx("win" if won else "lose")
+	Audio.result_music(won)
 	var seconds := int(stats.seconds())
 	var accuracy := 0.0 if stats.correct + stats.wrong == 0 else stats.accuracy() * 100.0
 	# Čas pod limitom levelu je S; dvojnásobok limitu je ešte C.

@@ -1,0 +1,68 @@
+# Slovak curriculum and fraction transfer
+
+## What is the curricular fit for Slovak beginners aged 10–12?
+
+### Takeaway
+
+The newest Slovak mathematics standard supports moving from the existing 0–1 workshop to fractional parts of real quantities and simple operations. Learners in the target age range can have different classroom experiences during the rollout, so an optional diagnostic is a better entrance to later missions than an age rule.
+
+### Cited Findings
+
+- The 2026 consolidated framework places grades 4–5 in Cycle 2 and grades 6–9 in Cycle 3. Addendum 5 was approved 22 April 2026 and took effect 1 September 2026. The Ministry’s Addendum 5 listing links the 55-page subject PDF. The official methodological portal links the graphically laid-out 68-page subject-area PDF and identifies it as the revised standard. The two layouts put the points below on different pages. [Consolidated ŠVP, p. 11](https://www.minedu.sk/data/att/2a5/36402.149441.pdf#page=11), [Ministry Addendum 5 listing](https://www.minedu.sk/dodatok-c-5-k-statnemu-vzdelavaciemu-programu-pre-zakladne-vzdelavanie-2023/), [Učíme digital ŠVP](https://ucime.vzdelavanie21.sk/digitalny-statny-vzdelavaci-program/)
+- The reformed curriculum starts with grade 1 for each joining cohort. Earliest experimental entry was 2023/24, optional schools could join in 2024/25 or 2025/26, and all remaining schools started grade 1 in 2026/27. Students already in grades 5–7 in 2026/27 entered before the first reform cohorts, so the new Cycle 2/3 standards are forward alignment for those grades. The legacy standard places systematic decimal work and preparatory fraction work at the end of grade 6 and formal fraction operations, percentages and ratio/proportion in grade 7. [Ministry rollout](https://www.minedu.sk/statny-vzdelavaci-program-pre-zakladne-vzdelavanie-2023/), [legacy decimals p. 12](https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=12), [fractions pp. 17–18](https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=17), [percentages p. 19](https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=19), [ratio p. 22](https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=22)
+- Addendum 5 already includes the relation between division and fraction, and modelling fractional parts of wholes and collections, at a preparatory level in Cycle 1. Cycle 2 uses strip, rectangular and circular fraction models, equivalence, number lines, a fractional part or number of elements in a part, and simple addition/subtraction with like denominators or via equivalent fractions. It introduces decimals and simple links to decimal fractions, plus direct proportionality with tables and graphs. [Combined mathematics standard pp. 12–13](https://www.minedu.sk/data/att/224/36905.753fec.pdf#page=12), [pp. 24–25](https://www.minedu.sk/data/att/224/36905.753fec.pdf#page=24), [pp. 26–27](https://www.minedu.sk/data/att/224/36905.753fec.pdf#page=26)
+- Cycle 3 covers fraction/decimal/percent representations, rational number line and arithmetic, and includes mixed numbers, reciprocals and recurring decimals in the terminology. Ratio, direct and inverse proportionality, maps and plans, and the practical use of scale are explicit. [Combined mathematics standard p. 36](https://www.minedu.sk/data/att/224/36905.753fec.pdf#page=36), [pp. 39–40](https://www.minedu.sk/data/att/224/36905.753fec.pdf#page=39). In the 55-page subject-only PDF the same contents appear on pp. 26–27, p. 41 and pp. 44–45 respectively. [Subject PDF p. 26](https://www.minedu.sk/data/att/71f/36295.fd66e0.pdf#page=26), [p. 41](https://www.minedu.sk/data/att/71f/36295.fd66e0.pdf#page=41), [p. 44](https://www.minedu.sk/data/att/71f/36295.fd66e0.pdf#page=44)
+
+### Inferences
+
+- Pilot with learners aged 10–12 on the basis of what they can already show. A school may describe the extension as aligned with selected Cycle 2/3 objectives, with a legacy map for current classes. Use Slovak notation in instructional copy, including `0,75`, `75 %`, and `3 : 4` where it denotes division. Say `tri štvrtiny z ...` for the operator and use explicit quantity names in ratio tasks.
+- Put basic addition with like units into a later short fraction chapter if local adoption requires it. Use a single 0–2 line to reveal sums beyond 1 before naming mixed numbers. The reformed placement of mixed-number terminology in Cycle 3 does not rule out an optional, concrete younger extension where children already iterate unit fractions past one.
+
+### Gaps
+
+- The standard sets cycle-level targets and cannot establish the exact teaching order at a particular school. The learner’s current knowledge and class plan still need observation.
+
+## Which fractions extension has the strongest justification?
+
+### Takeaway
+
+Ship one quantity workshop first. Two actions are sufficient to test deeper understanding: use a fraction to change a quantity and use fair sharing to explain why whole-number division can produce a fraction. These actions share models while answering different questions.
+
+### Cited Findings
+
+- Wilkins and Norton’s measurement progression distinguishes part-whole, measurement, operator and quotient meanings. Its hierarchy treats partitioning, iterating and coordinating units as foundations for extending fraction reasoning. The progression is a defensible design model, with the individual learner’s movement between schemes still requiring evidence. [Wilkins & Norton, 2018, Table 1 and discussion](https://pmc.ncbi.nlm.nih.gov/articles/PMC6310418/)
+- Fuchs et al. randomized 213 at-risk fourth graders among business-as-usual and two 36-session fraction interventions. Measurement-centered sessions improved understanding and calculations. The intervention with explicit multiplicative word-problem practice beat the other groups on those problems, so successful core manipulation should not be used as evidence that the game already teaches application. [Fuchs et al., 2016, pp. 625–651](https://www.journals.uchicago.edu/doi/abs/10.1086/686303)
+- Empson’s classroom study documents ways equal sharing supports the emergence of fraction meanings. This is classroom evidence in a younger sample. Mack’s individualized instructional work supports connecting flexible partitioning and identifying the quantity treated as one unit to multiplication of fractions. The small-scale teaching designs show how thinking can develop without establishing the comparative efficacy of a Godot activity. [Empson, 1999, pp. 283–342](https://www.tandfonline.com/doi/abs/10.1207/S1532690XCI1703_3), [Mack, 2000, pp. 33–59](https://www.sciencedirect.com/science/article/pii/S073231230000050X)
+- Sidney, Thompson and Rivera assigned 123 fifth/sixth graders to work on fraction division with a number line, circle, rectangle or no diagram. Number-line users solved more items accurately and produced sound conceptual models more consistently. The experiment assessed concurrent diagram support, with no conclusion about long-term independent mastery. [Sidney et al., 2019, pp. 288–298](https://scholars.uky.edu/es/publications/number-lines-but-not-area-models-support-childrens-accuracy-and-c/)
+
+### Inferences
+
+- **Operator, the first build.** A repair station requests three quarters of 12 cells. The learner makes four equal trays of three, then sends three trays. Display `3/4 z 12 = 9` and connect each number to their action. Ask them to predict which makes more energy, `1/2` of 8 or `1/2` of 12, before showing the second whole. Independent paper probe with an unfamiliar context: `2/3` of 15 seeds is 10 seeds. A correct answer with three equal groups and two selected shows both operations in the correct roles.
+- **Quotient, the second build.** Share three identical one-unit power strips equally across four receivers. Cut each unit into quarters and give each receiver one quarter from each strip. Each receives `3/4` of one strip, which is also `1/4` of the total supply. This paired wording prevents mistakenly writing a fraction with the full supply as the unit. Independent probe: two identical rolls shared across three crews gives `2/3` of one roll per crew. Ask how they would put the shares back together to recover two rolls. Swap which number is larger only in later work.
+- **Further arithmetic.** Pair compose/decompose items with a 0–2 line before mixed notation. Addition illustrates counting units of the same size, e.g. `1/4 + 2/4`. Multiplication of two fractions can then be nested operator reasoning, e.g. shade `1/2` of a `3/4` segment and relate the result to the original whole (`3/8`). For division distinguish sharing a total among receivers from finding how many fixed-length pieces fit. For `3/4 ÷ 1/8` ask how many `1/8`-unit segments span three-fourths. For `3/4 ÷ 2` show dividing the supply into two equal shares. Introduce the standard reciprocal procedure only after learners can predict and explain results. Two short stations and brief independent checks are sufficient for the first build; general arithmetic is a later chapter.
+
+### Gaps
+
+- No evidence evaluated this specific game, exact numeric items or proposed sequence in Slovak students. A small observed pilot can reveal ambiguity and individual transfer, but broader outcomes require comparison and repeated measurement.
+
+## How should notation, proportionality and enrichment follow?
+
+### Takeaway
+
+One common measurement model can tie together fraction, decimal and percent notation. Keep a ratio-and-scale task optional and use a visual fractal only where learners must apply repeated scaling or fractions of quantities.
+
+### Cited Findings
+
+- Moss and Case taught linked percent, decimal and fraction representations in a linear liquid-measurement activity. The experimental group of 16 Grade 4 students outperformed 13 matched peers on conceptual rational-number measures and novel-problem reasoning. The groups came from two different schools and the program spanned 20 lessons, so the study supports linking representations without establishing one universal order or an effect from a single game session. [Moss & Case, 1999, pp. 122–147](https://www.jstor.org/stable/749607), [Moss’s National Academies teaching chapter](https://www.nationalacademies.org/read/10126/chapter/8)
+- The IES fractions guide recommends building conceptual strategies for ratios, rates and proportions before cross-multiplication. Its evidence grade for that recommendation is minimal. A teaching experiment described how selected students’ fractional schemes became resources for proportional reasoning. These sources justify testing the connection for the game. [Siegler et al., 2010, recommendation 4](https://ies.ed.gov/ncee/WWC/PracticeGuide/15), [from fractions to proportional reasoning, 2003](https://www.sciencedirect.com/science/article/pii/S073231230300018X)
+- A design study used a string number line to develop relative thinking and linear-scale language. A separate Grade 7 fractal study interviewed 18 learners about informal understanding. The authors provide useful examples and descriptive evidence rather than a strong test of whether fractals teach fraction or ratio transfer. [String number line study](https://opus.lib.uts.edu.au/handle/10453/123077), [Karakuş, 2013](https://turcomat.org/index.php/turkbilmat/article/view/56)
+
+### Inferences
+
+- **Gauge station.** Fill one continuous tank to a fixed level and switch labels at identical endpoints. Start with `1/2 = 0,5 = 50 %`. Repartition the same whole into hundredths to show `3/4 = 75/100 = 0,75 = 75 %`. Try fifths and tenths only after benchmark success. Keep exact terminating matches in this beginner pack, and delay repeating decimals, rounding and percentage-change rules. A neutral independent probe asks whether `0,5` or `0,45` is larger and why, then asks what `25 %` of a 40-unit whole means. The labels task and the percent-of-a-quantity task should have separate scoring because they test distinct ideas.
+- **Mixer or map, one new task.** Use two linked physical groups and a table with quantities named on each axis. A blend uses 2 light to 3 dark units, so 4 light needs 6 dark. Use 4:5 as an additive distractor. Have the player describe `2:3` as light compared with dark and `2/5` as the light fraction of the full mix. An independent scale problem asks them to draw one section of a plan three times smaller or map 4 cm to 40 m from `1 cm → 10 m`. Use an empty table or double number line only after the learner can read separate consistent units. Leave formal inverse proportionality and cross-multiplication for later.
+- **Optional Fraktality identity.** Preview three visibly similar branches scaled by `1/2` in length each step. The learner predicts `1/4` of the original length after two steps. If an advanced scene compares square tiles, clearly label that halving each side quarters area and ask for a reason with a grid. Keep the task about applying fractional scaling and test it separately from recognizing self-similarity. Use original artwork and keep fractal dimension or formal recursion out of the introductory target.
+
+### Gaps
+
+- I found no strong causal evidence supporting fractals as a beginner fraction intervention. I also found no credible result that prescribes the exact order of the game’s operator, quotient or notation modules. Treat the proposed order as a practical design and validate it with prompt-free transfer and delayed checks.

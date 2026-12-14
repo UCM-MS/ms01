@@ -31,10 +31,17 @@ func _ready() -> void:
 	var start_level := OS.get_environment("ZK_LEVEL")
 	if start_level.is_empty():
 		await _menu_to_tutorial()
+		if OS.get_environment("ZK_QUICK") == "1":  # rýchly beh: len menu, dielňa a základňa
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(Campaign.save_path))
+			print("SMOKE ", "OK" if _errors.is_empty() else "CHYBY: " + str(_errors))
+			get_tree().quit(0 if _errors.is_empty() else 1)
+			return
 	else:
 		Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 		if OS.get_environment("ZK_CHECKPOINT") != "":
-			var path: String = load(start_level).instantiate().level_path
+			var checkpoint_scene := load(start_level).instantiate() as TutorialLevel
+			var path := checkpoint_scene.level_path
+			checkpoint_scene.free()
 			TutorialLevel._resume[path] = int(OS.get_environment("ZK_CHECKPOINT"))
 			if OS.get_environment("ZK_PATH") != "":  # kontrolný bod za rozcestím: cesta podľa ZK_PATH (0 = krátka, 1 = stredná, 2 = dlhá)
 				var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -99,64 +106,185 @@ func _menu_to_tutorial() -> void:
 	(_scene().get_node("%SettingsBack") as Button).pressed.emit()
 	Settings.assist = OS.get_environment("ZK_ASSIST") == "1"
 	(_scene().get_node("%PlayButton") as Button).pressed.emit()
-	await _wait(1.0)
-	_check(_scene().name == "Story", "Pred tutoriálom sa nespustil príbeh")
-	await _shot("03_story")
-	# každý obrázok: prvý Enter dopíše text, druhý prejde ďalej
-	for i in 80:
-		if _scene().name != "Story":
+	await _wait(0.35)
+	_check(_scene().name == "FractionsWorkshop", "Hlavné tlačidlo neotvorilo dielňu")
+	await _play_foundations()
+	(_scene().get_node("%CampaignButton") as Button).pressed.emit()
+	await _wait(0.2)
+	for button: Button in _scene()._missions.find_children("*", "Button", true, false):
+		if button.text == "Pozrieť príbeh":
+			button.pressed.emit()
 			break
-		await _key(KEY_ENTER)
-		await _wait(0.15)
 	await _wait(0.6)
-	_check(_scene().name == "Prologue", "Po príbehu sa nespustil prológ")
-	await _shot("03_prologue")
-	# otázky: skúša odpovede 1–4 po rade (zlé nič nestoja), Enter prejde strany bez otázky
-	var shot_question := false
-	for i in 120:
-		if _scene() is Homebase:
-			break
-		if not shot_question and _scene().has_node("%Wheel") and _scene().get_node("%Wheel").visible:
-			shot_question = true
-			await _shot("03_prologue_question")
-		await _key(KEY_ENTER)
-		await _key((KEY_1 + i % 4) as Key)
-		await _wait(0.25)
-	await _wait(1.0)
+	_check(_scene().name == "Story", "Kampaň neotvorila príbeh")
+	await _shot("03_story")
+	await _key(KEY_ESCAPE)
+	await _wait(0.6)
 	await _homebase()
 
 
-## Základňa: chôdza, lekcia z terminálu a späť, potom misia 1 z výťahu.
+func _play_foundations() -> void:
+	var workshop := _scene()
+	_check(workshop._confirm.has_focus(), "Ukážka nemá vstupný fokus")
+	await _shot("01_workshop_whole")
+	await _hold(KEY_ENTER, 0.06)
+	_check(workshop._revealed and workshop._next.has_focus(), "Enter neukázal rozdelenie")
+	await _shot("01_workshop_split")
+	await _hold(KEY_ENTER, 0.06)
+	_check(workshop._step == 1, "Enter neotvoril spoločný tréning")
+	workshop._select(0)
+	workshop._verify()
+	_check(not workshop._finished and workshop._board.overlay.size() == 3, "Nerovnaké diely prešli alebo chýba porovnanie")
+	workshop._select(1)
+	workshop._verify()
+	workshop._advance()
+	workshop._select(0)
+	workshop._verify()
+	_check(not workshop._retry and workshop._missed and not workshop._confirm.disabled, "Po zlej odpovedi sa úloha nedá opraviť")
+	workshop._select(int(workshop._task["answer"]))
+	workshop._verify()
+	_check(workshop._retry and Campaign.learning_checkpoint.get("variant") == 1, "Po oprave neprišla nová podobná úloha")
+	_check(Campaign.repairs.get("dielna:equal_parts:2:0") == false, "Zlá prvá odpoveď v dielni sa nezapísala")
+	await _key(KEY_ESCAPE)
+	await _wait(0.35)
+	Campaign.load_progress()
+	_scene().get_node("%PlayButton").pressed.emit()
+	await _wait(0.35)
+	workshop = _scene()
+	_check(workshop._step == 2 and workshop._variant == 1, "Dielňa nepokračovala na novej úlohe")
+	var photographed: Array[int] = []
+	var drag_tested := false
+	for attempt in 30:
+		if workshop._overview:
+			break
+		if not workshop._episode in photographed:
+			photographed.append(workshop._episode)
+			await _shot("01_workshop_theme_%d" % workshop._episode)
+		match workshop._task["kind"]:
+			"worked":
+				var actions: int = workshop._task.get("sequence", []).size()
+				for action in maxi(actions, 1):
+					workshop._verify()
+			"build":
+				var target: Array = workshop._task["answer"]
+				var units: Array = workshop._task["denominators"]
+				if units.size() > 1:
+					workshop._tools.get_child(0).item_selected.emit(units.find(target[1]))
+				var count := roundi(float(target[0]) * workshop._denominator / float(target[1]))
+				var dragged := 0
+				if not drag_tested and count > 0:
+					var board: Control = workshop._board
+					_check(board.draggable, "Pri skladaní chýba podnos s dielikom")
+					var press := InputEventMouseButton.new()
+					press.button_index = MOUSE_BUTTON_LEFT
+					press.pressed = true
+					press.position = board._tray_rect().get_center()
+					board._gui_input(press)
+					var release := press.duplicate() as InputEventMouseButton
+					release.pressed = false
+					release.position = board._last_bar_rect().get_center()
+					board._gui_input(release)
+					_check(workshop._numerator == 1, "Pretiahnutý dielik sa nepridal")
+					await _shot("01_workshop_drag")
+					drag_tested = true
+					dragged = 1
+				for piece in count - dragged:
+					workshop._add.pressed.emit()
+				await _check_workshop_counter(workshop, "build")
+				workshop._verify()
+			"line":
+				var count := int(workshop._task["answer"][0])
+				if workshop._step == 2:
+					var click := InputEventMouseButton.new()
+					click.button_index = MOUSE_BUTTON_LEFT
+					click.pressed = true
+					click.position.x = 32.0 + (workshop._board.size.x - 64.0) * count / workshop._task["answer"][1]
+					workshop._board._gui_input(click)
+					_check(workshop._selected == -1, "Klik mimo osi zmenil odpoveď")
+					click.position.y = workshop._board._axis_y()
+					workshop._board._gui_input(click)
+				else:
+					for interval in count:
+						workshop._add.pressed.emit()
+				await _check_workshop_counter(workshop, "line")
+				workshop._verify()
+			_:
+				if workshop._task.has("equation"):
+					_check(workshop._notation.visible and workshop._notation.items.size() == 3, "Pri rovnakej hodnote chýba zápis zlomkov")
+				workshop._choice_buttons[int(workshop._task["answer"])].pressed.emit()
+				workshop._verify()
+		_check(workshop._finished, "Správna odpoveď v dielni neprešla")
+		workshop._advance()
+		await get_tree().process_frame
+	_check(workshop._overview and Campaign.foundations_complete(), "Dielňa neuložila všetkých päť tém")
+	Settings.reduced_motion = true
+	workshop._board.show_model([[3, 4]], [4, 3], [], false)
+	_check(workshop._board._shown[0] == 3.0 and workshop._board._shown_point == 3.0, "Menej pohybu nevyplo animáciu")
+	Settings.reduced_motion = false
+	await _shot("01_workshop_completed")
+	workshop._open_episode(0)
+	_check(workshop._review and Campaign.learning_checkpoint.is_empty(), "Opakovanie prepísalo postup")
+	await _key(KEY_ESCAPE)
+	await _wait(0.35)
+
+
+func _check_workshop_counter(workshop: Node, kind: String) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var counter: Label = workshop._section_choice
+	_check(counter.get_line_count() == 1 and counter.size.x >= counter.get_minimum_size().x, "Počítadlo sa zalomilo alebo odrezalo: " + kind)
+	_check_on_screen("dielňa " + kind)
+
+
+func _base_station(base: Homebase, id: String) -> Dictionary:
+	return base._stations.filter(func(station: Dictionary) -> bool: return station["id"] == id)[0]
+
+
+func _approach_station(base: Homebase, station: Dictionary) -> Vector3:
+	var center := base.builder.to_world(station["at"])
+	for angle in 8:
+		var distance := 1.45 if station.get("secret", false) else 1.65
+		var candidate := center + Vector3.FORWARD.rotated(Vector3.UP, angle * TAU / 8.0) * distance
+		if base._free(candidate):
+			base.rig.global_position = candidate
+			base._yaw = atan2(candidate.x - center.x, candidate.z - center.z)
+			return candidate
+	_check(false, "Nedá sa prísť k terminálu " + station["id"])
+	return center
+
+
+## Základňa: prístup k vyhliadke, dielni a ostatným častiam cez normálne vstupy.
 func _homebase() -> void:
 	var base := _scene() as Homebase
-	_check(base != null, "Po prológu sa nespustila základňa")
-	_check(Campaign.FIRST_LESSON in Campaign.lessons_done, "Prológ sa nezapísal ako hotová lekcia")
+	_check(base != null, "Po príbehu sa nespustila základňa")
+	if base == null:
+		return
 	await _wait(0.3)
-	_check(base._panel.visible, "Pri prvom vstupe chýba návod základne")
-	await _shot("03_base_tutorial")
-	for i in 10:
-		if not base._panel.visible:
-			break
-		await _hold(KEY_ENTER, 0.05)  # tlačidlo reaguje až na pustenie klávesu
-		await _wait(0.2)
-	_check(Campaign.base_tutorial_done and not base._panel.visible, "Návod základne sa nedal prejsť Enterom")
-	_check(Settings.assist == (OS.get_environment("ZK_ASSIST") == "1"), "Návod zmenil asistenciu bez voľby")
-	_check(not Settings.student, "Návod zapol študentský režim bez voľby")
+	_check(not base._panel.visible, "Vstup do základne zakryl návod")
 	_check(not base.rig.right_arm.visible, "V základni je vidieť zbraň")
-	await _shot("03_homebase")
-	var lab: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("fractal_lab", false))[0]
 	var start := base.rig.global_position
-	base.rig.global_position = base.builder.to_world([8.7, 16.0])
-	base._yaw = -0.85
-	await _wait(0.3)
-	var lab_spot := base.rig.global_position
+	await _shot("03_homebase_arrival")
+	var workshop := _base_station(base, "workshop")
+	var workshop_spot := _approach_station(base, workshop)
+	await _wait(0.25)
+	await _shot("03_homebase_workshop")
+	await _key(KEY_E)
+	await _wait(0.65)
+	_check(_scene().name == "FractionsWorkshop", "Terminál neotvoril dielňu")
+	await _key(KEY_ESCAPE)
+	await _wait(0.55)
+	base = _scene() as Homebase
+	_check(base != null and base.rig.global_position.is_equal_approx(workshop_spot), "Dielňa nevrátila R-7 k terminálu")
+	var lab := _base_station(base, "lab")
+	var lab_spot := _approach_station(base, lab)
+	await _wait(0.25)
 	_check(base._near == lab and base._prompt.visible, "Základňa neukázala výzvu pri laboratóriu")
 	await _shot("03_homebase_lab")
 	await _key(KEY_E)
-	await _wait(0.7)
+	await _wait(0.65)
 	_check(_scene().name == "FractalLab", "E pri projektore neotvorilo laboratórium")
 	await _key(KEY_ESCAPE)
-	await _wait(0.5)
+	await _wait(0.55)
 	base = _scene() as Homebase
 	_check(base != null and base.rig.global_position.is_equal_approx(lab_spot), "Laboratórium nevrátilo R-7 k projektoru")
 	base.rig.global_position = start
@@ -164,23 +292,35 @@ func _homebase() -> void:
 	_check(not base._free(base.builder.to_world(base._props[0]["at"])), "Rekvizita nemá zrážku")
 	await _hold(KEY_W, 0.8)
 	_check(base.rig.global_position.distance_to(start) > 1.0, "W nepohlo R-7 dopredu")
-	for i in 30:
-		await _hold(KEY_W, 0.2)
-	_check(base.builder.is_open(base.rig.global_position), "R-7 prešiel stenou")
-	var lesson: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("lesson", "").ends_with("scitanie.json"))[0]
-	base.use_station(lesson)
-	await _wait(1.0)
+	await _hold(KEY_W, 6.5)
+	var window: Dictionary = base._data["observation_window"]
+	var sill := base.builder.to_world(window["at"])
+	_check(base.rig.global_position.z >= sill.z and base.rig.global_position.z < sill.z + 1.0, "R-7 neprišiel až k sklu alebo prešiel cez sklo")
+	_check(not base._free(sill), "Okno neblokuje pohyb")
+	for side: int in [-1, 1]:
+		base.rig.global_position = sill + Vector3(side * 4.5, 0, 3.2)
+		base._yaw = side * 0.42
+		await _wait(0.25)
+		await _shot("03_homebase_view_%d" % side)
+	base = await _observatory(base)
+	base = await _rooms(base)
+	var topic := _base_station(base, "add")
+	_approach_station(base, topic)
+	base.use_station(topic)
+	var actions := base._panel_box.find_children("*", "Button", true, false)
+	_check(actions[1].disabled and actions[2].disabled, "Prax alebo arkáda je odomknutá bez lekcie")
+	actions[0].pressed.emit()
+	await _wait(0.75)
 	_check(_scene().name == "Prologue" and _scene().get_node("%Title").text == "Rovnaký menovateľ", "Terminál neotvoril lekciu sčítania")
 	await _shot("03_lesson")
 	await _key(KEY_ESCAPE)
-	await _wait(1.0)
+	await _wait(0.75)
 	base = _scene() as Homebase
 	_check(base != null, "Z lekcie sa R-7 nevrátil do základne")
-	var practice: Dictionary = base._stations.filter(func(s: Dictionary) -> bool: return s.get("practice", "") == "scitanie")[0]
-	_check(base.is_locked(practice), "Prax je odomknutá bez lekcie")
-	Campaign.complete_lesson(practice["needs"])
-	base.use_station(practice)
-	await _wait(1.0)
+	Campaign.complete_lesson(topic["lesson"])
+	base.use_station(topic)
+	base._panel_box.find_children("*", "Button", true, false)[1].pressed.emit()
+	await _wait(0.75)
 	_check(_scene().name == "Practice", "Terminál neotvoril prax")
 	var drill := _scene()
 	if not Settings.assist:
@@ -190,35 +330,34 @@ func _homebase() -> void:
 		_check(drill.correct == 1, "Správna odpoveď v praxi sa nezapočítala")
 	await _shot("03_practice")
 	await _key(KEY_ESCAPE)
-	await _wait(1.0)
+	await _wait(0.75)
 	base = _scene() as Homebase
-	base.use_station(base._stations.filter(func(s: Dictionary) -> bool: return s.get("arcade", "") == "scitanie")[0])
-	await _wait(1.0)
+	base.use_station(topic)
+	base._panel_box.find_children("*", "Button", true, false)[2].pressed.emit()
+	await _wait(0.75)
 	_check(_scene().name == "Arcade", "Terminál neotvoril arkádu")
 	await _key(KEY_SPACE)
 	await _wait(0.5)
 	await _shot("03_arcade")
 	await _key(KEY_ESCAPE)
-	await _wait(1.0)
+	await _wait(0.75)
 	base = _scene() as Homebase
 	_check(base != null, "Z arkády sa R-7 nevrátil do základne")
-	base.rig.global_position = base.builder.to_world([8.0, 3.6])
-	base._yaw = 0.0
-	await _wait(0.3)
+	var lift := _base_station(base, "lift")
+	_approach_station(base, lift)
+	_check(not Campaign.unlocked(0), "Kampaň je otvorená bez krátenia")
+	Campaign.complete_lesson(Campaign.FIRST_LESSON)
+	await _wait(0.25)
 	await _shot("03_homebase_lift")
 	await _key(KEY_E)
-	await _wait(0.3)
+	await _wait(0.25)
 	_check(base._panel.visible, "E pri výťahu neotvoril zoznam misií")
 	await _shot("03_missions")
-	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Lekcia Základy neotvorila len prvú misiu sekcie")
-	Campaign.lessons_done.erase(Campaign.FIRST_LESSON)
-	_check(not Campaign.unlocked(0), "Misia sekcie je odomknutá bez jej lekcie")
-	Campaign.lessons_done.append(Campaign.FIRST_LESSON)
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Krátenie neotvorilo len prvú misiu sekcie")
 	await _key(KEY_ESCAPE)
-	# Tajná skrinka: R-7 k nej príde, nič ho nenaviguje, terminál otvorí až T.
-	_check(not Campaign.unlocked(1), "Misia 2 je odomknutá bez misie 1")
-	base.rig.global_position = base.builder.to_world([9.28, 16.9])
-	await _wait(0.3)
+	var locker: Dictionary = base._props.filter(func(prop: Dictionary) -> bool: return prop.get("secret", false))[0]
+	_approach_station(base, locker)
+	await _wait(0.25)
 	_check(not base._panel.visible and not base._prompt.visible, "Skrinka sa prezradila sama")
 	await _key(KEY_T)
 	await _wait(0.2)
@@ -236,9 +375,255 @@ func _homebase() -> void:
 	await _type(Homebase.CODE_UNLOCK)
 	await _key(KEY_ENTER)
 	await _shot("03_secret")
-	_check(Campaign.lessons_complete() and Campaign.unlocked(0) and Campaign.unlocked(Campaign.MISSIONS.size() - 1), "Kód unlockall neodomkol lekcie a všetky misie")
+	_check(Campaign.lessons_complete() and Campaign.unlocked(Campaign.MISSIONS.size() - 1), "Kód unlockall neodomkol misie")
 	base.start_mission(0)
 	await _wait(1.2)
+
+
+## Oprava vyhliadky: pozvánka z dielne, hranice 0 a 8, náhľad 4/5/6, zrušenie náhľadu po úprave a uloženie.
+func _observatory(base: Homebase) -> Homebase:
+	_approach_station(base, _base_station(base, "workshop"))
+	await _wait(0.25)
+	await _key(KEY_E)
+	await _wait(0.65)
+	var workshop := _scene()
+	_check(workshop._observatory.visible, "Dielňa neponúkla opravu vyhliadky")
+	workshop._observatory.pressed.emit()
+	await _wait(0.65)
+	base = _scene() as Homebase
+	_check(base._panel.visible and not Campaign.open_observatory and base._near.get("id") == "observatory", "Pozvánka neotvorila ďalekohľad")
+	var repair := base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.add_button.has_focus(), "Oprava nemá fokus")
+	_check(ObservatoryRepair.pieces(3) == "tri štvrtiny" and ObservatoryRepair.pieces(5) == "päť štvrtín" and ObservatoryRepair.pieces(7, 6) == "sedem šestín", "Zlý slovenský tvar dielikov")
+	await _shot("21_observatory_start")
+	repair.change(-1)
+	_check(repair.count == 0, "Počet dielikov klesol pod nulu")
+	for piece in 4:
+		await _key(KEY_ENTER)
+	_check(repair.count == 4 and Campaign.observatory == 1, "Enter nepridal dieliky alebo sa neuložil prvý celok")
+	repair.test()
+	_check(repair.launch_button.disabled and repair._feedback.text.begins_with("Chýba jedna štvrtina"), "Štyri štvrtiny prešli")
+	await _key(KEY_ESCAPE)
+	var rest := base._telescope_pose(false)
+	_check(not base._panel.visible and is_equal_approx(base._telescope.rotation.y, rest.x), "Zrušený náhľad nevrátil ďalekohľad")
+	await _wait(0.2)
+	base.use_station(_base_station(base, "observatory"))
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 4, "Oprava nepokračovala od jedného celku")
+	await _shot("21_observatory_reopen")
+	for piece in 5:
+		repair.change(1)
+	_check(repair.count == 8, "Počet dielikov prešiel cez dve priehradky")
+	repair.change(-2)
+	repair.test()
+	_check(repair._feedback.text.begins_with("Jedna štvrtina je navyše"), "Šesť štvrtín sa neohlásilo ako navyše")
+	repair.launch()
+	_check(Campaign.observatory == 1, "Ďalekohľad sa spustil bez správneho náhľadu")
+	repair.change(-1)
+	repair.test()
+	_check(not repair.launch_button.disabled, "Päť štvrtín neprešlo")
+	await _shot("21_observatory_aligned")
+	repair.change(1)
+	repair.change(-1)
+	repair.launch()
+	_check(repair.launch_button.disabled and Campaign.observatory == 1, "Úprava po úspechu nezrušila náhľad")
+	repair.test()
+	base._yaw += TAU * 3.0  # hráč sa predtým veľakrát otočil
+	repair.launch_button.pressed.emit()
+	Campaign.load_progress()
+	_check(Campaign.observatory == 2 and not base._panel.visible and base._telescope_marker.visible, "Spustenie sa neuložilo alebo neukázalo výhľad")
+	await _wait(0.8)
+	await _shot("21_observatory_online")
+	_check(absf(base._yaw - TAU * 3.0 - base._telescope_pose(true).x) < 1.0, "Odhalenie roztočilo kameru")
+	_check(Campaign.repairs.get("telescope") == false, "Prvá zlá odpoveď sa zapísala ako samostatná")
+	await _wait(1.0)
+	_check(base._panel.visible and _panel_button(base, "PRIBLÍŽENIE") != null and _panel_button(base, "Hotovo") != null, "Po oprave sa neponúkla ďalšia oprava a odchod")
+	await _shot("21_observatory_log")
+	_panel_button(base, "ĎALEKOHĽAD").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 5, "Hotová oprava sa neobnovila")
+	repair.bundle()
+	_check(repair._board.bars[0] is Dictionary and repair._board.bars[0]["cuts"][0] == 4 and repair.count == 5, "Zviazanie zmenilo množstvo alebo nezviazalo celok")
+	await _key(KEY_ESCAPE)
+	# Pridanie: z 3/4 na 5/4.
+	base.use_station(_base_station(base, "observatory"))
+	_panel_button(base, "PRIBLÍŽENIE").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(repair.count == 3, "Priblíženie nezačalo od troch štvrtín")
+	repair.test()
+	_check(repair._feedback.text.begins_with("Chýbajú dve štvrtiny"), "Zlý text pri chýbajúcich dvoch štvrtinách")
+	repair.change(1)
+	repair.change(1)
+	repair.test()
+	_check(repair._feedback.text.begins_with("3/4 + 2/4 = 5/4"), "Chýba zápis sčítania")
+	repair.launch()
+	_check(Campaign.repairs.get("zoom") == false and base._telescope_marker.text.begins_with("POZOROVANIE 2"), "Priblíženie sa nezapísalo")
+	await _wait(1.8)
+	await _key(KEY_ESCAPE)
+	# Odobratie s pomocou: zo 6/4 na 3/4, tretí krok pomoci ukáže jeden pohyb.
+	base.use_station(_base_station(base, "observatory"))
+	_panel_button(base, "FILTER").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	repair.show_step()
+	_check(repair._board.marks == [[0, 4]], "Prvá pomoc nevyznačila jeden celok")
+	repair.show_step()
+	repair.show_step()
+	_check(repair.count == 5, "Ukážka neodobrala jeden dielik")
+	repair.change(-2)
+	repair.test()
+	repair.launch()
+	_check(Campaign.repairs.get("filter") == false, "Odpoveď po pomoci sa zapísala ako samostatná")
+	await _wait(1.8)
+	# Kalibrácia: šestiny, os bez značky 1.
+	_panel_button(base, "KALIBRÁCIA").pressed.emit()
+	repair = base._panel_box.get_child(2) as ObservatoryRepair
+	_check(not repair._board.show_wholes and not repair.bundle_button.visible, "Kalibrácia prezradila jeden celok")
+	for piece in 7:
+		repair.change(1)
+	repair.test()
+	_check(repair._feedback.text.begins_with("7/6 = 1 + 1/6"), "Kalibrácia neprijala sedem šestín")
+	await _shot("21_observatory_calibrate")
+	repair.launch()
+	_check(Campaign.repairs.get("calibrate") == true, "Samostatná odpoveď sa nezapísala")
+	await _wait(1.8)
+	await _key(KEY_ESCAPE)
+	Campaign.load_progress()
+	_check(ObservatoryRepair.jobs().all(func(job: Dictionary) -> bool: return Campaign.repairs.has(job["id"])), "Záznam opráv sa neuložil")
+	return base
+
+
+## Miestnosti: zamknuté dvere blokujú, hry v sklade, reaktore a spojovni, potom výzvy.
+func _rooms(base: Homebase) -> Homebase:
+	_check(not base.room_locked("reactor") and not base.room_locked("supply"), "Reaktor alebo sklad sa neotvorili po dielni a ďalekohľade")
+	_check(base.room_locked("exchange") and base.room_locked("challenge"), "Spojovňa alebo výzvy sú otvorené bez postupu")
+	var gate: Dictionary = base._gates.filter(func(g: Dictionary) -> bool: return g["room"] == "exchange")[0]
+	_check(not base._free(base.builder.to_world(gate["cells"][0]) + Vector3.ONE), "Zamknuté dvere sa dajú prejsť")
+	_check(base._nearest_station().get("room", "") != "exchange", "Terminál za zamknutými dverami je dostupný")
+	base.rig.global_position = base.builder.to_world([2, 11.2])
+	base._yaw = PI
+	await _wait(0.3)
+	await _shot("23_gate_exchange_locked")
+	await _hold(KEY_W, 1.2)
+	_check(base.rig.global_position.z < 13.0 * base.builder.cell_size, "R-7 prešiel zamknutými dverami")
+	base.rig.global_position = base.builder.to_world([2, 7.4])
+	base._yaw = 0.0
+	await _wait(0.3)
+	await _shot("23_gate_supply_open")
+	await _hold(KEY_W, 2.0)
+	_check(base.rig.global_position.z < 4.8 * base.builder.cell_size, "R-7 neprešiel otvorenými dverami do skladu: %s" % (base.rig.global_position / base.builder.cell_size))
+	await _shot("23_room_supply")
+	# Reaktor cez terminál: zlý a potom dobrý odhad.
+	var reactor := _base_station(base, "reactor")
+	_approach_station(base, reactor)
+	await _wait(0.25)
+	await _shot("22_room_reactor")
+	await _key(KEY_E)
+	await _wait(0.2)
+	_panel_button(base, "Úloha 1").pressed.emit()
+	var game := base._panel_box.get_child(2) as RoomGame
+	_check(game.first_control().has_focus(), "Hra v reaktore nemá fokus")
+	game._picked = 0
+	game.check()
+	_check(not game._done and game._feedback.text.begins_with("4/9 je pod polovicou"), "Zlá kazeta prešla")
+	game._picked = 1
+	game.check()
+	_check(game._done and Campaign.repairs.get("reactor_half_1") == false, "Reaktor nezapísal úlohu")
+	await _shot("22_reactor_solved")
+	await _wait(1.8)
+	_check(base._panel.visible and _panel_button(base, "Úloha 1  ✓") != null, "Po úlohe sa nevrátil zoznam úloh")
+	await _key(KEY_ESCAPE)
+	# Sklad: nerovnaké priečinky, potom správne.
+	var data := RoomGame.games()
+	game = base._open_game(data["supply"]["jobs"][0], "SKLAD", Callable())
+	game.trays = 5
+	game.sent = 3
+	game.check()
+	_check(game._feedback.text.contains("nerozdelí"), "Nerovnaké priečinky prešli")
+	game._refresh()
+	await _shot("22_supply_uneven")
+	# Spojovňa: spojenie rôznych dielikov a nemožné rozmenenie.
+	game = base._open_game(data["exchange"]["jobs"][0], "SPOJOVŇA", Callable())
+	game.check()
+	_check(game._feedback.text.contains("2/6"), "Spojenie rôznych dielikov neukázalo 2/6")
+	await _shot("22_exchange_naive")
+	game = base._open_game(data["exchange"]["jobs"][2], "SPOJOVŇA", Callable())
+	game._unit = 4
+	game.exchange()
+	_check(game._feedback.text.begins_with("1/3 sa na 1/4 rozmeniť nedá"), "Tretina sa rozmenila na štvrtiny")
+	game._unit = 8
+	game.exchange()
+	game._unit = 6
+	game.exchange()
+	game.check()
+	_check(game._done and game._independent == false, "Rozmenenie sa nedalo vrátiť alebo sa nezapočítal pokus")
+	await _key(KEY_ESCAPE)
+	for room: String in ["reactor", "supply", "exchange"]:
+		for job: Dictionary in data[room]["jobs"]:
+			game = base._open_game(job, room, Callable())
+			_solve(game)
+			_check(game._done, "Úloha %s neprešla správnou odpoveďou" % job["id"])
+	await _key(KEY_ESCAPE)
+	Campaign.complete_lesson("res://data/lessons/scitanie.json")
+	base._refresh_gates()
+	_check(not base.room_locked("exchange") and not base.room_locked("challenge") and base._free(base.builder.to_world(gate["cells"][0]) + Vector3.ONE), "Dvere sa po splnení neotvorili")
+	base.rig.global_position = base.builder.to_world([2, 11.2])
+	base._yaw = PI
+	await _hold(KEY_W, 1.4)
+	_check(base.rig.global_position.z > 13.5 * base.builder.cell_size, "R-7 neprešiel otvorenými dverami do spojovne")
+	await _shot("23_room_exchange")
+	# Ďalšia časť testu čaká lekciu sčítania nespravenú.
+	Campaign.lessons_done.erase("res://data/lessons/scitanie.json")
+	base._refresh_gates()
+	await _wait(1.2)
+	# Výzvy: päť úloh bez pomoci.
+	base.rig.global_position = base.builder.to_world([25, 15.2])
+	base._yaw = PI
+	await _wait(0.3)
+	await _shot("22_room_challenge")
+	base.start_challenge()
+	for round in Homebase.CHALLENGE_SIZE:
+		game = base._panel_box.get_child(2) as RoomGame
+		_check(not game.help_button.visible, "Výzva ukazuje pomoc")
+		_solve(game)
+		await _wait(1.9)
+	_check(Campaign.challenge_best == Homebase.CHALLENGE_SIZE and _panel_button(base, "Znova") != null, "Výzva sa nedokončila alebo neuložila rekord")
+	await _shot("22_challenge_done")
+	await _key(KEY_ESCAPE)
+	Campaign.played["reactor"] = Campaign.today() - 2
+	base._toast.visible = false
+	base.suggest_review()
+	_check(base._toast.text.begins_with("Čas zopakovať: REAKTOR (naposledy pred 2 dňami)"), "Po pauze sa neponúklo opakovanie")
+	var record := Campaign.export_record("user://zaznam_test.csv")
+	var csv := FileAccess.get_file_as_string("user://zaznam_test.csv")
+	_check(not record.is_empty() and csv.contains("reactor_half_1;nie") and csv.contains("dielna:equal_parts:2:0;nie") and csv.contains("calibrate;ano"), "Záznam pre učiteľa nemá prvé odpovede")
+	DirAccess.remove_absolute(record)
+	return base
+
+
+## Správna odpoveď pre ľubovoľnú hru v miestnosti.
+func _solve(game: RoomGame) -> void:
+	var job := game.job
+	match job["kind"]:
+		"half", "one":
+			game._picked = game._best()
+		"quantity":
+			game.trays = int(job["fraction"][1])
+			game.sent = int(job["fraction"][0])
+		"share":
+			game._picked = job["options"].find([job["strips"], job["receivers"]])
+		_:
+			var a: int = job["pieces"][0][1]
+			var b: int = job["pieces"][1][1]
+			game._unit = a * b / Fraction.gcd(a, b)
+			game.exchange()
+	game.check()
+
+
+func _panel_button(base: Homebase, prefix: String) -> Button:
+	for button: Button in base._panel_box.find_children("*", "Button", true, false):
+		if button.text.begins_with(prefix):
+			return button
+	return null
 
 
 func _fractal_lab() -> void:
@@ -347,7 +732,11 @@ func _play(level: TutorialLevel) -> void:
 			continue
 		if level._boss != null and not tested_boss:
 			tested_boss = true
-			await _test_boss(level)
+			if level._boss is CargoSorter:
+				_check(level._cells == TutorialLevel.MAX_CELLS, "Kontrolný bod pri žeriave nenabil batériu")
+				await _shot("11_boss")
+			else:
+				await _test_boss(level)
 			continue
 		if tested_boss and not shot_arm and not level._boss.health.alive(&"right"):
 			shot_arm = true
@@ -355,7 +744,8 @@ func _play(level: TutorialLevel) -> void:
 			await _shot("12_arm_lost")
 		if tested_boss and level._boss.health.dead() and not shot_death:
 			shot_death = true
-			_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
+			if not level._boss is CargoSorter:
+				_check(OS.get_environment("ZK_CHECKPOINT") == "" or level._defeated == 0, "Kontrolný bod nepreskočil zastávky pred strážcom")
 			await _wait(0.8)
 			await _shot("13_boss_glitch")
 			await _wait(Boss.DEATH_GLITCH - 0.4)
@@ -458,7 +848,7 @@ func _play(level: TutorialLevel) -> void:
 				await _wait(0.2)
 			shot_heavy = true
 			await _shot("09_heavy")
-		if level.rig.left_arm.visible and not tested_ult:
+		if level.rig.left_arm.visible and not tested_ult and not level.target is ShieldPrompt:
 			tested_ult = true
 			await _wait(0.5)
 			await _shot("07_ult_ready")
@@ -773,12 +1163,39 @@ func _test_campaign() -> void:
 	var first: String = Campaign.MISSIONS[0]["scene"]
 	_check(not Campaign.unlocked(0), "Misia je otvorená bez lekcie")
 	Campaign.complete_lesson(Campaign.MISSIONS[0]["lesson"])
-	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Po lekcii sa má otvoriť len prvá misia")
+	_check(not Campaign.unlocked(0), "Samotné krátenie obišlo dielňu")
+	for episode: Dictionary in Campaign.foundation_episodes():
+		Campaign.complete_foundation(episode["id"])
+	_check(Campaign.unlocked(0) and not Campaign.unlocked(1), "Po dielni a krátení sa má otvoriť len prvá misia")
 	Campaign.complete_mission(first, "B")
 	Campaign.complete_mission(first, "C")
 	_check(Campaign.ranks[first] == "B", "Horšia známka prepísala lepšiu")
 	Campaign.complete_mission(first, "P")
 	_check(Campaign.ranks[first] == "P" and Campaign.unlocked(1), "Lepšia známka sa neuložila alebo sa neotvorila ďalšia misia")
+	var legacy := ConfigFile.new()
+	legacy.set_value("campaign", "lessons", [Campaign.FIRST_LESSON])
+	legacy.set_value("campaign", "ranks", {first: "P"})
+	legacy.save(Campaign.save_path)
+	Campaign.reset()
+	Campaign.load_progress()
+	_check(Campaign.learning_done.is_empty() and Campaign.unlocked(1) and Campaign.ranks[first] == "P", "Starý postup sa nezachoval")
+	_check(Campaign.observatory == 0, "Starý postup bez vyhliadky nezačal od nuly")
+	legacy.set_value("observatory", "stage", "zlé")
+	legacy.save(Campaign.save_path)
+	Campaign.load_progress()
+	_check(Campaign.observatory == 0, "Neplatný stav vyhliadky prešiel")
+	legacy.set_value("observatory", "stage", 9)
+	legacy.save(Campaign.save_path)
+	Campaign.load_progress()
+	_check(Campaign.observatory == 2, "Stav vyhliadky mimo rozsahu sa neobmedzil")
+	Campaign.reach_observatory(1)
+	_check(Campaign.observatory == 2, "Opakovanie znížilo postup vyhliadky")
+	Campaign.reset()
+	_check(Campaign.observatory == 0, "Nová hra nezmazala vyhliadku")
+	_check(not Campaign.room_open("episode:comparison") and not Campaign.room_open("rooms:supply"), "Miestnosť je otvorená bez postupu")
+	Campaign.all_unlocked = true
+	_check(Campaign.room_open("rooms:supply,reactor,exchange"), "Kód unlockall neotvoril miestnosti")
+	Campaign.reset()
 
 
 func _scene() -> Node:

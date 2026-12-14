@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://db3gerssgitf6"
-path="res://.godot/imported/win.wav-9a7fcccfec46819d4d0a2eece1d2cfa8.sample"
+uid="uid://co8ghiimfejtg"
+path="res://.godot/imported/machine_on.wav-512495709da99fe5411acc30ac024855.sample"
 
 [deps]
 
-source_file="res://audio/sfx/win.wav"
-dest_files=["res://.godot/imported/win.wav-9a7fcccfec46819d4d0a2eece1d2cfa8.sample"]
+source_file="res://audio/sfx/machine_on.wav"
+dest_files=["res://.godot/imported/machine_on.wav-512495709da99fe5411acc30ac024855.sample"]
 
 [params]
 

@@ -18,7 +18,6 @@ var _style := StyleBoxFlat.new()
 var _was_danger := false
 var _strip := FractionStrip.new()
 var _title := Label.new()
-var _hint := Label.new()
 ## Životy časti strážcu ako malá batéria (null pri ostatných).
 var _lives: Battery = null
 
@@ -51,11 +50,12 @@ func _ready() -> void:
 	# Strážca vo fázach: časti ukazujú len životy, príklad má iba nabíjanie.
 	_strip.visible = not (enemy is BossPart and (enemy as BossPart).boss.phased and (enemy as BossPart).part != &"parry")
 	if enemy.show_hint:
-		_hint.text = enemy.problem.hint()
-		_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_hint.add_theme_font_size_override("font_size", 15)
-		_hint.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
-		box.add_child(_hint)
+		var hint := Label.new()
+		hint.text = enemy.problem.hint()
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_font_size_override("font_size", 15)
+		hint.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+		box.add_child(hint)
 	_restyle()
 
 
@@ -63,16 +63,18 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(enemy):
 		return
-	if enemy is BossPart:
+	if enemy is ShieldPrompt:
+		_title.text = (enemy as ShieldPrompt).label()
+	elif enemy is BossPart:
 		_title.text = (enemy as BossPart).label()
 		if _lives != null and _lives.cells != (enemy as BossPart).boss.health.get((enemy as BossPart).part):
 			_lives.set_cells((enemy as BossPart).boss.health.get((enemy as BossPart).part))
 	elif enemy.is_hauler():  # zásobovač: koľko metrov mu zostáva k prielezu
-		_title.text = "ODVÁŽA ZÁSOBY · %d m" % ceili(Vector2(enemy.haul_to.x - enemy.global_position.x, enemy.haul_to.z - enemy.global_position.z).length())
+		_title.text = "ODVÁŽA ZÁSOBY · %d m" % ceili(enemy.remaining_distance())
 		_title.add_theme_color_override("font_color", PARRY if enemy.danger() > 0.5 else (TARGET if is_target else IDLE))
 	elif enemy.config().has("drop"):  # nákladný robot: zásahy, pri nabíjaní červený odpočet
 		var charging := enemy.charge >= 0.0
-		_title.text = "NÁKLAD PADÁ · %d s" % ceili(enemy.charge) if charging else "%s · %d×" % [enemy.problem.tag_title(), enemy.hits_left]
+		_title.text = "ZHODENIE · %d s · %d×" % [ceili(enemy.charge), enemy.hits_left] if charging else "NÁKLADNÝ ROBOT · %d×" % enemy.hits_left
 		_title.add_theme_color_override("font_color", PARRY if charging else (TARGET if is_target else IDLE))
 	# Blízko hráča rámček bliká načerveno: o chvíľu dotyk a článok batérie.
 	var danger := enemy.danger()
@@ -84,7 +86,8 @@ func _process(_delta: float) -> void:
 
 
 func _restyle() -> void:
-	var active := PARRY if enemy is BossPart and (enemy as BossPart).part == &"parry" else TARGET
+	var warning := enemy is ShieldPrompt or (enemy is BossPart and (enemy as BossPart).part == &"parry")
+	var active := PARRY if warning else TARGET
 	_style.border_color = active if is_target else IDLE
 	_style.set_border_width_all(3 if is_target else 1)
 	_title.add_theme_color_override("font_color", active if is_target else IDLE)

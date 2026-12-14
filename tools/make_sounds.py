@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vygeneruje zvuky robota a ambient (WAV, 22 kHz, mono).
+"""Vygeneruje zvuky robota (WAV, 22 kHz, mono).
 
 Spustenie z koreňa projektu:  python tools/make_sounds.py
 Potrebuje:                    pip install numpy
@@ -12,7 +12,6 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SFX = os.path.join(ROOT, "audio", "sfx")
-MUSIC = os.path.join(ROOT, "audio", "music")
 RATE = 22050
 rng = np.random.default_rng(101)
 
@@ -63,11 +62,11 @@ def pad(x, seconds):
     return np.concatenate([x, np.zeros(int(seconds * RATE))])
 
 
-def save(name, x, folder=SFX):
+def save(name, x):
     x = np.asarray(x, dtype=float)
     peak = np.max(np.abs(x)) or 1.0
     x = np.clip(x / peak * 0.85, -1, 1)
-    with wave.open(os.path.join(folder, name + ".wav"), "wb") as f:
+    with wave.open(os.path.join(SFX, name + ".wav"), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(RATE)
@@ -83,24 +82,8 @@ def beeps(freqs, length=0.06, gap=0.02):
     return bitcrush(np.concatenate(parts), 4, 4)
 
 
-def ambient(seconds, base, pulse=0.0):
-    """Temný hukot stanice. Frekvencie sú celé násobky dĺžky, takže slučka nemá šev."""
-    t = t_axis(seconds)
-    out = np.zeros(t.size)
-    for mult, gain, lfo in ((1, 1.0, 1), (1.5, 0.4, 2), (2.01, 0.25, 3), (3, 0.12, 1)):
-        f = round(base * mult * seconds) / seconds
-        out += np.sin(2 * np.pi * f * t) * gain * (0.65 + 0.35 * np.sin(2 * np.pi * lfo * t / seconds))
-    hiss = np.convolve(noise(seconds), np.ones(40) / 40, mode="same") * 0.5
-    out += hiss
-    if pulse:
-        beat = (t * pulse) % 1
-        out *= 0.75 + 0.5 * np.clip(1 - beat * 5, 0, 1)
-    return out
-
-
 def main():
     os.makedirs(SFX, exist_ok=True)
-    os.makedirs(MUSIC, exist_ok=True)
 
     shot = sweep(0.22, 1400, 160, "saw") * envelope(int(0.22 * RATE)) + noise(0.22) * envelope(int(0.22 * RATE), power=6) * 0.5
     save("shot", echo(bitcrush(shot, 6, 2)))
@@ -127,11 +110,6 @@ def main():
     save("ui_select", beeps([520, 780], 0.05))
     save("voice", beeps([440, 660, 330, 550, 440], 0.05, 0.015))
     save("correct", beeps([700, 1050], 0.05, 0.01))
-    save("win", echo(beeps([392, 523, 659, 784, 1046], 0.12, 0.02)))
-    save("lose", echo(bitcrush(sweep(1.2, 440, 40, "square") * envelope(int(1.2 * RATE), power=0.7), 3, 6)))
-
-    save("menu", ambient(12.0, 55.0), MUSIC)
-    save("level", ambient(12.0, 41.2), MUSIC)
 
     # Koniec levelu: dvere, výťah a hodnotenie (na konci, aby sa nezmenili staršie zvuky).
     hiss = noise(0.7) * envelope(int(0.7 * RATE), power=1.4) * 0.35
